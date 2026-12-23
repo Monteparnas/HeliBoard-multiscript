@@ -28,7 +28,7 @@ This file records durable project decisions and their evidence. Proposed ideas a
 
 ### D-006 — Fork should install alongside upstream
 **Decision:** Change the application ID from upstream's `helium314.keyboard` so the fork can coexist with the original app.
-**Status:** Required by the installation goal; exact new ID awaits implementation.
+**Status:** Implemented in the working branch as `org.monteparnas.heliboard.multiscript`; package identity remains provisional until the first device install.
 
 ## Technical findings (not owner decisions)
 

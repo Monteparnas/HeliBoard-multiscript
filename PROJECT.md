@@ -93,7 +93,7 @@ These are intentionally not silently decided:
 - Expansion matching defaults and import/export format.
 - Whether the fork should retain Android shared User Dictionary integration.
 - Which upstream features, if any, should be disabled or removed for privacy/minimalism.
-- Final display name (the application ID is provisionally set to `org.monteparnas.heliboard.multiscript`; owner may request a change before first install).
+- Final display name (currently provisionally `HeliBoard Multiscript`) and application ID (`org.monteparnas.heliboard.multiscript`); owner may request changes before first install.
 - Release signing and distribution strategy.
 
 ## 10. Change control

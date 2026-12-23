@@ -36,14 +36,14 @@
 - [x] Added a dedicated GitHub Actions debug APK workflow with manual dispatch and branch-scoped source-change triggers.
 - [x] Debug APK build verified by four successful GitHub Actions runs.
 - [x] APK artifact uploaded by run `51384155308` (artifact expires 2027-01-06).
-- [ ] Unit tests have not yet been run on this fork.
+- [ ] Unit tests have not yet completed on this fork; focused tests have been added for expansion storage and Japanese romaji conversion.
 
 ## Immediate next actions
-1. Inspect build artifact and run baseline unit tests.
-2. Complete end-to-end audit of suggestion/commit and input-method paths.
-3. Implement app-local text expansion storage, UI and deterministic integration.
-4. Reuse upstream script support where present; add only verified gaps, then scope Japanese composition.
-5. Audit merged manifest and runtime permissions.
+1. Verify latest APK and unit-test workflow results; fix compile/test failures.
+2. Test expansion behavior across editor types, autocorrection settings, punctuation, cursor positions and composing states.
+3. Complete Japanese romaji edge-case coverage and add kana/katakana mode decisions later.
+4. Audit merged manifest and runtime permissions.
+5. Expand language/dictionary tests and document current limitations.
 
 ## Blockers / cautions
 - Exact scope of Japanese input is not yet settled; upstream already contains Korean Hangul composition layouts.

@@ -42,6 +42,7 @@
 - [x] Added initial Japanese romaji-to-hiragana combiner and registered `ja-JP` subtype.
 - [x] Reused upstream Greek, Arabic, Hebrew, Cyrillic and Korean layouts/composition rather than duplicating them.
 - [x] Added a packaged-APK CI guard against the Android `INTERNET` permission.
+- [x] Disabled Android automatic backup and device-to-device app-data transfer; expansion preferences use credential-protected storage, with explicit JSON export/import.
 
 ## Immediate next actions
 1. Verify latest APK and unit-test workflow results; fix compile/test failures.

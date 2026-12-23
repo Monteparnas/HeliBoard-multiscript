@@ -44,6 +44,7 @@ import helium314.keyboard.latin.LastComposedWord;
 import helium314.keyboard.latin.LatinIME;
 import helium314.keyboard.latin.NgramContext;
 import helium314.keyboard.latin.RichInputConnection;
+import helium314.keyboard.latin.TextExpansionStore;
 import helium314.keyboard.latin.SingleDictionaryFacilitator;
 import helium314.keyboard.latin.WordComposer;
 import helium314.keyboard.latin.common.Constants;
@@ -2341,8 +2342,17 @@ public final class InputLogic {
             // INPUT_STYLE_TYPING.
             performUpdateSuggestionStripSync(settingsValues, InputStyle.TYPING);
         }
-        SuggestedWordInfo autoCorrectionOrNull = mWordComposer.getAutoCorrectionOrNull();
         String typedWord = mWordComposer.getTypedWord();
+        // Explicit user expansions outrank dictionary autocorrection. They are exact,
+        // case-sensitive whole-token matches and are committed only at a word boundary.
+        String expansion = TextExpansionStore.findExpansion(mLatinIME, typedWord);
+        if (expansion != null) {
+            boolean isBatchMode = mWordComposer.isBatchMode();
+            commitChosenWord(settingsValues, expansion, null, LastComposedWord.COMMIT_TYPE_DECIDED_WORD, separator);
+            StatsUtils.onWordCommitUserTyped(typedWord, isBatchMode);
+            return;
+        }
+        SuggestedWordInfo autoCorrectionOrNull = mWordComposer.getAutoCorrectionOrNull();
         String stringToCommit = (autoCorrectionOrNull != null) ? autoCorrectionOrNull.getWord() : typedWord;
         boolean isBatchMode = mWordComposer.isBatchMode();
         commitChosenWord(settingsValues, stringToCommit, autoCorrectionOrNull, LastComposedWord.COMMIT_TYPE_DECIDED_WORD, separator);

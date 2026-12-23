@@ -2304,12 +2304,32 @@ public final class InputLogic {
      */
     public void commitTyped(SettingsValues settingsValues, String separatorString) {
         if (!mWordComposer.isComposingWord()) return;
+        if (commitTextExpansionIfPresent(settingsValues, separatorString)) return;
         String typedWord = mWordComposer.getTypedWord();
         if (typedWord.length() > 0) {
             boolean isBatchMode = mWordComposer.isBatchMode();
             commitChosenWord(settingsValues, typedWord, null, LastComposedWord.COMMIT_TYPE_USER_TYPED_WORD, separatorString);
             StatsUtils.onWordCommitUserTyped(typedWord, isBatchMode);
         }
+    }
+
+    /**
+     * Commits an exact user-defined expansion at a real word boundary, independently
+     * of the autocorrection setting. Returns true when an expansion was committed.
+     */
+    private boolean commitTextExpansionIfPresent(SettingsValues settingsValues, String separator) {
+        if (!mWordComposer.isComposingWord() || mWordComposer.isCursorFrontOrMiddleOfComposingWord()
+                || LastComposedWord.NOT_A_SEPARATOR.equals(separator) || separator.isEmpty()
+                || !settingsValues.isWordSeparator(Character.codePointAt(separator, 0))) {
+            return false;
+        }
+        String typedWord = mWordComposer.getTypedWord();
+        String expansion = TextExpansionStore.findExpansion(mLatinIME, typedWord);
+        if (expansion == null) return false;
+        boolean isBatchMode = mWordComposer.isBatchMode();
+        commitChosenWord(settingsValues, expansion, null, LastComposedWord.COMMIT_TYPE_DECIDED_WORD, separator);
+        StatsUtils.onWordCommitUserTyped(typedWord, isBatchMode);
+        return true;
     }
 
     /**
@@ -2342,19 +2362,8 @@ public final class InputLogic {
             // INPUT_STYLE_TYPING.
             performUpdateSuggestionStripSync(settingsValues, InputStyle.TYPING);
         }
+        if (commitTextExpansionIfPresent(settingsValues, separator)) return;
         String typedWord = mWordComposer.getTypedWord();
-        // Explicit user expansions outrank dictionary autocorrection. They are exact,
-        // case-sensitive whole-token matches and are committed only at a word boundary.
-        boolean isWordBoundary = !LastComposedWord.NOT_A_SEPARATOR.equals(separator)
-                && !separator.isEmpty()
-                && settingsValues.isWordSeparator(Character.codePointAt(separator, 0));
-        String expansion = isWordBoundary ? TextExpansionStore.findExpansion(mLatinIME, typedWord) : null;
-        if (expansion != null) {
-            boolean isBatchMode = mWordComposer.isBatchMode();
-            commitChosenWord(settingsValues, expansion, null, LastComposedWord.COMMIT_TYPE_DECIDED_WORD, separator);
-            StatsUtils.onWordCommitUserTyped(typedWord, isBatchMode);
-            return;
-        }
         SuggestedWordInfo autoCorrectionOrNull = mWordComposer.getAutoCorrectionOrNull();
         String stringToCommit = (autoCorrectionOrNull != null) ? autoCorrectionOrNull.getWord() : typedWord;
         boolean isBatchMode = mWordComposer.isBatchMode();

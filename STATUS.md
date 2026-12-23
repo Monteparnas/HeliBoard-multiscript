@@ -27,7 +27,7 @@
 ### Existing implementation findings
 - HeliBoard already has dictionary suggestions and user-imported dictionaries.
 - Existing Android User Dictionary shortcut support does not guarantee the requested highest-priority expansion behavior.
-- Layout infrastructure exists; composition IMEs for Japanese/Korean require separate investigation.
+- Upstream has direct Unicode layouts for Greek, Arabic, Hebrew and several Cyrillic scripts, plus Korean Hangul composition. Japanese romaji-to-hiragana prototype has been added in the fork.
 
 ## Work completed in this branch
 - [x] Created project documentation draft.
@@ -35,8 +35,13 @@
 - [x] Set the provisional app label to `HeliBoard Multiscript` and namespaced both manifest-declared content-provider authorities.
 - [x] Added a dedicated GitHub Actions debug APK workflow with manual dispatch and branch-scoped source-change triggers.
 - [x] Debug APK build verified by four successful GitHub Actions runs.
-- [x] APK artifact uploaded by run `51384155308` (artifact expires 2027-01-06).
-- [ ] Unit tests have not yet completed on this fork; focused tests have been added for expansion storage and Japanese romaji conversion.
+- [x] Baseline APK artifact uploaded by run `51384155308` (artifact expires 2027-01-06).
+- [ ] Feature build and unit tests are queued in GitHub Actions. Focused tests have been added for expansion storage and Japanese romaji conversion. An intermediate build exposed a checked-JSON-exception compile error; the code was corrected and the current build includes that correction.
+
+- [x] Added app-private expansion store, CRUD settings UI, JSON import/export, and exact-trigger expansion before autocorrection at word boundaries.
+- [x] Added initial Japanese romaji-to-hiragana combiner and registered `ja-JP` subtype.
+- [x] Reused upstream Greek, Arabic, Hebrew, Cyrillic and Korean layouts/composition rather than duplicating them.
+- [x] Added a packaged-APK CI guard against the Android `INTERNET` permission.
 
 ## Immediate next actions
 1. Verify latest APK and unit-test workflow results; fix compile/test failures.

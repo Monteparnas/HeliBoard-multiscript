@@ -32,7 +32,14 @@ Inspected `app/src/main/AndroidManifest.xml`. Declared permissions:
 
 No `android.permission.INTERNET` declaration appears in this manifest.
 
-**Caution:** This is not yet proof about the final merged manifest or all runtime behavior. Inspect manifest-merger output, dependency manifests, network-capable libraries and the built APK before making a strong privacy claim. Audit why contact and shared user-dictionary access are present before deciding whether to remove them.
+**Permission purpose audit (source inspection):**
+- `READ_CONTACTS`: supports the optional Contacts dictionary. `ContactsUtils` checks the runtime permission before querying contacts; this permission should remain optional and the feature should remain user-controllable.
+- `READ_USER_DICTIONARY` / `WRITE_USER_DICTIONARY`: support Android's shared User Dictionary integration and personal-dictionary editing. This is separate from the new app-private expansion store.
+- `RECEIVE_BOOT_COMPLETED`: used by `SystemBroadcastReceiver` to handle boot/package-replacement behavior and setup-icon visibility on older Android versions, and locale-change cache invalidation.
+- `VIBRATE`: supports haptic feedback.
+These permissions have identifiable upstream feature purposes; none is equivalent to Internet access.
+
+**Verification:** The fork-specific GitHub Actions workflow now inspects the packaged APK with Android's `aapt dump permissions` and fails if `android.permission.INTERNET` is present. This packaged-APK check is awaiting its first successful run after the new feature changes.
 
 ## 3. Existing prediction and dictionaries
 

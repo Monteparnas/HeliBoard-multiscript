@@ -1,0 +1,88 @@
+# Technical Audit — Upstream HeliBoard Baseline
+
+**Repository:** `Monteparnas/HeliBoard-multiscript`  
+**Audit date:** 2026-12-23  
+**Scope:** Initial read-only inspection; not a complete security audit.
+
+## 1. Build identity and Android compatibility
+
+Inspected `app/build.gradle.kts`:
+- `applicationId = "helium314.keyboard"`
+- `namespace = "helium314.keyboard.latin"`
+- `compileSdk = 37`
+- `targetSdk = 37`
+- `minSdk = 21`
+- `versionCode = 4301`
+- `versionName = "4.3-beta2"`
+
+**Implication:** The application ID must change for side-by-side installation. Namespace/package references should not be mechanically renamed as part of that change; application ID and Kotlin namespace serve different purposes. Debug variants already append `.debug`.
+
+## 2. Offline claim and permissions
+
+The upstream README states that HeliBoard does not use Android's Internet permission and is 100% offline.
+
+Inspected `app/src/main/AndroidManifest.xml`. Declared permissions:
+- `android.permission.READ_USER_DICTIONARY`
+- `android.permission.RECEIVE_BOOT_COMPLETED`
+- `android.permission.VIBRATE`
+- `android.permission.WRITE_USER_DICTIONARY`
+- `android.permission.READ_CONTACTS`
+
+No `android.permission.INTERNET` declaration appears in this manifest.
+
+**Caution:** This is not yet proof about the final merged manifest or all runtime behavior. Inspect manifest-merger output, dependency manifests, network-capable libraries and the built APK before making a strong privacy claim. Audit why contact and shared user-dictionary access are present before deciding whether to remove them.
+
+## 3. Existing prediction and dictionaries
+
+Upstream already provides:
+- dictionary suggestions and spell checking;
+- user-provided dictionaries;
+- multilingual typing;
+- personal vocabulary/history backup and restore.
+
+Inspected implementation paths from the initial audit:
+- `app/src/main/java/helium314/keyboard/latin/dictionary/UserBinaryDictionary.java`
+- `app/src/main/java/helium314/keyboard/latin/suggestions/Suggest.kt`
+
+The Android User Dictionary shortcut path assigns shortcuts a frequency of 14 to avoid autocorrection. That behavior is not equivalent to a dedicated, guaranteed-first text-expansion feature.
+
+**Next audit:** Trace candidate construction and commit paths end-to-end, including composing text, cursor selection, separators, autocorrection and suggestion-strip UI. Identify the narrowest safe integration point before implementation.
+
+## 4. Layouts and composition
+
+Relevant upstream infrastructure includes `KeyboardLayoutSet.kt` and the layout parser/custom-layout resources. This should be audited before adding duplicate layouts.
+
+Different script families require distinct validation:
+- Greek/Cyrillic: Unicode key mapping and dictionary behavior.
+- Arabic/Hebrew: right-to-left layout, bidi cursor movement, punctuation and mixed-script editing.
+- Japanese: kana/romaji composition, candidate selection and potentially kanji conversion.
+- Korean: Hangul jamo composition into syllable blocks.
+
+A layout file alone does not implement a full IME composition system.
+
+## 5. Build automation already present
+
+- `.github/workflows/build-debug-apk.yml`: manual `workflow_dispatch`, builds `assembleDebug`, uploads APK artifact.
+- `.github/workflows/build-test-auto.yml`: pull-request/manual test workflow; runs `testRunTestsUnitTest`.
+
+The debug workflow can be extended or supplemented to build on selected branches and provide artifacts. Do not trigger expensive builds for documentation-only commits unnecessarily.
+
+## 6. Licensing and dependencies
+
+The upstream README and source headers indicate a mixture of GPL-3.0-only and Apache-2.0 material. Preserve file-level notices, upstream license files and attribution. Inspect each file's header before copying code between modules or adding dependencies.
+
+The README notes that glide typing depends on a closed-source library not included in the app. Do not introduce that library as a new dependency without explicit owner approval and a separate licensing/privacy review.
+
+## 7. Immediate source-inspection tasks
+
+1. Locate the actual settings root and app-name resources.
+2. Trace application ID references in provider authorities, deep links and tests.
+3. Inspect suggestion assembly and commit behavior around `Suggest.kt`.
+4. Inspect `UserBinaryDictionary.kt` and any shortcut-specific UI.
+5. Inspect backup/restore and dictionary persistence patterns to reuse established storage conventions.
+6. Inspect custom layout discovery, bundled layouts and locale configuration.
+7. Run baseline unit tests and debug build before functional changes.
+
+## 8. Audit limitations
+
+This document records only files and facts inspected so far. It is not a complete code review, threat model, dependency audit, merged-manifest audit or test report. Findings must be updated as the source is examined.

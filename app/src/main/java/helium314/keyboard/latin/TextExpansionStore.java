@@ -5,6 +5,7 @@ package helium314.keyboard.latin;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.Build;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -37,7 +38,12 @@ public final class TextExpansionStore {
     }
 
     private static SharedPreferences preferences(Context context) {
-        return context.getApplicationContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        Context storageContext = context.getApplicationContext();
+        // The IME is direct-boot aware, but personal expansions should remain credential-protected.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            storageContext = storageContext.createCredentialProtectedStorageContext();
+        }
+        return storageContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
     }
 
     public static synchronized List<Entry> getAll(Context context) {

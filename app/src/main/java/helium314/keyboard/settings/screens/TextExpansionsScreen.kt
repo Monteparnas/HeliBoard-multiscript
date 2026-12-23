@@ -55,7 +55,7 @@ fun TextExpansionsScreen(onClickBack: () -> Unit) {
             runCatching {
                 context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use {
                     it.write(TextExpansionStore.exportJson(context))
-                } ?: errorMessage("Unable to open destination")
+                } ?: kotlin.error("Unable to open destination")
             }.onFailure { errorMessage = it.message ?: "Export failed" }
         }
     }
@@ -63,7 +63,7 @@ fun TextExpansionsScreen(onClickBack: () -> Unit) {
         if (uri != null) {
             runCatching {
                 val json = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
-                    ?: errorMessage("Unable to open selected file")
+                    ?: kotlin.error("Unable to open selected file")
                 TextExpansionStore.importJson(context, json, false)
                 refresh()
             }.onFailure { errorMessage = it.message ?: "Import failed" }

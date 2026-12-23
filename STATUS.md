@@ -32,6 +32,7 @@
 ## Work completed in this branch
 - [x] Created project documentation draft.
 - [x] Changed the Android application ID to `org.monteparnas.heliboard.multiscript` so the fork can install alongside upstream.
+- [x] Set the provisional app label to `HeliBoard Multiscript` and namespaced both manifest-declared content-provider authorities.
 - [x] Added a dedicated GitHub Actions debug APK workflow with manual dispatch and branch-scoped source-change triggers.
 - [ ] APK build not yet verified; the new workflow has not reported a run.
 - [ ] No tests run yet.

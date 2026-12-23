@@ -36,7 +36,7 @@
 - [x] Added a dedicated GitHub Actions debug APK workflow with manual dispatch and branch-scoped source-change triggers.
 - [x] Debug APK build verified by four successful GitHub Actions runs.
 - [x] Baseline APK artifact uploaded by run `51384155308` (artifact expires 2027-01-06).
-- [ ] Feature build and unit tests are queued in GitHub Actions. Focused tests have been added for expansion storage and Japanese romaji conversion. An intermediate build exposed a checked-JSON-exception compile error; the code was corrected and the current build includes that correction.
+- [ ] Feature APK build (Actions run `51392935989`) and unit-test run (`51392935961`) are currently in progress. Focused tests cover expansion storage and Japanese romaji conversion. An intermediate build exposed a checked-JSON-exception compile error; the code was corrected and the current build includes that correction. The packaged-permission audit is the next build step.
 
 - [x] Added app-private expansion store, CRUD settings UI, JSON import/export, and exact-trigger expansion before autocorrection at word boundaries.
 - [x] Added initial Japanese romaji-to-hiragana combiner and registered `ja-JP` subtype.

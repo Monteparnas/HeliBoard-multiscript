@@ -50,6 +50,10 @@ The Android User Dictionary shortcut path assigns shortcuts a frequency of 14 to
 
 **Next audit:** Trace candidate construction and commit paths end-to-end, including composing text, cursor selection, separators, autocorrection and suggestion-strip UI. Identify the narrowest safe integration point before implementation.
 
+## 3.1 Fork implementation: text expansions
+
+Added `TextExpansionStore.java`, using app-private SharedPreferences and JSON import/export. The settings UI supports add/edit/delete and document-picker import/export. `InputLogic` checks exact triggers at a real word boundary in both the autocorrection and non-autocorrection commit paths, before dictionary autocorrection. The current matching default is exact, case-sensitive and whole-token. Focused persistence/matching tests have been added; CI execution remains pending.
+
 ## 4. Layouts and composition
 
 ### Confirmed upstream coverage

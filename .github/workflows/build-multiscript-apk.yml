@@ -64,6 +64,7 @@ jobs:
             permissions-report.txt
           if-no-files-found: error
           retention-days: 14
+          compression-level: 9
 
       - name: Upload build reports on failure
         if: failure()

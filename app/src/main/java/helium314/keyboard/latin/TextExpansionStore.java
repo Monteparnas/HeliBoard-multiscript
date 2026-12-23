@@ -43,7 +43,7 @@ public final class TextExpansionStore {
         // The IME is direct-boot aware, but personal expansions should remain credential-protected.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             UserManager userManager = (UserManager) storageContext.getSystemService(Context.USER_SERVICE);
-            if (userManager == null || !userManager.isUserUnlocked()) return null;
+            if (userManager != null && !userManager.isUserUnlocked()) return null;
             storageContext = storageContext.createCredentialProtectedStorageContext();
         }
         return storageContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);

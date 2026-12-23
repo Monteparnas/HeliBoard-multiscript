@@ -133,9 +133,9 @@ fun TextExpansionsScreen(onClickBack: () -> Unit) {
                 TextButton(onClick = {
                     runCatching {
                         val cleanTrigger = trigger.trim()
+                        TextExpansionStore.put(context, cleanTrigger, replacement)
                         if (editingTrigger != null && editingTrigger != cleanTrigger)
                             TextExpansionStore.remove(context, editingTrigger!!)
-                        TextExpansionStore.put(context, cleanTrigger, replacement)
                         refresh()
                         showEditor = false
                     }.onFailure { errorMessage = it.message ?: "Invalid expansion" }

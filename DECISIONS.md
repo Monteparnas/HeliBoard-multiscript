@@ -44,12 +44,14 @@ Greek/Cyrillic generally need direct Unicode layouts; Arabic/Hebrew need RTL-awa
 ### F-004 — Upstream permissions need auditing
 The inspected manifest declares READ_USER_DICTIONARY, RECEIVE_BOOT_COMPLETED, VIBRATE, WRITE_USER_DICTIONARY and READ_CONTACTS. Their necessity must be established individually.
 
-## Proposed implementation decisions (not yet approved)
+## Approved implementation direction (owner approval: 2026-12-23)
 
 - Use app-local storage for text expansions.
 - Keep the upstream engine and integrate at its suggestion/input-connection boundaries rather than rewriting it.
 - Deliver language support incrementally, with tests per script/input mode.
 - Use a separate package ID and a stable signing strategy for installed updates.
+
+The owner approved proceeding with the proposed implementation direction. This approval does not close the open product decisions listed in `PROJECT.md`; those remain intentionally deferred.
 
 ## Change log
 

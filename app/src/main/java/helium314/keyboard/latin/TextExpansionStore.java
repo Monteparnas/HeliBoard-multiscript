@@ -6,6 +6,7 @@ package helium314.keyboard.latin;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Build;
+import android.os.UserManager;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -41,12 +42,15 @@ public final class TextExpansionStore {
         Context storageContext = context.getApplicationContext();
         // The IME is direct-boot aware, but personal expansions should remain credential-protected.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            UserManager userManager = (UserManager) storageContext.getSystemService(Context.USER_SERVICE);
+            if (userManager == null || !userManager.isUserUnlocked()) return null;
             storageContext = storageContext.createCredentialProtectedStorageContext();
         }
         return storageContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
     }
 
     public static synchronized List<Entry> getAll(Context context) {
+        if (preferences(context) == null) return new ArrayList<>();
         JSONArray array = readArray(context);
         List<Entry> result = new ArrayList<>();
         for (int i = 0; i < array.length(); i++) {
@@ -74,6 +78,8 @@ public final class TextExpansionStore {
         if (!isValid(normalizedTrigger, normalizedReplacement)) {
             throw new IllegalArgumentException("Trigger must be a non-empty single token and replacement must not be empty");
         }
+        SharedPreferences prefs = preferences(context);
+        if (prefs == null) throw new IllegalStateException("Text expansions are available after the device is unlocked");
         JSONArray updated = new JSONArray();
         JSONArray current = readArray(context);
         boolean replaced = false;
@@ -91,10 +97,12 @@ public final class TextExpansionStore {
             }
         }
         if (!replaced) updated.put(toJson(normalizedTrigger, normalizedReplacement));
-        preferences(context).edit().putString(KEY_ENTRIES, updated.toString()).apply();
+        prefs.edit().putString(KEY_ENTRIES, updated.toString()).apply();
     }
 
     public static synchronized boolean remove(Context context, String trigger) {
+        SharedPreferences prefs = preferences(context);
+        if (prefs == null) return false;
         JSONArray current = readArray(context);
         JSONArray updated = new JSONArray();
         boolean removed = false;
@@ -107,7 +115,7 @@ public final class TextExpansionStore {
                 updated.put(item);
             }
         }
-        if (removed) preferences(context).edit().putString(KEY_ENTRIES, updated.toString()).apply();
+        if (removed) prefs.edit().putString(KEY_ENTRIES, updated.toString()).apply();
         return removed;
     }
 
@@ -122,6 +130,8 @@ public final class TextExpansionStore {
 
     /** Imports entries. If replaceExisting is false, imported triggers overwrite matching local triggers. */
     public static synchronized int importJson(Context context, String json, boolean replaceExisting) throws JSONException {
+        SharedPreferences prefs = preferences(context);
+        if (prefs == null) throw new IllegalStateException("Text expansions are available after the device is unlocked");
         JSONArray incoming = new JSONArray(json);
         JSONArray merged = replaceExisting ? new JSONArray() : readArray(context);
         int imported = 0;
@@ -142,12 +152,14 @@ public final class TextExpansionStore {
             merged.put(toJson(trigger, replacement));
             imported++;
         }
-        preferences(context).edit().putString(KEY_ENTRIES, merged.toString()).apply();
+        prefs.edit().putString(KEY_ENTRIES, merged.toString()).apply();
         return imported;
     }
 
     private static JSONArray readArray(Context context) {
-        String raw = preferences(context).getString(KEY_ENTRIES, "[]");
+        SharedPreferences prefs = preferences(context);
+        if (prefs == null) return new JSONArray();
+        String raw = prefs.getString(KEY_ENTRIES, "[]");
         try {
             return new JSONArray(raw);
         } catch (JSONException ignored) {

@@ -11,7 +11,7 @@ This file records durable project decisions and their evidence. Proposed ideas a
 ### D-002 — Offline/private operation
 **Decision:** Normal keyboard operation, prediction and personal data must remain on-device and must not depend on remote services.
 **Status:** Confirmed by owner.
-**Evidence:** Upstream README states that HeliBoard does not use the Android Internet permission. The fork still requires independent verification.
+**Evidence:** Upstream README states that HeliBoard does not use the Android Internet permission. The fork adds an APK-level CI check for INTERNET and disables automatic cloud backup and device-to-device data extraction; personal exports remain user-initiated.
 
 ### D-003 — Deterministic prediction, not an SLM
 **Decision:** Use editable dictionaries and deterministic prediction rather than an SLM/LLM prediction engine.

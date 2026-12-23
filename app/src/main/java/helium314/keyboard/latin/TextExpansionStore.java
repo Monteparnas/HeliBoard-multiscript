@@ -12,7 +12,6 @@ import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -51,7 +50,7 @@ public final class TextExpansionStore {
             String replacement = item.optString("replacement", "");
             if (isValid(trigger, replacement)) result.add(new Entry(trigger, replacement));
         }
-        Collections.sort(result, Comparator.comparing(entry -> entry.trigger.toLowerCase(java.util.Locale.ROOT)));
+        Collections.sort(result, (left, right) -> left.trigger.compareToIgnoreCase(right.trigger));
         return result;
     }
 
@@ -107,7 +106,12 @@ public final class TextExpansionStore {
     }
 
     public static synchronized String exportJson(Context context) {
-        return readArray(context).toString(2);
+        JSONArray array = readArray(context);
+        try {
+            return array.toString(2);
+        } catch (JSONException ignored) {
+            return array.toString();
+        }
     }
 
     /** Imports entries. If replaceExisting is false, imported triggers overwrite matching local triggers. */

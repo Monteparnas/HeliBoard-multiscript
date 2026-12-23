@@ -8,14 +8,15 @@
 - [x] Establish project documentation and obtain owner approval.
 - [x] Give the fork a distinct Android application ID and display identity.
 - [x] Establish a reproducible GitHub Actions debug APK build.
-- [ ] Confirm no INTERNET permission in the merged manifest and inspect dependency/manifest contributions.
+- [ ] Confirm packaged APK has no INTERNET permission (CI guard added; latest run pending) and continue dependency/manifest review.
 - [x] Build baseline fork APK successfully (debug artifact uploaded; manual device installation still pending).
 
 ## Phase 1 — Deterministic dictionary and prediction
 - [x] Initial map of suggestion assembly, dictionary loading, ranking and personal vocabulary paths; deeper integration audit remains in progress.
-- [ ] Define prediction precedence and deterministic ranking behavior.
-- [ ] Add focused unit tests before changing suggestion behavior.
-- [ ] Implement only the gaps not already covered by upstream HeliBoard.
+- [x] Preserve upstream dictionary/prefix prediction and ranking pipeline; no SLM/LLM dependency added.
+- [ ] Document and test deterministic prediction precedence where upstream behavior needs adjustment.
+- [ ] Add focused regression tests before changing upstream suggestion behavior.
+- [x] Avoid duplicating upstream dictionary and prediction features; remaining gaps are being assessed.
 - [ ] Test multilingual dictionary coexistence and regression behavior.
 
 ## Phase 2 — User-defined text expansions
@@ -27,9 +28,9 @@
 - [x] Add JSON import/export through Android document picker.
 
 ## Phase 3 — Direct Unicode scripts
-- [x] Initial inventory: upstream already has Greek, Hebrew, Arabic, and Korean subtypes/layouts; Japanese subtype/layout is absent. Cyrillic coverage needs exact layout-file verification.
-- [ ] Add or adapt Greek and Cyrillic layouts where gaps exist.
-- [ ] Add Arabic and Hebrew layouts with RTL/bidi-aware editing tests.
+- [x] Initial inventory: upstream already has Greek, Hebrew, Arabic, Korean and multiple Cyrillic subtypes/layouts. Japanese subtype/layout was absent upstream; the fork now adds a romaji-to-hiragana subtype.
+- [x] Reuse upstream Greek and Cyrillic layouts; verify individual layout behavior on-device before claiming full support.
+- [x] Reuse upstream Arabic and Hebrew layouts; RTL/bidi editing tests remain pending.
 - [ ] Verify shaping, punctuation, numerals, selection and cursor behavior in real target apps.
 
 ## Phase 4 — Composition input methods

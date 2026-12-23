@@ -1,6 +1,6 @@
 # HeliBoard Multiscript — Project Definition
 
-> **Status:** Draft for owner review. This document consolidates the currently available project brief and technical findings. It is not yet an approved immutable specification. The owner is reviewing it for fidelity because work has moved across chat sessions and some earlier context is summarized.
+> **Status:** Approved working specification (2026-12-23). Open decisions in Section 9 are intentionally deferred and do not block incremental implementation. This document is the governing project brief; implementation details remain subject to evidence from source inspection and testing.
 
 ## 1. Purpose
 
@@ -98,4 +98,4 @@ These are intentionally not silently decided:
 
 ## 10. Change control
 
-This file is the working source of truth for project intent after owner approval. Until then, treat it as a draft. Record material decisions in `DECISIONS.md`; update `ROADMAP.md` and `STATUS.md` when scope or implementation state changes. If source evidence conflicts with this document, report the conflict instead of silently rewriting the requirement.
+This file is the working source of truth for project intent. Preserve the open decisions as open; do not invent owner preferences. Record technical implementation choices and evidence in `DECISIONS.md`. Record material decisions in `DECISIONS.md`; update `ROADMAP.md` and `STATUS.md` when scope or implementation state changes. If source evidence conflicts with this document, report the conflict instead of silently rewriting the requirement.

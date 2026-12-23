@@ -34,6 +34,11 @@ class JapaneseCombiner : Combiner {
         val codePoint = event.codePoint
         val valid = codePoint != Int.MAX_VALUE && Character.isValidCodePoint(codePoint)
         val isWhitespace = valid && Character.isWhitespace(codePoint)
+        // Allow the standard n' disambiguation sequence inside a composing token.
+        if (codePoint == '\''.code && composingText.endsWith("n")) {
+            composingText.append('\'')
+            return Event.createConsumedEvent(event)
+        }
         if (event.isFunctionalKeyEvent || isWhitespace || (valid && codePoint < 128 && !Character.isLetter(codePoint))) {
             return commitAndReset(event)
         }

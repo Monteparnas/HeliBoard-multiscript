@@ -5,14 +5,14 @@
 ## Phase 0 — Fork foundation
 - [x] Confirm repository fork and upstream baseline.
 - [x] Verify GitHub connector write access.
-- [ ] Establish project documentation and review it with the owner.
-- [ ] Give the fork a distinct Android application ID and display identity.
-- [ ] Establish a reproducible GitHub Actions debug APK build.
+- [x] Establish project documentation and obtain owner approval.
+- [x] Give the fork a distinct Android application ID and display identity.
+- [x] Establish a reproducible GitHub Actions debug APK build.
 - [ ] Confirm no INTERNET permission in the merged manifest and inspect dependency/manifest contributions.
 - [ ] Build and install a baseline fork APK.
 
 ## Phase 1 — Deterministic dictionary and prediction
-- [ ] Map current suggestion assembly, dictionary loading, ranking and personal vocabulary paths.
+- [x] Initial map of suggestion assembly, dictionary loading, ranking and personal vocabulary paths; deeper integration audit remains in progress.
 - [ ] Define prediction precedence and deterministic ranking behavior.
 - [ ] Add focused unit tests before changing suggestion behavior.
 - [ ] Implement only the gaps not already covered by upstream HeliBoard.
@@ -27,7 +27,7 @@
 - [ ] Add import/export and backup behavior.
 
 ## Phase 3 — Direct Unicode scripts
-- [ ] Inventory upstream layouts and language support first.
+- [x] Initial inventory: upstream already has Greek, Hebrew, Arabic, and Korean subtypes/layouts; Japanese subtype/layout is absent. Cyrillic coverage needs exact layout-file verification.
 - [ ] Add or adapt Greek and Cyrillic layouts where gaps exist.
 - [ ] Add Arabic and Hebrew layouts with RTL/bidi-aware editing tests.
 - [ ] Verify shaping, punctuation, numerals, selection and cursor behavior in real target apps.

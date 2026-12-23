@@ -24,7 +24,7 @@ class JapaneseCombiner : Combiner {
                 composingText.delete(composingText.length - Character.charCount(cp), composingText.length)
                 if (composingText.isEmpty()) {
                     reset()
-                    return Event.createHardwareKeypressEvent(0x20, KeyCode.SPACE, 0, event, event.isKeyRepeat)
+                    return Event.createConsumedEvent(event)
                 }
                 return Event.createConsumedEvent(event)
             }
@@ -91,7 +91,7 @@ internal object JapaneseRomajiConverter {
         "xa" to "ぁ", "xi" to "ぃ", "xu" to "ぅ", "xe" to "ぇ", "xo" to "ぉ",
         "xya" to "ゃ", "xyu" to "ゅ", "xyo" to "ょ", "xtsu" to "っ", "ltsu" to "っ",
         "la" to "ぁ", "li" to "ぃ", "lu" to "ぅ", "le" to "ぇ", "lo" to "ぉ",
-        "lya" to "ゃ", "lyu" to "ゅ", "lyo" to "ょ", "ltsu" to "っ"
+        "lya" to "ゃ", "lyu" to "ゅ", "lyo" to "ょ"
     )
     private val keysByLength = syllables.keys.sortedByDescending { it.length }
 
@@ -102,6 +102,11 @@ internal object JapaneseRomajiConverter {
         while (index < source.length) {
             val remaining = source.substring(index)
             if (remaining.startsWith("n'")) {
+                output.append("ん")
+                index += 2
+                continue
+            }
+            if (flush && remaining == "nn") {
                 output.append("ん")
                 index += 2
                 continue

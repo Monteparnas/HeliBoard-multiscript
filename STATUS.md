@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-23  
 **Working branch:** `workbench/multiscript-foundation`  
 **Default branch:** `main`  
-**Project specification:** Draft pending owner review.
+**Project specification:** Approved working specification; open decisions intentionally deferred.
 
 ## Current state
 
@@ -34,18 +34,20 @@
 - [x] Changed the Android application ID to `org.monteparnas.heliboard.multiscript` so the fork can install alongside upstream.
 - [x] Set the provisional app label to `HeliBoard Multiscript` and namespaced both manifest-declared content-provider authorities.
 - [x] Added a dedicated GitHub Actions debug APK workflow with manual dispatch and branch-scoped source-change triggers.
-- [ ] APK build not yet verified. Four initial workflow runs were triggered by the app/workflow setup commits and are currently in progress; no successful artifact has been confirmed yet.
-- [ ] No tests run yet.
+- [x] Debug APK build verified by four successful GitHub Actions runs.
+- [x] APK artifact uploaded by run `51384155308` (artifact expires 2027-01-06).
+- [ ] Unit tests have not yet been run on this fork.
 
 ## Immediate next actions
-1. Owner reviews `PROJECT.md` for fidelity and reports corrections.
-2. Continue source audit of application identity, settings, suggestion pipeline and input-method architecture.
-3. Implement distinct application ID/display name and CI artifact workflow.
-4. Build baseline APK and run tests before feature work.
+1. Inspect build artifact and run baseline unit tests.
+2. Complete end-to-end audit of suggestion/commit and input-method paths.
+3. Implement app-local text expansion storage, UI and deterministic integration.
+4. Reuse upstream script support where present; add only verified gaps, then scope Japanese composition.
+5. Audit merged manifest and runtime permissions.
 
 ## Blockers / cautions
-- Exact scope of Japanese and Korean input is not yet settled.
-- Expansion semantics are not yet specified in enough detail to implement safely.
+- Exact scope of Japanese input is not yet settled; upstream already contains Korean Hangul composition layouts.
+- Expansion matching defaults will be implemented conservatively and documented; advanced semantics remain open for later owner decisions.
 - Existing manifest permissions need usage-level audit before removal.
 - A stable release signing key must be handled separately from debug APK signing.
 - Do not merge to `main` or publish a release without owner review.

@@ -14,6 +14,10 @@ on:
       - 'gradle.properties'
       - '.github/workflows/build-multiscript-apk.yml'
 
+concurrency:
+  group: multiscript-debug-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 

@@ -98,4 +98,4 @@ These are intentionally not silently decided:
 
 ## 10. Change control
 
-This file is the working source of truth for project intent. Preserve the open decisions as open; do not invent owner preferences. Record technical implementation choices and evidence in `DECISIONS.md`. Record material decisions in `DECISIONS.md`; update `ROADMAP.md` and `STATUS.md` when scope or implementation state changes. If source evidence conflicts with this document, report the conflict instead of silently rewriting the requirement.
+This file is the working source of truth for project intent. Preserve the open decisions as open; do not invent owner preferences. Record technical implementation choices and evidence in `DECISIONS.md`; update `ROADMAP.md` and `STATUS.md` when scope or implementation state changes. If source evidence conflicts with this document, report the conflict instead of silently rewriting the requirement.

@@ -63,7 +63,7 @@ Do not claim a language is supported merely because its characters can be placed
 
 ## 6. Privacy and permissions
 
-The upstream manifest currently declares READ_CONTACTS, READ_USER_DICTIONARY, WRITE_USER_DICTIONARY, RECEIVE_BOOT_COMPLETED and VIBRATE. These must be individually audited against actual feature use. Do not remove permissions blindly if doing so breaks an existing feature; do not retain them without a documented reason.
+The upstream manifest currently declares READ_CONTACTS, READ_USER_DICTIONARY, WRITE_USER_DICTIONARY, RECEIVE_BOOT_COMPLETED and VIBRATE. These must be individually audited against actual feature use. Do not remove permissions blindly if doing so breaks an existing feature; do not retain them without a documented reason. Disable Android automatic cloud backup and device-to-device data extraction; personal-data backup should be explicit and user-initiated through export/import.
 
 The upstream README states that HeliBoard has no Android Internet permission and is 100% offline. Verify the fork's merged manifest and built APK rather than relying on that statement alone. Any future dependency or manifest change must be checked for network access, exported components and data collection.
 

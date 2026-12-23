@@ -59,6 +59,8 @@ The current `method.xml` and asset tree show existing subtypes/layout resources 
 
 Relevant upstream infrastructure includes `KeyboardLayoutSet.kt` and the layout parser/custom-layout resources. This should be audited before adding duplicate layouts.
 
+The fork now adds `JapaneseCombiner` and a `ja-JP` subtype using the upstream QWERTY layout plus `CombiningRules=japanese`. This first implementation converts romaji to hiragana and commits composition at separators/functional keys. It is intentionally not a full Japanese IME: kanji conversion, candidate conversion, katakana mode, and broader IME conventions remain unimplemented.
+
 Different script families require distinct validation:
 - Greek/Cyrillic: Unicode key mapping and dictionary behavior.
 - Arabic/Hebrew: right-to-left layout, bidi cursor movement, punctuation and mixed-script editing.

@@ -2,7 +2,7 @@
 
 **Repository:** `Monteparnas/HeliBoard-multiscript`  
 **Audit date:** 2026-12-23  
-**Scope:** Initial read-only inspection; not a complete security audit.
+**Scope:** Initial upstream inspection plus incremental fork implementation audit; not a complete security audit.
 
 ## 1. Build identity and Android compatibility
 
@@ -64,7 +64,7 @@ Added `TextExpansionStore.java`, using app-private SharedPreferences and JSON im
 ## 4. Layouts and composition
 
 ### Confirmed upstream coverage
-The current `method.xml` and asset tree show existing subtypes/layout resources for Greek (`greek`), Hebrew (`hebrew`, `hebrew_1452_2`), Arabic (including `arabic` and regional variants), and Korean (`korean`, `korean_phonetic`, `korean_sebeolsik_390`, `korean_sebeolsik_final`). These should be enabled/reused rather than reimplemented. Japanese (`ja`) has no subtype in the inspected `method.xml`; a dedicated Japanese composition implementation remains a genuine new feature. Cyrillic subtype references exist for Russian and related languages; confirm all referenced layout assets before claiming complete coverage.
+The current `method.xml` and asset tree show existing subtypes/layout resources for Greek (`greek`), Hebrew (`hebrew`, `hebrew_1452_2`), Arabic (including `arabic` and regional variants), and Korean (`korean`, `korean_phonetic`, `korean_sebeolsik_390`, `korean_sebeolsik_final`). These should be enabled/reused rather than reimplemented. Upstream `method.xml` has no Japanese (`ja`) subtype; the fork now adds one with a dedicated romaji-to-hiragana combiner. Cyrillic subtype references exist for Russian and related languages; confirm all referenced layout assets before claiming complete coverage.
 
 
 
@@ -85,7 +85,7 @@ A layout file alone does not implement a full IME composition system.
 - `.github/workflows/build-debug-apk.yml`: manual `workflow_dispatch`, builds `assembleDebug`, uploads APK artifact.
 - `.github/workflows/build-test-auto.yml`: pull-request/manual test workflow; runs `testRunTestsUnitTest`.
 
-A fork-specific workflow `.github/workflows/build-multiscript-apk.yml` now builds `assembleDebug` on source changes in the working branch and supports manual dispatch. Four initial runs completed successfully and uploaded the `HeliBoard-Multiscript-debug` artifact. Do not trigger expensive builds for documentation-only commits unnecessarily.
+A fork-specific workflow `.github/workflows/build-multiscript-apk.yml` builds `assembleDebug` on source changes in the working branch and supports manual dispatch. Four baseline runs before feature implementation completed successfully and uploaded the `HeliBoard-Multiscript-debug` artifact. Subsequent feature builds are being validated; an intermediate Java compile error in pretty JSON export was corrected. The workflow now audits packaged permissions with `aapt` and rejects `android.permission.INTERNET`.
 
 ## 6. Licensing and dependencies
 

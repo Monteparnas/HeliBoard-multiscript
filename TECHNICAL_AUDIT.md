@@ -39,6 +39,8 @@ No `android.permission.INTERNET` declaration appears in this manifest.
 - `VIBRATE`: supports haptic feedback.
 These permissions have identifiable upstream feature purposes; none is equivalent to Internet access.
 
+**Local-data protection changes:** the fork sets `allowBackup=false`, supplies Android 12+ `dataExtractionRules` excluding app data from both cloud backup and device-to-device transfer, and supplies legacy `fullBackupContent` exclusions for Android 11 and lower. The expansion store explicitly uses credential-protected storage because the upstream application defaults to device-protected storage for Direct Boot. This keeps expansion data unavailable before first unlock on supported Android versions; manual JSON export/import remains available by explicit user action.
+
 **Verification:** The fork-specific GitHub Actions workflow now inspects the packaged APK with Android's `aapt dump permissions` and fails if `android.permission.INTERNET` is present. This packaged-APK check is awaiting its first successful run after the new feature changes.
 
 ## 3. Existing prediction and dictionaries

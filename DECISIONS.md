@@ -53,6 +53,12 @@ The inspected manifest declares READ_USER_DICTIONARY, RECEIVE_BOOT_COMPLETED, VI
 
 The owner approved proceeding with the proposed implementation direction. This approval does not close the open product decisions listed in `PROJECT.md`; those remain intentionally deferred.
 
+## Implementation defaults (revisitable; not permanent product decisions)
+
+- Text expansion currently uses exact, case-sensitive, single-token triggers and expands when a real word separator is committed. This avoids surprising partial-word replacements and is independent of autocorrection being enabled.
+- Japanese first implementation is romaji-to-hiragana composition only. It does not perform kanji conversion or offer a katakana mode. This is an incremental implementation, not a claim of full Japanese IME parity.
+- Reuse upstream Greek, Arabic, Hebrew, Cyrillic and Korean layouts/combiners wherever available rather than duplicating them.
+
 ## Change log
 
 - Initial consolidation created on 2026-12-23 from the project brief and repository inspection available in the active work session.

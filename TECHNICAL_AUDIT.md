@@ -15,7 +15,9 @@ Inspected `app/build.gradle.kts`:
 - `versionCode = 4301`
 - `versionName = "4.3-beta2"`
 
-**Implication:** The application ID must change for side-by-side installation. Namespace/package references should not be mechanically renamed as part of that change; application ID and Kotlin namespace serve different purposes. Debug variants already append `.debug`.
+**Change made in working branch:** application ID is now provisionally `org.monteparnas.heliboard.multiscript`. Namespace/package references remain `helium314.keyboard.latin`; they should not be mechanically renamed because application ID and Kotlin namespace serve different purposes. Debug variants already append `.debug`.
+
+**Verification still required:** build and install the fork, then verify provider authorities and any application-ID-dependent resource placeholders.
 
 ## 2. Offline claim and permissions
 

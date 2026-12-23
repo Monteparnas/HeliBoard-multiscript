@@ -2,6 +2,7 @@ package helium314.keyboard.latin
 
 import androidx.test.core.app.ApplicationProvider
 import android.content.Context
+import android.os.Build
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
@@ -11,11 +12,13 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 class TextExpansionStoreTest {
     private lateinit var context: Context
+    private val storageContext: Context
+        get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) context.createCredentialProtectedStorageContext() else context
 
     @Before
     fun setUp() {
         context = ApplicationProvider.getApplicationContext()
-        context.getSharedPreferences("multiscript_text_expansions", Context.MODE_PRIVATE)
+        storageContext.getSharedPreferences("multiscript_text_expansions", Context.MODE_PRIVATE)
             .edit().clear().commit()
     }
 

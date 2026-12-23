@@ -61,7 +61,7 @@ The Android User Dictionary shortcut path assigns shortcuts a frequency of 14 to
 
 ## 3.1 Fork implementation: text expansions
 
-Added `TextExpansionStore.java`, using app-private SharedPreferences and JSON import/export. The settings UI supports add/edit/delete and document-picker import/export. `InputLogic` checks exact triggers at a real word boundary in both the autocorrection and non-autocorrection commit paths, before dictionary autocorrection. The current matching default is exact, case-sensitive and whole-token. Focused persistence/matching tests have been added; CI execution remains pending.
+Added `TextExpansionStore.java`, using app-private SharedPreferences and JSON import/export. The settings UI supports add/edit/delete and document-picker import/export. `InputLogic` checks exact triggers at a real word boundary in both the autocorrection and non-autocorrection commit paths, before dictionary autocorrection. The current matching default is exact, case-sensitive and whole-token. Expansion preferences are stored in credential-protected storage; while Android is in Direct Boot before first unlock, expansion lookup safely returns no match. Focused persistence/matching tests have been added; CI execution remains pending.
 
 ## 4. Layouts and composition
 

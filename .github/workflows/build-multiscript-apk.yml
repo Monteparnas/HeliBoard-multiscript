@@ -40,11 +40,28 @@ jobs:
       - name: Build debug APK
         run: ./gradlew --no-daemon assembleDebug
 
+      - name: Audit packaged permissions
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK_PATH="$(find app/build/outputs/apk/debug -name '*.apk' -print -quit)"
+          AAPT_PATH="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          test -n "$APK_PATH"
+          test -n "$AAPT_PATH"
+          "$AAPT_PATH" dump permissions "$APK_PATH" | tee permissions-report.txt
+          if grep -q 'android.permission.INTERNET' permissions-report.txt; then
+            echo "ERROR: packaged APK declares INTERNET permission."
+            exit 1
+          fi
+          echo "Verified: packaged APK does not declare INTERNET permission."
+
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
         with:
           name: HeliBoard-Multiscript-debug
-          path: app/build/outputs/apk/debug/*.apk
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            permissions-report.txt
           if-no-files-found: error
           retention-days: 14
 

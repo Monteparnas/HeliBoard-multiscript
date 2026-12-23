@@ -30,7 +30,7 @@
 - Upstream has direct Unicode layouts for Greek, Arabic, Hebrew and several Cyrillic scripts, plus Korean Hangul composition. Japanese romaji-to-hiragana prototype has been added in the fork.
 
 ## Work completed in this branch
-- [x] Created project documentation draft.
+- [x] Created and obtained approval for the five project documentation files.
 - [x] Changed the Android application ID to `org.monteparnas.heliboard.multiscript` so the fork can install alongside upstream.
 - [x] Set the provisional app label to `HeliBoard Multiscript` and namespaced both manifest-declared content-provider authorities.
 - [x] Added a dedicated GitHub Actions debug APK workflow with manual dispatch and branch-scoped source-change triggers.

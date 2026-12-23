@@ -1,0 +1,56 @@
+# Decision Log
+
+This file records durable project decisions and their evidence. Proposed ideas are marked as proposals, not settled decisions.
+
+## Confirmed constraints
+
+### D-001 — Android-only owner workflow
+**Decision:** Build and test through GitHub-hosted automation; do not make local PC or command-line setup a prerequisite.
+**Status:** Confirmed by owner.
+
+### D-002 — Offline/private operation
+**Decision:** Normal keyboard operation, prediction and personal data must remain on-device and must not depend on remote services.
+**Status:** Confirmed by owner.
+**Evidence:** Upstream README states that HeliBoard does not use the Android Internet permission. The fork still requires independent verification.
+
+### D-003 — Deterministic prediction, not an SLM
+**Decision:** Use editable dictionaries and deterministic prediction rather than an SLM/LLM prediction engine.
+**Status:** Confirmed by owner.
+
+### D-004 — Dedicated text expansions
+**Decision:** Provide user-defined trigger-to-text replacements, with priority above ordinary dictionary suggestions.
+**Status:** Confirmed by owner.
+**Example:** `memail` → a full email address.
+
+### D-005 — Native script input
+**Decision:** Provide direct script entry for relevant writing systems; Japanese and Korean require composition-aware approaches rather than merely Latin-keyboard workarounds.
+**Status:** Confirmed at goal level; exact initial language scope remains open.
+
+### D-006 — Fork should install alongside upstream
+**Decision:** Change the application ID from upstream's `helium314.keyboard` so the fork can coexist with the original app.
+**Status:** Required by the installation goal; exact new ID awaits implementation.
+
+## Technical findings (not owner decisions)
+
+### F-001 — Upstream already has substantial offline functionality
+The upstream README describes dictionary suggestions, custom dictionaries, layouts, multilingual typing, clipboard history, backup/restore and no Internet permission. Avoid reimplementing existing capabilities without a demonstrated gap.
+
+### F-002 — Android User Dictionary shortcuts are insufficient as the sole expansion engine
+The inspected `UserBinaryDictionary` implementation reads Android User Dictionary shortcuts and assigns shortcut frequency 14 to avoid autocorrection. This does not establish the required guaranteed expansion precedence. A dedicated expansion layer is therefore the current implementation hypothesis.
+
+### F-003 — Script support requires different mechanisms
+Greek/Cyrillic generally need direct Unicode layouts; Arabic/Hebrew need RTL-aware behavior; Japanese requires kana composition/transliteration and potentially conversion; Korean requires Hangul composition. These are different engineering problems.
+
+### F-004 — Upstream permissions need auditing
+The inspected manifest declares READ_USER_DICTIONARY, RECEIVE_BOOT_COMPLETED, VIBRATE, WRITE_USER_DICTIONARY and READ_CONTACTS. Their necessity must be established individually.
+
+## Proposed implementation decisions (not yet approved)
+
+- Use app-local storage for text expansions.
+- Keep the upstream engine and integrate at its suggestion/input-connection boundaries rather than rewriting it.
+- Deliver language support incrementally, with tests per script/input mode.
+- Use a separate package ID and a stable signing strategy for installed updates.
+
+## Change log
+
+- Initial consolidation created on 2026-12-23 from the project brief and repository inspection available in the active work session.

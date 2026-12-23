@@ -39,14 +39,14 @@ fun TextExpansionsScreen(onClickBack: () -> Unit) {
     var editingTrigger by remember { mutableStateOf<String?>(null) }
     var trigger by remember { mutableStateOf("") }
     var replacement by remember { mutableStateOf("") }
-    var error by remember { mutableStateOf<String?>(null) }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
 
     fun refresh() { entries = TextExpansionStore.getAll(context) }
     fun openEditor(entry: TextExpansionStore.Entry? = null) {
         editingTrigger = entry?.trigger
         trigger = entry?.trigger ?: ""
         replacement = entry?.replacement ?: ""
-        error = null
+        errorMessage = null
         showEditor = true
     }
 
@@ -55,18 +55,18 @@ fun TextExpansionsScreen(onClickBack: () -> Unit) {
             runCatching {
                 context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use {
                     it.write(TextExpansionStore.exportJson(context))
-                } ?: error("Unable to open destination")
-            }.onFailure { error = it.message ?: "Export failed" }
+                } ?: errorMessage("Unable to open destination")
+            }.onFailure { errorMessage = it.message ?: "Export failed" }
         }
     }
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             runCatching {
                 val json = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
-                    ?: error("Unable to open selected file")
+                    ?: errorMessage("Unable to open selected file")
                 TextExpansionStore.importJson(context, json, false)
                 refresh()
-            }.onFailure { error = it.message ?: "Import failed" }
+            }.onFailure { errorMessage = it.message ?: "Import failed" }
         }
     }
 
@@ -104,7 +104,7 @@ fun TextExpansionsScreen(onClickBack: () -> Unit) {
                     }
                 }
             }
-            error?.let { Text(it) }
+            errorMessage?.let { Text(it) }
         }
     }
 
@@ -116,17 +116,17 @@ fun TextExpansionsScreen(onClickBack: () -> Unit) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
                         value = trigger,
-                        onValueChange = { trigger = it; error = null },
+                        onValueChange = { trigger = it; errorMessage = null },
                         label = { Text("Trigger (one token)") },
                         singleLine = true
                     )
                     OutlinedTextField(
                         value = replacement,
-                        onValueChange = { replacement = it; error = null },
+                        onValueChange = { replacement = it; errorMessage = null },
                         label = { Text("Replacement text") },
                         minLines = 2
                     )
-                    error?.let { Text(it) }
+                    errorMessage?.let { Text(it) }
                 }
             },
             confirmButton = {
@@ -138,7 +138,7 @@ fun TextExpansionsScreen(onClickBack: () -> Unit) {
                         TextExpansionStore.put(context, cleanTrigger, replacement)
                         refresh()
                         showEditor = false
-                    }.onFailure { error = it.message ?: "Invalid expansion" }
+                    }.onFailure { errorMessage = it.message ?: "Invalid expansion" }
                 }) { Text("Save") }
             },
             dismissButton = {

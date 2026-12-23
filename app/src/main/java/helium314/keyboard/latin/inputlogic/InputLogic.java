@@ -2345,7 +2345,10 @@ public final class InputLogic {
         String typedWord = mWordComposer.getTypedWord();
         // Explicit user expansions outrank dictionary autocorrection. They are exact,
         // case-sensitive whole-token matches and are committed only at a word boundary.
-        String expansion = TextExpansionStore.findExpansion(mLatinIME, typedWord);
+        boolean isWordBoundary = !LastComposedWord.NOT_A_SEPARATOR.equals(separator)
+                && !separator.isEmpty()
+                && settingsValues.isWordSeparator(Character.codePointAt(separator, 0));
+        String expansion = isWordBoundary ? TextExpansionStore.findExpansion(mLatinIME, typedWord) : null;
         if (expansion != null) {
             boolean isBatchMode = mWordComposer.isBatchMode();
             commitChosenWord(settingsValues, expansion, null, LastComposedWord.COMMIT_TYPE_DECIDED_WORD, separator);

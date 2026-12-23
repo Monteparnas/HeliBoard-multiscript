@@ -20,7 +20,7 @@
 - [ ] Test multilingual dictionary coexistence and regression behavior.
 
 ## Phase 2 — User-defined text expansions
-- [ ] Specify trigger matching semantics and precedence.
+- [x] Specify initial trigger semantics and precedence: exact, case-sensitive, single-token match on a real word separator; expansion precedes autocorrection. Advanced matching modes remain open.
 - [x] Implement app-local SharedPreferences persistence and JSON backup/restore foundation.
 - [x] Implement local expansion storage and CRUD UI.
 - [x] Integrate exact whole-token expansion at word commit, before dictionary autocorrection.
@@ -28,7 +28,7 @@
 - [x] Add JSON import/export through Android document picker.
 
 ## Phase 3 — Direct Unicode scripts
-- [x] Initial inventory: upstream already has Greek, Hebrew, Arabic, Korean and multiple Cyrillic subtypes/layouts. Japanese subtype/layout was absent upstream; the fork now adds a romaji-to-hiragana subtype.
+- [x] Initial inventory: upstream already has Greek, Hebrew, Arabic, Korean and multiple Cyrillic subtypes/layouts (including Russian, Ukrainian, Belarusian, Bulgarian, Serbian and Macedonian). Japanese subtype/layout was absent upstream; the fork now adds a romaji-to-hiragana subtype.
 - [x] Reuse upstream Greek and Cyrillic layouts; verify individual layout behavior on-device before claiming full support.
 - [x] Reuse upstream Arabic and Hebrew layouts; RTL/bidi editing tests remain pending.
 - [ ] Verify shaping, punctuation, numerals, selection and cursor behavior in real target apps.

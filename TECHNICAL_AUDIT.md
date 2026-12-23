@@ -52,6 +52,11 @@ The Android User Dictionary shortcut path assigns shortcuts a frequency of 14 to
 
 ## 4. Layouts and composition
 
+### Confirmed upstream coverage
+The current `method.xml` and asset tree show existing subtypes/layout resources for Greek (`greek`), Hebrew (`hebrew`, `hebrew_1452_2`), Arabic (including `arabic` and regional variants), and Korean (`korean`, `korean_phonetic`, `korean_sebeolsik_390`, `korean_sebeolsik_final`). These should be enabled/reused rather than reimplemented. Japanese (`ja`) has no subtype in the inspected `method.xml`; a dedicated Japanese composition implementation remains a genuine new feature. Cyrillic subtype references exist for Russian and related languages; confirm all referenced layout assets before claiming complete coverage.
+
+
+
 Relevant upstream infrastructure includes `KeyboardLayoutSet.kt` and the layout parser/custom-layout resources. This should be audited before adding duplicate layouts.
 
 Different script families require distinct validation:
@@ -67,7 +72,7 @@ A layout file alone does not implement a full IME composition system.
 - `.github/workflows/build-debug-apk.yml`: manual `workflow_dispatch`, builds `assembleDebug`, uploads APK artifact.
 - `.github/workflows/build-test-auto.yml`: pull-request/manual test workflow; runs `testRunTestsUnitTest`.
 
-The debug workflow can be extended or supplemented to build on selected branches and provide artifacts. Do not trigger expensive builds for documentation-only commits unnecessarily.
+A fork-specific workflow `.github/workflows/build-multiscript-apk.yml` now builds `assembleDebug` on source changes in the working branch and supports manual dispatch. Four initial runs completed successfully and uploaded the `HeliBoard-Multiscript-debug` artifact. Do not trigger expensive builds for documentation-only commits unnecessarily.
 
 ## 6. Licensing and dependencies
 

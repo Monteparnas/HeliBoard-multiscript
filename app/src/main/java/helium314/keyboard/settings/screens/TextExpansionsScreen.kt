@@ -38,14 +38,14 @@ fun TextExpansionsScreen(onClickBack: () -> Unit) {
     var showEditor by remember { mutableStateOf(false) }
     var editingTrigger by remember { mutableStateOf<String?>(null) }
     var trigger by remember { mutableStateOf("") }
-    var replacement by remember { mutableStateOf("") }
+    var output by remember { mutableStateOf("") }
     var errorMessage by remember { mutableStateOf<String?>(null) }
 
     fun refresh() { entries = TextExpansionStore.getAll(context) }
     fun openEditor(entry: TextExpansionStore.Entry? = null) {
         editingTrigger = entry?.trigger
         trigger = entry?.trigger ?: ""
-        replacement = entry?.replacement ?: ""
+        output = entry?.replacement ?: ""
         errorMessage = null
         showEditor = true
     }
@@ -121,9 +121,9 @@ fun TextExpansionsScreen(onClickBack: () -> Unit) {
                         singleLine = true
                     )
                     OutlinedTextField(
-                        value = replacement,
-                        onValueChange = { replacement = it; errorMessage = null },
-                        label = { Text("Replacement text") },
+                        value = output,
+                        onValueChange = { output = it; errorMessage = null },
+                        label = { Text("Output") },
                         minLines = 2
                     )
                     errorMessage?.let { Text(it) }
@@ -133,7 +133,7 @@ fun TextExpansionsScreen(onClickBack: () -> Unit) {
                 TextButton(onClick = {
                     runCatching {
                         val cleanTrigger = trigger.trim()
-                        TextExpansionStore.put(context, cleanTrigger, replacement)
+                        TextExpansionStore.put(context, cleanTrigger, output)
                         if (editingTrigger != null && editingTrigger != cleanTrigger)
                             TextExpansionStore.remove(context, editingTrigger!!)
                         refresh()

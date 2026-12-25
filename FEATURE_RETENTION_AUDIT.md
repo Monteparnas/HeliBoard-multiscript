@@ -33,13 +33,13 @@ Preserve an upstream feature when it is user-controllable, has no meaningful cos
 - The manifest's GestureFileProvider comment says to remove it when the data-gathering phase is done, “end of 2026 latest”.
 - The source implements active and background collection. Background collection defaults off, is explicitly enabled by the user, shows an indicator, supports word/app exclusions, review/redaction and discard-by-default. It filters password/no-learning/email fields, incognito mode and contact-dictionary suggestions.
 - The data can include target words, gesture pointer coordinates, keyboard geometry/key mapping, suggestion metadata, dictionary metadata and app/version information. It is not ordinary keyboard operation data and is sensitive.
-- The upstream contribution tutorial states the data collection period ends **2026-11-30**.
+- The upstream contribution tutorial originally stated the collection period ended **2026-11-30**, but maintainers extended it to the end of 2026. In issue #2226, a maintainer confirmed on 2026-12-11 that newer builds extend the deadline to year-end; on 2026-12-20 they said they already had a lot of data, had not processed all of it yet, and were confident they had enough. The current in-app cutoff is reported as **2027-01-01**. See the latest issue discussion: https://github.com/HeliBorg/HeliBoard/issues/2226.
 
 **Assessment**
 This is the strongest removal candidate because it is temporary project infrastructure, not a general keyboard capability, and its stated collection period has passed. However, the collection deadline alone does not prove that the broader NLnet project is finished or that maintainers no longer accept data.
 
 **Recommendation**
-Keep gesture typing itself. Before removing anything, verify whether the gesture-data collection has actually closed and whether the resulting open gesture library has replaced the current dependency. If collection is closed, remove the data-gathering UI, background/active collection code, database/export workflow and GestureFileProvider together; leaving an orphaned provider or settings entry would be poor cleanup. If collection is still active or the owner wants to contribute, retain it as an opt-in feature. Do not silently collect or submit anything.
+Do not remove the gathering subsystem on 2026-12-25: the upstream collection window has been extended to 2026-12-31/2027-01-01, and maintainers were still discussing it on 2026-12-20. Keep gesture typing itself regardless. After the cutoff, verify whether the data-gathering project is formally complete and whether the resulting open gesture library has replaced the current dependency. If collection is closed, remove the data-gathering UI, background/active collection code, database/export workflow and GestureFileProvider together; leaving an orphaned provider or settings entry would be poor cleanup. If collection is extended or the owner wants to contribute, retain it as an opt-in feature. Do not silently collect or submit anything.
 
 ## Review candidates — investigate before changing
 

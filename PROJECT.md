@@ -1,6 +1,6 @@
 # HeliBoard Multiscript — Project Definition
 
-> **Status:** Approved working specification (2026-12-23). Open decisions in Section 9 are intentionally deferred and do not block incremental implementation. This document is the governing project brief; implementation details remain subject to evidence from source inspection and testing.
+> **Status:** Approved working specification, updated 2026-12-25. Open decisions in Section 9 are intentionally deferred and do not block incremental implementation. This document is the governing project brief; implementation details remain subject to evidence from source inspection and testing.
 
 ## 1. Purpose
 
@@ -41,7 +41,7 @@ Use a deterministic local pipeline:
 
 Implement a dedicated app-owned expansion store and matching layer rather than relying solely on Android's shared User Dictionary shortcut mechanism.
 
-The feature should support add/edit/delete and a portable backup format. Matching semantics (whole-token versus inline, case handling, punctuation boundaries, cursor behavior and multi-word replacements) must be specified and tested before UI is finalized. Expansion matches must have an explicit priority above ordinary suggestions.
+The feature starts with an empty store: no built-in or sample trigger/output pairs. It supports add/edit/delete and a portable JSON format using { trigger, output }. Expansion matches must have explicit priority above ordinary suggestions. Matching semantics (whole-token versus inline, case handling, punctuation boundaries, cursor behavior and multi-word outputs) must be documented and tested; the empty store does not imply seeded matching rules.
 
 ### 4.3 Script and input modes
 
@@ -63,7 +63,7 @@ Do not claim a language is supported merely because its characters can be placed
 
 ## 6. Privacy and permissions
 
-The upstream manifest currently declares READ_CONTACTS, READ_USER_DICTIONARY, WRITE_USER_DICTIONARY, RECEIVE_BOOT_COMPLETED and VIBRATE. These must be individually audited against actual feature use. Do not remove permissions blindly if doing so breaks an existing feature; do not retain them without a documented reason. Disable Android automatic cloud backup and device-to-device data extraction; personal-data backup should be explicit and user-initiated through export/import.
+The upstream manifest currently declares READ_CONTACTS, READ_USER_DICTIONARY, WRITE_USER_DICTIONARY, RECEIVE_BOOT_COMPLETED and VIBRATE. These must be individually audited against actual feature use. Android shared User Dictionary integration must remain available as an optional feature. If the owner opts out, offer a deliberate one-time choice to import shared entries into the app's own dictionary or skip import; do not silently copy data. Do not remove permissions blindly if doing so breaks an existing feature; do not retain them without a documented reason. Disable Android automatic cloud backup and device-to-device data extraction; personal-data backup should be explicit and user-initiated through export/import.
 
 The upstream README states that HeliBoard has no Android Internet permission and is 100% offline. Verify the fork's merged manifest and built APK rather than relying on that statement alone. Any future dependency or manifest change must be checked for network access, exported components and data collection.
 
@@ -92,10 +92,10 @@ These are intentionally not silently decided:
 - Which Korean layout(s) to support first.
 - Expansion matching defaults and import/export format.
 - Whether the fork should retain Android shared User Dictionary integration.
-- Which upstream features, if any, should be disabled or removed for privacy/minimalism.
+- Which upstream features, if any, should be disabled or removed after a source-level impact audit.
 - Final display name (currently provisionally `HeliBoard Multiscript`) and application ID (`org.monteparnas.heliboard.multiscript`); owner may request changes before first install.
 - Release signing and distribution strategy.
 
 ## 10. Change control
 
-This file is the working source of truth for project intent. Preserve the open decisions as open; do not invent owner preferences. Record technical implementation choices and evidence in `DECISIONS.md`; update `ROADMAP.md` and `STATUS.md` when scope or implementation state changes. If source evidence conflicts with this document, report the conflict instead of silently rewriting the requirement.
+This file is the working source of truth for project intent. Preserve the open decisions as open; do not invent owner preferences. Record technical implementation choices and evidence in `DECISIONS.md`; update `ROADMAP.md` and `STATUS.md` when scope or implementation state changes. For every change to inherited upstream behavior, record the original rationale, expected gain, expected loss/risk and validation in `UPSTREAM_CHANGE_LOG.md`. Never edit `AI_USAGE.md`. If source evidence conflicts with this document, report the conflict instead of silently rewriting the requirement.

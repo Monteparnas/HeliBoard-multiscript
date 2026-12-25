@@ -24,13 +24,13 @@ This file records durable project decisions and their evidence. Proposed ideas a
 
 ### D-005 — Native script input
 **Decision:** Provide direct script entry for relevant writing systems; Japanese and Korean require composition-aware approaches rather than merely Latin-keyboard workarounds.
-**Status:** Confirmed at goal level; exact initial language scope remains open.
+**Status:** Confirmed. Priority order and current upstream coverage are recorded in `LANGUAGE_SUPPORT_MATRIX.md`; retain additional upstream coverage.
 
 ### D-006 — Fork should install alongside upstream
 **Decision:** Change the application ID from upstream's `helium314.keyboard` so the fork can coexist with the original app.
 **Status:** Implemented in the working branch as `org.monteparnas.heliboard.multiscript`; package identity remains provisional until the first device install.
 
-## Technical findings (not owner decisions)
+### D-007 — Optional Android shared User Dictionary integration\n**Decision:** Preserve Android shared User Dictionary integration as an optional feature. If the owner opts out, offer a separate explicit choice to import the existing shared entries into the app's own dictionary or skip import.\n**Status:** Confirmed at feature level; default toggle state and detailed consent flow remain open.\n\n## Technical findings (not owner decisions)
 
 ### F-001 — Upstream already has substantial offline functionality
 The upstream README describes dictionary suggestions, custom dictionaries, layouts, multilingual typing, clipboard history, backup/restore and no Internet permission. Avoid reimplementing existing capabilities without a demonstrated gap.
@@ -44,21 +44,21 @@ Greek/Cyrillic generally need direct Unicode layouts; Arabic/Hebrew need RTL-awa
 ### F-004 — Upstream permissions need auditing
 The inspected manifest declares READ_USER_DICTIONARY, RECEIVE_BOOT_COMPLETED, VIBRATE, WRITE_USER_DICTIONARY and READ_CONTACTS. Their necessity must be established individually.
 
-## Approved implementation direction (owner approval: 2026-12-23)
+## Approved implementation direction (owner approval: 2026-12-23; scope clarified 2026-12-25)
 
 - Use app-local storage for text expansions.
 - Keep the upstream engine and integrate at its suggestion/input-connection boundaries rather than rewriting it.
-- Deliver language support incrementally, with tests per script/input mode.
+- Deliver language support incrementally, with tests per script/input mode; preserve existing upstream support. Use the ordered coverage matrix in `LANGUAGE_SUPPORT_MATRIX.md`.\n- Keep Android shared User Dictionary integration optional, with explicit import-or-skip behavior when opted out.\n- Start the expansion store empty and export JSON with `trigger` and `output`.
 - Use a separate package ID and a stable signing strategy for installed updates.
 
-The owner approved proceeding with the proposed implementation direction. This approval does not close the open product decisions listed in `PROJECT.md`; those remain intentionally deferred.
+The owner approved proceeding with the proposed implementation direction. This approval does not close the remaining open product decisions listed in `PROJECT.md`; those remain intentionally deferred.
 
 ## Implementation defaults (revisitable; not permanent product decisions)
 
-- Text expansion currently uses exact, case-sensitive, single-token triggers and expands when a real word separator is committed. This avoids surprising partial-word replacements and is independent of autocorrection being enabled.
+- The expansion store starts empty; no trigger/output examples are preloaded. The current prototype uses exact, case-sensitive, single-token triggers and expands when a real word separator is committed. This matching behavior is an implementation default to validate, not a permanent owner decision.
 - Japanese first implementation is romaji-to-hiragana composition only. It does not perform kanji conversion or offer a katakana mode. This is an incremental implementation, not a claim of full Japanese IME parity.
 - Reuse upstream Greek, Arabic, Hebrew, Cyrillic and Korean layouts/combiners wherever available rather than duplicating them.
 
 ## Change log
 
-- Initial consolidation created on 2026-12-23 from the project brief and repository inspection available in the active work session.
+- Initial consolidation created on 2026-12-23 from the project brief and repository inspection available in the active work session.\n- 2026-12-25: added the language priority matrix, empty expansion-store requirement, `trigger`/`output` JSON format and optional Android User Dictionary integration.

@@ -39,7 +39,7 @@ No `android.permission.INTERNET` declaration appears in this manifest.
 - `VIBRATE`: supports haptic feedback.
 These permissions have identifiable upstream feature purposes; none is equivalent to Internet access.
 
-**Local-data protection changes:** the fork sets `allowBackup=false`, supplies Android 12+ `dataExtractionRules` excluding app data from both cloud backup and device-to-device transfer, and supplies legacy `fullBackupContent` exclusions for Android 11 and lower. The expansion store explicitly uses credential-protected storage because the upstream application defaults to device-protected storage for Direct Boot. This keeps expansion data unavailable before first unlock on supported Android versions; manual JSON export/import remains available by explicit user action.
+**Local-data protection changes:** the fork sets `allowBackup=false`, supplies Android 12+ `dataExtractionRules` excluding app data from both cloud backup and device-to-device transfer, and supplies legacy `fullBackupContent` exclusions for Android 11 and lower. The upstream application defaults to device-protected storage for Direct Boot. The expansion store therefore uses the app's existing storage context and gates lookup/editing on `UserManager.isUserUnlocked()`. This prevents the feature from exposing expansions before first unlock, but the stored file remains in device-protected storage (device-key encrypted), not credential-protected storage. Manual JSON export/import remains available by explicit user action.
 
 **Verification:** The fork-specific GitHub Actions workflow now inspects the packaged APK with Android's `aapt dump permissions` and fails if `android.permission.INTERNET` is present. This packaged-APK check is awaiting its first successful run after the new feature changes.
 
@@ -61,7 +61,7 @@ The Android User Dictionary shortcut path assigns shortcuts a frequency of 14 to
 
 ## 3.1 Fork implementation: text expansions
 
-Added `TextExpansionStore.java`, using app-private SharedPreferences and JSON import/export. The settings UI supports add/edit/delete and document-picker import/export. `InputLogic` checks exact triggers at a real word boundary in both the autocorrection and non-autocorrection commit paths, before dictionary autocorrection. The current matching default is exact, case-sensitive and whole-token. Expansion preferences are stored in credential-protected storage; while Android is in Direct Boot before first unlock, expansion lookup safely returns no match. Focused persistence/matching tests have been added; CI execution remains pending.
+Added `TextExpansionStore.java`, using app-private SharedPreferences and JSON import/export. The settings UI supports add/edit/delete and document-picker import/export. `InputLogic` checks exact triggers at a real word boundary in both the autocorrection and non-autocorrection commit paths, before dictionary autocorrection. The current matching default is exact, case-sensitive and whole-token. Expansion preferences use the app's existing device-protected storage context; lookup and editing are gated until the user unlocks the device. This is encrypted with the device-bound storage key, not the credential-bound key. Focused persistence/matching tests have been added; CI execution remains pending.
 
 ## 4. Layouts and composition
 

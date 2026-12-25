@@ -26,6 +26,9 @@ Preserve an upstream feature when it is user-controllable, has no meaningful cos
 ### Gesture data gathering and its export provider
 
 **Source evidence**
+- Upstream tracking issue: https://github.com/HeliBorg/HeliBoard/issues/2226
+- NLnet project page: https://nlnet.nl/project/GestureTyping/
+- Upstream data-contribution tutorial and collection end date: https://github.com/HeliBorg/HeliBoard/wiki/Tutorial:-How-to-Contribute-Gesture-Data
 - The source files `GestureDataGathering.kt`, `GestureDataGatheringSettings.kt`, `GestureDataScreen.kt` and `Share.kt` repeatedly describe this as an NLnet Gesture Typing project feature “to be removed once the project is finished”.
 - The manifest's GestureFileProvider comment says to remove it when the data-gathering phase is done, “end of 2026 latest”.
 - The source implements active and background collection. Background collection defaults off, is explicitly enabled by the user, shows an indicator, supports word/app exclusions, review/redaction and discard-by-default. It filters password/no-learning/email fields, incognito mode and contact-dictionary suggestions.

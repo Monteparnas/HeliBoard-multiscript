@@ -42,7 +42,13 @@ The inspected `UserBinaryDictionary` implementation reads Android User Dictionar
 Greek/Cyrillic generally need direct Unicode layouts; Arabic/Hebrew need RTL-aware behavior; Japanese requires kana composition/transliteration and potentially conversion; Korean requires Hangul composition. These are different engineering problems.
 
 ### F-004 — Upstream permissions need auditing
-The inspected manifest declares READ_USER_DICTIONARY, RECEIVE_BOOT_COMPLETED, VIBRATE, WRITE_USER_DICTIONARY and READ_CONTACTS. Their necessity must be established individually.
+The inspected manifest declares READ_USER_DICTIONARY, RECEIVE_BOOT_COMPLETED, VIBRATE, WRITE_USER_DICTIONARY and READ_CONTACTS. Their necessity must be established individually. The preliminary keep/remove review is in `FEATURE_RETENTION_AUDIT.md`.
+
+### F-005 — Direct Boot is a functional requirement, not merely a storage preference
+HeliBoard's README explicitly says settings and layout files must be readable before unlock (for example, at boot), which is why the application declares Direct Boot awareness and defaults storage toward device-protected storage. Android distinguishes DE data available before unlock from CE data available only after unlock. AOSP documentation also says `defaultToDeviceProtectedStorage` is available only to system apps, so the effective storage domain must be verified for the intended installation mode. See `UPSTREAM_CHANGE_LOG.md` U-003.
+
+### F-006 — Temporary gesture data gathering has a lifecycle boundary
+The upstream source comments say the NLnet gesture-data gathering feature will be removed when the project finishes; the manifest says remove the export provider when data gathering ends, and the upstream tutorial states the collection period ends 2026-11-30. This is a strong removal candidate, but verify project closure before deleting it. Preserve gesture typing itself separately. See `FEATURE_RETENTION_AUDIT.md`.
 
 ## Approved implementation direction (owner approval: 2026-12-23; scope clarified 2026-12-25)
 

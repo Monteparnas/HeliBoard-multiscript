@@ -36,16 +36,16 @@
 - [x] Added a dedicated GitHub Actions debug APK workflow with manual dispatch and branch-scoped source-change triggers.
 - [x] Debug APK build verified by four successful GitHub Actions runs.
 - [x] Baseline APK artifact uploaded by run `51384155308` (artifact expires 2027-01-06).
-- [ ] Feature APK build (Actions run `51392935989`) and unit-test run (`51392935961`) are currently in progress. Focused tests cover expansion storage and Japanese romaji conversion. An intermediate build exposed a checked-JSON-exception compile error; the code was corrected and the current build includes that correction. The packaged-permission audit is the next build step.
+- [ ] Feature APK build (Actions run `51392935989`) failed at Java compilation because `createCredentialProtectedStorageContext()` is a hidden Android API; no APK or packaged-permission audit was produced. Unit-test run (`51392935961`) failed before test execution because AGP 9 no longer creates unit-test components for every build type by default. Both issues have been corrected in follow-up commits: expansion storage now uses the app's existing device-protected context and waits until first unlock; `gradle.properties` restores test components for the custom `runTests` build type. New CI validation is pending.
 
 - [x] Added app-private expansion store, CRUD settings UI, JSON import/export, and exact-trigger expansion before autocorrection at word boundaries.
 - [x] Added initial Japanese romaji-to-hiragana combiner and registered `ja-JP` subtype.
 - [x] Reused upstream Greek, Arabic, Hebrew, Cyrillic and Korean layouts/composition rather than duplicating them.
 - [x] Added a packaged-APK CI guard against the Android `INTERNET` permission.
-- [x] Disabled Android automatic backup and device-to-device app-data transfer; expansion preferences use credential-protected storage, with explicit JSON export/import.
+- [x] Disabled Android automatic backup and device-to-device app-data transfer; expansion preferences use the app's existing device-protected storage context and are not accessed before first unlock. Explicit JSON export/import remains available.
 
 ## Immediate next actions
-1. Verify latest APK and unit-test workflow results; fix compile/test failures.
+1. Verify the rerun APK build and unit-test workflow after the storage-context and AGP 9 task-generation fixes.
 2. Test expansion behavior across editor types, autocorrection settings, punctuation, cursor positions and composing states.
 3. Complete Japanese romaji edge-case coverage and add kana/katakana mode decisions later.
 4. Audit merged manifest and runtime permissions.

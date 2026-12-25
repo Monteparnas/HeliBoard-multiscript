@@ -66,8 +66,8 @@ class TextExpansionStoreTest {
     fun exportAndImportRoundTrip() {
         TextExpansionStore.put(context, "memail", "person@example.test")
         val exported = TextExpansionStore.exportJson(context)
-        assertTrue(exported.contains("\\\"output\\\""))
-        assertFalse(exported.contains("\\\"replacement\\\""))
+        assertTrue(exported.contains("\"output\""))
+        assertFalse(exported.contains("\"replacement\""))
         context.getSharedPreferences("multiscript_text_expansions", Context.MODE_PRIVATE)
             .edit().clear().commit()
         assertEquals(1, TextExpansionStore.importJson(context, exported, true))

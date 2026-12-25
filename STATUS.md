@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-25  
 **Working branch:** `workbench/multiscript-foundation`  
 **Default branch:** `main`  
-**Current branch HEAD:** `b4bfb324bf6e8b432e16c18b77494830073e3d5b`  
+**Current branch HEAD:** `fc781fbff8fbe46dc5882c82e8bd01f815dd4b3b`  
 **Project specification:** Approved working specification; scope clarified 2026-12-25.
 
 ## Current state
@@ -15,14 +15,14 @@
 - Owner-maintained `AI_USAGE.md` was read on 2026-12-25 and must never be modified.
 
 ### Build and test status
-- Feature APK build run #36: **success**. The packaged-permission audit passed; APK artifact `HeliBoard-Multiscript-debug` was uploaded (artifact ID `17859398822`, expires 2027-01-08 16:42 UTC).
+- Feature APK build run #36: **success**. The packaged-permission audit passed; APK artifact `HeliBoard-Multiscript-debug` was uploaded (artifact ID `17859398822`, expires 2027-01-08 16:42 UTC). This artifact predates the later `trigger`/`output` JSON schema update, so it is not the latest source build.
   - Run: https://github.com/Monteparnas/HeliBoard-multiscript/actions/runs/51815569258
 - Test run #17: **failed at test-source compilation**, not test execution. Existing upstream `InputTest.kt:101` dereferenced nullable `mainKeyboardView`.
   - Run: https://github.com/Monteparnas/HeliBoard-multiscript/actions/runs/51815570399
 - Corrected the test helper to use `checkNotNull` with an explicit setup message.
-- Latest validation for the current code:
-  - APK build run #41: **in progress**.
-  - Unit-test run #22: **in progress**.
+- Latest validation for the current code (source changes through commit `dec0b75d24703ac4259846c238c8956fc57dec17`; later commits were documentation-only):
+  - APK build run #41: **in progress**, currently at `Build debug APK`; permission audit and artifact upload pending.
+  - Unit-test run #22: **in progress**, Gradle test task running after the nullable test helper fix.
   - Run #37/#18 were canceled by newer commits before completion; do not treat those as failures or passes.
 - No real-device installation, typing, upgrade-signing or offline-network test has been completed.
 

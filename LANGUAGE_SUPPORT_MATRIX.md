@@ -39,19 +39,22 @@ The inspected subtype/layout inventory also includes support beyond this request
 
 ## Korean layout primer
 
-Korean Hangul is typed as a sequence of jamo (consonant and vowel components) that the IME composes into syllable blocks. A syllable generally has an initial consonant (choseong), a medial vowel (jungseong), and an optional final consonant (jongseong). Correct composition must handle double consonants, compound vowels, final clusters, and moving a final consonant to the next syllable when a vowel follows.
+Hangul syllables are composed from three roles: **초성 (choseong, initial consonant), 중성 (jungseong, medial vowel), and 종성 (jongseong, optional final consonant/coda)**. The visible syllable block is assembled from those parts. The IME must handle compound vowels, tense consonants, final clusters, and resyllabification when a following vowel causes a final consonant to become the next syllable's initial.
 
-HeliBoard currently exposes these four choices:
+HeliBoard exposes four mappings:
 
-1. **Korean (korean) — two-set / Dubeolsik.** The mainstream standard physical-keyboard arrangement. Consonants are mainly on the left and vowels on the right; shifted keys provide tense consonants and related forms. This is the best baseline to learn first if the goal is compatibility with common Korean typing conventions.
-2. **Korean Phonetic (korean_phonetic).** A sound-oriented rearrangement of jamo. It is an alternative mapping, not a different Hangul writing system.
-3. **Sebeolsik 390 (korean_sebeolsik_390).** A three-set arrangement with distinct positions for initial consonants, vowels and final consonants. It can reduce some same-hand alternation and has a different learning curve; it is less familiar to users trained on the mainstream two-set layout.
-4. **Sebeolsik Final (korean_sebeolsik_final).** Another three-set arrangement, with its own allocation of jamo and shifted alternatives.
+1. **Korean (korean) — 두벌식 / Dubeolsik, two-set.** The mainstream standard arrangement. Consonants and vowels form the two sets; the same consonant key can serve as an initial or final according to composition context. On HeliBoard's phone layout, the mapping follows the familiar QWERTY sequence across three rows. This is the sensible reference layout for learning Korean input and compatibility with common Korean keyboards.
+2. **Korean Phonetic (korean_phonetic).** A phonetic/sound-oriented rearrangement of compatibility jamo. It is an alternative mapping, not a different Hangul writing system or the standard two-set layout. The actual key positions should be inspected and tested before recommending it.
+3. **Sebeolsik 390 (korean_sebeolsik_390) — 세벌식 390, three-set.** Initial consonants, vowels and final consonants are represented as distinct key groups. Its symbol arrangement is designed to retain much of the familiar QWERTY punctuation/symbol placement in Korean mode, but some final clusters require sequences rather than a single dedicated key.
+4. **Sebeolsik Final (korean_sebeolsik_final) — 세벌식 최종, three-set.** Another three-set layout. It provides all 27 final-consonant forms on the keyboard, while its number and symbol arrangement differs from 390. It is more directly complete for final-cluster entry, at the cost of a less familiar symbol/number layout.
 
-The shared Hangul combiner recognizes both Dubeolsik-style compatibility jamo and separate modern initial/medial/final jamo. It contains distinct combination tables for two-set and three-set input. Thus layout selection is not merely visual: the key map must emit the correct jamo categories for the combiner.
+The distinction is substantive: two-set does not label initial and final consonants separately, while three-set does. The Hangul combiner has separate combination tables for Dubeolsik and Sebeolsik input. Thus layout selection is not merely visual: each layout must emit the correct jamo categories for the composer.
 
-**Recommendation for initial validation:** keep all four; treat two-set/Dubeolsik as the reference baseline, then test the phonetic and two three-set variants separately. Do not choose one as the only supported Korean layout without the owner's preference and testing.
+**Practical orientation:** if you already know no Korean layout, start by learning Dubeolsik. It is the common standard and best baseline. Keep the other three available; a user already trained on Sebeolsik may prefer 390 or Final. Do not choose a single default beyond Dubeolsik without your preference and actual typing tests.
 
+Sources for the distinctions and layouts:
+- [Hancom Korean keyboard layout reference](https://help.hancom.com/hoffice/multi/ko_kr/finder/insert/keyboard/keyboard%28korea%29.htm) (Korean-language documentation for 390 and Final).
+- [National Institute of Korean Language research on Hangul keyboard layouts](https://www.korean.go.kr/common/download.do?c_file_name=f79afb81-a760-4a5d-bbd6-8d6e467242b3_0.pdf&file_path=reportData&o_file_name=%EC%BB%B4%ED%93%A8%ED%84%B0+%ED%82%A4%EB%B3%B4%EB%93%9C%EC%9D%98+%ED%95%9C%EA%B8%80%EB%B0%B0%EC%97%B4%EC%97%B0%EA%B5%AC.pdf) (Korean-language research).
 ## General acceptance rule
 
 A subtype or layout is not “supported” solely because it exists in method.xml or an asset directory. Each script needs:

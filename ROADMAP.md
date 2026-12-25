@@ -1,6 +1,6 @@
 # Roadmap
 
- > Working sequence; priorities follow `PROJECT.md` and `LANGUAGE_SUPPORT_MATRIX.md` (updated 2026-12-25).
+> Working sequence; priorities follow `PROJECT.md` and `LANGUAGE_SUPPORT_MATRIX.md` (updated 2026-12-25).
 
 ## Phase 0 — Fork foundation
 - [x] Confirm repository fork and upstream baseline.

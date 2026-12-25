@@ -57,7 +57,7 @@ public final class TextExpansionStore {
             JSONObject item = array.optJSONObject(i);
             if (item == null) continue;
             String trigger = item.optString("trigger", "");
-            String replacement = item.optString("replacement", "");
+            String replacement = item.optString("output", item.optString("replacement", ""));
             if (isValid(trigger, replacement)) result.add(new Entry(trigger, replacement));
         }
         Collections.sort(result, (left, right) -> left.trigger.compareToIgnoreCase(right.trigger));
@@ -120,7 +120,8 @@ public final class TextExpansionStore {
     }
 
     public static synchronized String exportJson(Context context) {
-        JSONArray array = readArray(context);
+        JSONArray array = new JSONArray();
+        for (Entry entry : getAll(context)) array.put(toJson(entry.trigger, entry.replacement));
         try {
             return array.toString(2);
         } catch (JSONException ignored) {
@@ -139,7 +140,7 @@ public final class TextExpansionStore {
             JSONObject item = incoming.optJSONObject(i);
             if (item == null) continue;
             String trigger = item.optString("trigger", "").trim();
-            String replacement = item.optString("replacement", "");
+            String replacement = item.optString("output", item.optString("replacement", ""));
             if (!isValid(trigger, replacement)) continue;
             if (!replaceExisting) {
                 JSONArray filtered = new JSONArray();
@@ -171,7 +172,7 @@ public final class TextExpansionStore {
         JSONObject item = new JSONObject();
         try {
             item.put("trigger", trigger);
-            item.put("replacement", replacement);
+            item.put("output", replacement);
         } catch (JSONException ignored) {
             // Both values are strings; JSONObject.put should not fail here.
         }

@@ -145,3 +145,5 @@ Prefer small, testable changes over a broad rewrite. Audit upstream behavior bef
 
 - [x] Surface shared-dictionary tri-state consent in first-use wizard with no default and require a saved choice before Finish.
 - [x] Retain settings-screen consent change and repeatable import control while Disabled.
+
+- [x] Restore inherited `getSpecificallySortedLocales` after CI caught its accidental removal; current source fix awaits an authorized build.

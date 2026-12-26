@@ -1,18 +1,20 @@
 # Roadmap
 
-> Working sequence; priorities follow `PROJECT.md` and `LANGUAGE_SUPPORT_MATRIX.md` (updated 2026-12-25).
+> Working sequence; priorities follow `PROJECT.md` and `LANGUAGE_SUPPORT_MATRIX.md` (updated 2026-12-26).
 
 ## Phase 0 — Fork foundation
 - [x] Confirm repository fork and upstream baseline.
 - [x] Verify GitHub connector write access.
 - [x] Establish project documentation and obtain owner approval.
-- [x] Give the fork a distinct Android application ID and display identity.
-- [x] Establish a reproducible GitHub Actions debug APK build.
-- [x] Confirm feature APK has no INTERNET permission (run #36 packaged-permission audit passed); continue dependency/manifest review.
-- [x] Build baseline fork APK successfully (debug artifact uploaded; manual device installation still pending).
+- [x] Give the fork a distinct Android application ID and display identity; retain the current values.
+- [x] Establish a GitHub Actions debug APK build.
+- [x] Confirm packaged APK has no INTERNET permission (latest build run #41 audit passed).
+- [x] Build current source APK successfully; artifact uploaded, manual device installation still pending.
+- [ ] Verify latest unit tests; current run failed because Maven Central returned HTTP 429 for a Robolectric runtime dependency, not because compilation or test assertions failed.
+- [ ] Validate the APK on a real Android device.
 
 ## Phase 1 — Deterministic dictionary and prediction
-- [x] Initial map of suggestion assembly, dictionary loading, ranking and personal vocabulary paths; deeper integration audit remains in progress.
+- [x] Initial map of suggestion assembly, dictionary loading, ranking and personal vocabulary paths.
 - [x] Preserve upstream dictionary/prefix prediction and ranking pipeline; no SLM/LLM dependency added.
 - [ ] Document and test deterministic prediction precedence where upstream behavior needs adjustment.
 - [ ] Add focused regression tests before changing upstream suggestion behavior.
@@ -20,33 +22,65 @@
 - [ ] Test multilingual dictionary coexistence and regression behavior.
 
 ## Phase 2 — User-defined text expansions
-- [x] Implement an initially empty expansion store; no built-in triggers. Portable JSON uses `trigger` and `output`. The current prototype's exact/case-sensitive/word-boundary matching remains provisional.
+- [x] Implement an initially empty expansion store; no built-in triggers. Portable JSON uses `trigger` and `output`.
 - [x] Implement app-local SharedPreferences persistence and JSON backup/restore foundation.
 - [x] Implement local expansion storage and CRUD UI.
 - [x] Integrate exact whole-token expansion at word commit, before dictionary autocorrection.
-- [ ] Expand tests for punctuation, spaces, casing, cursor movement, composing text, multi-word replacements and deletion (core store tests added; integration tests pending).
-- [x] Add JSON import/export through Android document picker.\n- [ ] Make Android shared User Dictionary integration optional and add explicit import-or-skip migration when opted out.
+- [x] Preserve exact, case-sensitive, separator-triggered matching; no normalization, fuzzy matching, prefix matching or partial-token expansion.
+- [ ] Expand tests for separator classes, punctuation, casing, cursor movement, composing text, multi-word replacements and deletion (core store tests added; integration tests pending).
+- [x] Add JSON import/export through Android document picker.
 
-## Phase 3 — Direct Unicode scripts\n\nThe full priority and coverage inventory is in `LANGUAGE_SUPPORT_MATRIX.md`. Existing upstream layouts (Arabic, Russian, Greek, Hindi, Bengali, Telugu, Korean, Thai, Gujarati, Kannada, Malayalam, Tamil and Khmer) are preservation/validation work, not reimplementation. Sinhala is present but requires source-comment and behavior audit. Ge'ez, Traditional Chinese, Myanmar, Odia and Gurmukhi are new support work.
+## Phase 3 — Android shared User Dictionary consent and import
+- [ ] Show a first-enable selector requiring an explicit choice; neither sharing state is preselected.
+- [ ] Gate every Android shared User Dictionary read/write path behind that choice.
+- [ ] Preserve keyboard → app-owned dictionary communication; only the app-owned dictionary layer communicates with the Android provider.
+- [ ] When disabled, close provider communication without rerouting ordinary keyboard operations.
+- [ ] Show a distinct repeatable Import shared dictionary button only while sharing is disabled.
+- [ ] On button press, briefly open read access, copy entries through the existing mechanism, then close the gate; never write to the shared dictionary.
+- [ ] Ensure the import action screen does not present a text field or cause the keyboard to appear.
+- [ ] Test repeated imports, duplicates, cancellation, provider failure and gate closure on all exit paths.
+
+## Phase 4 — Direct Unicode scripts
+The full priority and coverage inventory is in `LANGUAGE_SUPPORT_MATRIX.md`. Existing upstream layouts (Arabic, Russian, Greek, Hindi, Bengali, Telugu, Korean, Thai, Gujarati, Kannada, Malayalam, Tamil and Khmer) are preservation/validation work, not reimplementation. Sinhala is present but requires source-comment and behavior audit. Ge'ez, Traditional Chinese, Myanmar, Odia and Gurmukhi are new support work.
 - [x] Initial inventory: upstream already has Greek, Hebrew, Arabic, Korean and multiple Cyrillic subtypes/layouts (including Russian, Ukrainian, Belarusian, Bulgarian, Serbian and Macedonian). Japanese subtype/layout was absent upstream; the fork now adds a romaji-to-hiragana subtype.
 - [x] Reuse upstream Greek and Cyrillic layouts; verify individual layout behavior on-device before claiming full support.
 - [x] Reuse upstream Arabic and Hebrew layouts; RTL/bidi editing tests remain pending.
 - [ ] Verify shaping, punctuation, numerals, selection and cursor behavior in real target apps.
+- [ ] Add and validate new script support according to the ordered matrix.
 
-## Phase 4 — Composition input methods
-- [x] Implement initial romaji-to-hiragana composition and Japanese subtype.\n- [ ] Implement kana flick/12-key.\n- [ ] Design offline Japanese kanji conversion and candidate selection.
-- [x] Reuse upstream Hangul jamo composition and all four existing Korean layouts; regression validation remains pending.\n- [ ] Provide a Korean layout primer and validate font/glyph coverage.
+## Phase 5 — Composition input methods
+- [x] Implement initial romaji-to-hiragana composition and Japanese subtype.
+- [ ] Implement Japanese kana flick/12-key.
+- [ ] Design offline Japanese kanji conversion and candidate selection.
+- [x] Reuse upstream Hangul jamo composition and retain all four existing Korean layouts; regression validation remains pending.
+- [ ] Transcribe and implement the North Korean-standard two-set Korean keyboard as a separate mapping; verify the standard identifier and every key position against source documentation.
+- [ ] Compare the existing Korean Phonetic and three-set mappings against their intended conventions; retain all four.
+- [ ] Do not select South Korean Dubeolsik as the universal/default Korean layout.
+- [ ] Audit Korean font/glyph coverage on target Android versions and devices.
 - [ ] Evaluate dictionary requirements and licensing for each language.
 - [ ] Test with varied Android text fields and editor actions.
 
-## Phase 5 — Integration, privacy and release readiness
+## Phase 6 — Upstream feature and package-visibility audit
+- [x] Preliminary feature-retention audit; no upstream features removed.
+- [x] Trace the two manifest package-visibility queries to their documented purposes.
+- [ ] Trace every caller of the launcher-app enumeration helper and confirm whether any narrower query can preserve the app-name dictionary and UI behavior.
+- [ ] Reproduce/understand the third-party IME visibility issue and the reported MIUI regression before considering any change to the wildcard query.
+- [ ] Do not modify the manifest queries until each dependency, upstream rationale and compatibility consequence is verified.
+- [ ] Reassess the temporary gesture-data-gathering subsystem only after upstream confirms the collection/project lifecycle has ended; preserve gesture typing.
+
+## Phase 7 — Integration, privacy and distribution readiness
 - [ ] Run unit tests, lint and debug/release builds.
 - [ ] Review merged manifest, permissions, exported components and dependencies.
 - [ ] Test offline operation with network unavailable.
 - [ ] Verify install/upgrade behavior and signing continuity.
 - [ ] Document supported languages, limitations, backup/restore and APK installation.
+- [ ] Use GitHub Actions artifacts for development/testing.
+- [ ] Consider a GitHub Release only after owner review, device validation and stable signing.
+- [ ] F-Droid feasibility is aspirational and can be assessed later; Google Play Store is excluded.
 - [ ] Owner review before any release or publication.
 
-## Working rule\n\nEvery change to inherited upstream behavior must be recorded in `UPSTREAM_CHANGE_LOG.md`, including upstream rationale/comments, expected gain, expected loss/risk and validation. Never edit `AI_USAGE.md`.
+## Working rule
+
+Every change to inherited upstream behavior must be recorded in `UPSTREAM_CHANGE_LOG.md`, including upstream rationale/comments, expected gain, expected loss/risk and validation. Never edit `AI_USAGE.md`.
 
 Prefer small, testable changes over a broad rewrite. Audit upstream behavior before implementing a feature: if HeliBoard already does it adequately, preserve and document it rather than duplicating it.

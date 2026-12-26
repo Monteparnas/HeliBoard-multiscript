@@ -238,3 +238,14 @@ The owner clarified that the device symptom is an immediate full reboot: screen 
 
 - First-use wizard: verify UNSET presents both options unselected; Finish remains unavailable until explicit choice is saved; saved Enabled/Disabled choice persists across wizard/app restart; reopening wizard does not ask again unless consent is deliberately reset. Verify closing wizard without choice leaves provider access closed.
 - Personal Dictionaries screen: changing consent requires a fresh explicit choice; Disabled shows repeatable import and no provider-entry editor; import does not focus search or open keyboard; import cancellation/failure leaves consent Disabled.
+
+
+## CI result — 2026-12-26
+
+| Run | Result | Finding |
+|---|---|---|
+| Debug APK `52019813816` | FAIL | Kotlin compile error: unresolved `getSpecificallySortedLocales` in `PersonalDictionaryScreen.kt:184`; no APK produced. Build reports artifact uploaded. |
+| Test build `52019813822` | FAIL | Same Kotlin compile error during `compileRunTestsKotlin`; unit tests did not execute. |
+| Later push-triggered runs `52020375248` / `52020375242` | IN PROGRESS at last check | Target source commit `3bcd05899f50a9e3ae6091766a2563cb7804e073`, which predates the locale-helper restoration. They do not validate current branch head. |
+
+The missing inherited locale-ordering helper was restored in `316dec3b76700b55572a3964eac20abf10a93540`. Current source after this fix remains unverified because no rerun was authorized. This compile failure is distinct from the earlier Maven Central 429 and occurred before tests ran.

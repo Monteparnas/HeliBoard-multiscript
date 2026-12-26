@@ -1,63 +1,71 @@
 # Project Status
 
-**Last updated:** 2026-12-25  
+**Last updated:** 2026-12-26  
 **Working branch:** `workbench/multiscript-foundation`  
-**Default branch:** `main`  
-**Latest source-validation commit:** `dec0b75d24703ac4259846c238c8956fc57dec17` (subsequent commits update documentation only).  
-**Project specification:** Approved working specification; scope clarified 2026-12-25.
+**Default branch:** `main` (untouched)  
+**Latest repository commit:** `537d716b91fccb7fa2a25f0443fb26a847f0413a` (documentation-only updates)  
+**Latest source-validation commit:** `dec0b75d24703ac4259846c238c8956fc57dec17`  
+**Project specification:** Approved working specification; scope clarified 2026-12-26.
 
 ## Current state
 
 ### Repository and access
 - Public fork: `Monteparnas/HeliBoard-multiscript`.
 - GitHub connector write access is active.
-- Work remains on `workbench/multiscript-foundation`; `main` remains untouched.
-- Owner-maintained `AI_USAGE.md` was read on 2026-12-25 and must never be modified.
+- All work remains on `workbench/multiscript-foundation`; `main` remains untouched.
+- Owner-maintained `AI_USAGE.md` was not modified and must never be modified.
 
 ### Build and test status
-- Feature APK build run #36: **success**. The packaged-permission audit passed; APK artifact `HeliBoard-Multiscript-debug` was uploaded (artifact ID `17859398822`, expires 2027-01-08 16:42 UTC). This artifact predates the later `trigger`/`output` JSON schema update, so it is not the latest source build.
-  - Run: https://github.com/Monteparnas/HeliBoard-multiscript/actions/runs/51815569258
-- Test run #17: **failed at test-source compilation**, not test execution. Existing upstream `InputTest.kt:101` dereferenced nullable `mainKeyboardView`.
-  - Run: https://github.com/Monteparnas/HeliBoard-multiscript/actions/runs/51815570399
-- Corrected the test helper to use `checkNotNull` with an explicit setup message.
-- Latest validation for the current code (source changes through commit `dec0b75d24703ac4259846c238c8956fc57dec17`; later commits were documentation-only):
-  - APK build run #41: **in progress**, currently at `Build debug APK`; permission audit and artifact upload pending.
-  - Unit-test run #22: **in progress**, Gradle test task running after the nullable test helper fix.
-  - Run #37/#18 were canceled by newer commits before completion; do not treat those as failures or passes.
+- Latest debug APK build run #41: **success**. The packaged-permission audit passed and the installable APK artifact was uploaded.
+  - Run: https://github.com/Monteparnas/HeliBoard-multiscript/actions/runs/51858750994
+  - Artifact ID: `17876329950`
+  - SHA-256: `c4b71682e0d2da9b4ceeed7930b207b45fe1c3e3830613341fd27d9f699fa84c`
+  - Artifact expires: 2027-01-08 22:45 UTC.
+- Latest unit-test run #22: **failed at test task dependency resolution**, after main and test Kotlin/Java compilation completed. Maven Central returned HTTP 429 (Too Many Requests) while Gradle tried to download `org.robolectric:nativeruntime-dist-compat:1.0.18`. This is a repository rate-limit/dependency-download failure, not a reported source compilation or assertion failure.
+  - Run: https://github.com/Monteparnas/HeliBoard-multiscript/actions/runs/51858750966
+- Earlier test-source compilation issue at `InputTest.kt:101` was fixed with an explicit `checkNotNull`; the latest run passed compilation and reached the unit-test task.
 - No real-device installation, typing, upgrade-signing or offline-network test has been completed.
 
 ### Implemented fork work
-- Distinct provisional application ID: `org.monteparnas.heliboard.multiscript`.
-- Provisional display label: HeliBoard Multiscript.
+- Distinct application ID: `org.monteparnas.heliboard.multiscript` (debug build has the normal `.debug` suffix).
+- Display name: “HeliBoard Multiscript”.
 - Fork-specific provider authorities.
 - Text expansion store and CRUD UI; starts empty with no seeded examples.
 - Canonical portable JSON uses `trigger` and `output`; import accepts the earlier `replacement` key for compatibility.
-- Current prototype matching remains exact, case-sensitive, single-token and separator-triggered; those semantics remain open to validation and later owner decisions.
+- Current prototype matching is exact, case-sensitive, complete-token and separator-triggered. This is now a confirmed owner requirement.
 - Expansion precedence is before ordinary autocorrection.
-- Japanese romaji-to-hiragana prototype and `ja-JP` subtype.
-- Existing upstream layouts/combiners are reused rather than duplicated.
-- Automatic Android backup and device-to-device app-data extraction are disabled; manual export/import remains user-initiated.
-- Packaged APK permission audit rejects INTERNET and passed on run #36.
+- Japanese romaji-to-hiragana prototype and `ja-JP` subtype; no kana flick/12-key or kanji conversion yet.
+- Privacy hardening: `allowBackup=false`, backup rules and Android 12+ data-extraction exclusions for cloud backup/device transfer.
+- Packaged APK permission audit rejects INTERNET and passed on run #41.
 
-### Priority and audit documents
-- `LANGUAGE_SUPPORT_MATRIX.md`: owner priority list cross-referenced against existing upstream subtypes/layouts, with a Korean primer and validation caveats.
-- `FEATURE_RETENTION_AUDIT.md`: preliminary keep/remove-candidate review; no upstream features removed.
-- `UPSTREAM_CHANGE_LOG.md`: records original rationale, expected gains/losses and validation for inherited changes.
-- `PROJECT.md`, `DECISIONS.md`, `ROADMAP.md` updated to reflect the 2026-12-25 scope clarification.
+### Owner-confirmed requirements and current implementation status
+- **Korean:** retain all four upstream layouts. Research confirms a separate North Korean-standard two-set layout is necessary because its Hangul key positions differ from the South Korean standard. No North Korean mapping has been implemented yet; the exact standard identifier needs reconciliation against the original document before being embedded in UI/source.
+- **Shared Android User Dictionary:** first-enable selector with no default; all provider communication gated; separate repeatable, read-only import button appears only while sharing is disabled. Design is documented but not implemented.
+- **Feature retention:** no upstream features removed. Optional features remain in scope for preservation.
+- **Package visibility:** wildcard IME query and launcher query were traced to their upstream issue/call sites. Both remain unchanged pending compatibility verification.
+- **Identity and distribution:** keep app name and ID. Use GitHub Actions artifacts; GitHub Releases may follow. Google Play is excluded; F-Droid remains aspirational.
+
+### Updated project documents
+- `LANGUAGE_SUPPORT_MATRIX.md`: adds the North Korean-standard layout requirement and corrects the Korean default-selection guidance.
+- `PROJECT.md`: records the exact expansion semantics, first-enable dictionary selector, import gate, Korean parity and distribution constraints.
+- `DECISIONS.md`: records the owner-confirmed decisions and package-query findings.
+- `ROADMAP.md`: separates the Korean addition, dictionary gate/import, package-query investigation and release work.
+- `FEATURE_RETENTION_AUDIT.md`: confirms no removals; records provider access paths and both package-visibility query purposes.
+- `UPSTREAM_CHANGE_LOG.md`: records package-query review and the planned Korean/dictionary additions, with rationale, risks and validation.
 - `AI_USAGE.md` remains unchanged.
 
 ## Direct Boot storage finding
 
-HeliBoard's README explains that its Direct Boot storage choice exists so settings and layout files can be read before the device is unlocked (for example, at boot). Android's AOSP documentation says `defaultToDeviceProtectedStorage` is available only to system apps; ordinary apps normally use credential-encrypted storage by default. The effective storage domain therefore depends on install mode/platform behavior and must be verified on the intended device. The expansion store uses the app's existing context and blocks access until first unlock; that gate does not itself change the encryption domain. See `UPSTREAM_CHANGE_LOG.md` U-003 and `TECHNICAL_AUDIT.md`.
+HeliBoard's README explains that its Direct Boot storage choice exists so settings and layout files can be read before the device is unlocked (for example, at boot). Android's AOSP documentation says `defaultToDeviceProtectedStorage` is available only to system apps; ordinary apps normally use credential-encrypted storage by default. The effective storage domain therefore depends on install mode/platform behavior and must be verified on the intended device. The expansion store uses the app's ordinary context and blocks access until first unlock; that gate does not itself change the encryption domain. See `UPSTREAM_CHANGE_LOG.md` U-003 and `TECHNICAL_AUDIT.md`.
 
 ## Immediate next actions
-1. Verify run #41 APK build and packaged permission audit.
-2. Verify run #22 unit tests; fix any remaining compile/test failures narrowly.
-3. Validate the expansion UI, JSON round trip and commit behavior in real Android editors.
-4. Implement optional Android shared User Dictionary integration and explicit import-or-skip behavior when opted out.
-5. Continue the language priority plan: Japanese kana flick/12-key and kanji conversion; new scripts in the matrix; validate inherited layouts instead of reimplementing them.
-6. Resolve whether the NLnet gesture-data collection phase is closed before removing its temporary gathering subsystem.
-7. Complete package-identity, signing, distribution and install/upgrade orientation before any release.
+1. Retry unit-test validation after the Maven Central rate limit has cleared; do not change source to work around a transient HTTP 429 without evidence.
+2. Implement the first-enable shared User Dictionary selector, full provider gate and repeatable read-only import action.
+3. Transcribe and validate the North Korean-standard keyboard arrangement, then add it as a separate layout without removing any existing Korean mapping.
+4. Complete the package-visibility caller/compatibility review; keep both manifest queries unchanged until a safe narrower alternative is verified.
+5. Validate expansion UI, JSON round trip and commit behavior in real Android editors.
+6. Continue the remaining language priority plan.
+7. Complete real-device, signing and offline validation before any release.
 
 ## Cautions
 - The APK build is not proof of device-level correctness.

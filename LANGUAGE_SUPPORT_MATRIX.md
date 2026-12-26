@@ -100,7 +100,8 @@ Implementation requirements:
 - Verify every unshifted/shifted jamo assignment, punctuation/symbol placement and any special input sequence.
 - Preserve QWERTY Latin positions only where the source standard confirms them.
 - Feed the correct jamo categories into the existing Hangul composition engine; test initial/medial/final behavior, compound vowels, tense consonants, final clusters and resyllabification.
-- Give the layout a distinct name identifying the North Korean standard, without implying it is the sole or default Korean layout.\n- Add an explicit first-use Korean layout selector with no preselected option; persist the user's choice and do not silently fall back to Dubeolsik.
+- Give the layout a distinct name identifying the North Korean standard, without implying it is the sole or default Korean layout.
+- Add an explicit first-use Korean layout selector with no preselected option; persist the user's choice and do not silently fall back to Dubeolsik.
 - Retain the four existing upstream mappings and their behavior.
 - Compare actual key positions side by side with the South Korean KS X 5002 arrangement and validate with speakers familiar with the respective standards.
 
@@ -108,7 +109,9 @@ Sources:
 - [National Hangeul Museum: South Korean KS 5715, North Korean national layout and joint layout comparison](https://www.hangeul.go.kr/webzine/201806/sub1_1.html) (Korean).
 - [Hancom: Korean keyboard layouts, including “두벌식 북한”](https://help.hancom.com/docs/ko-KR/mergedProjects/hoffice_hwp/topics/hancomoffice/hwp/insert/keyboard/keyboard%28korea%29.htm) (Korean).
 - [Layouts Wiki: KPS 9256 layout transcription and source implementation](https://layouts.wiki/layouts/legacy/kps-9256/).
-- [Technical comparison of South Korean KS X 5002 and North Korean KPS 9256-93](https://pat.im/1027) (Korean; secondary technical source with cited technical references).\n- [2016 *Journal of Digital Convergence* paper showing the KPS 9256 keyboard diagram](https://koreascience.or.kr/article/JAKO201614652757272.pdf#page=2) (peer-reviewed journal article).\n- [Wikimedia Commons: North Korean standard Dubeolsik layout](https://commons.wikimedia.org/wiki/File:KB_North_Korea.svg) (freely licensed diagram; creator-described as KPS/North Korean standard).
+- [Technical comparison of South Korean KS X 5002 and North Korean KPS 9256-93](https://pat.im/1027) (Korean; secondary technical source with cited technical references).
+- [2016 *Journal of Digital Convergence* paper showing the KPS 9256 keyboard diagram](https://koreascience.or.kr/article/JAKO201614652757272.pdf#page=2) (peer-reviewed journal article).
+- [Wikimedia Commons: North Korean standard Dubeolsik layout](https://commons.wikimedia.org/wiki/File:KB_North_Korea.svg) (freely licensed diagram; creator-described as KPS/North Korean standard).
 - [National Institute of Korean Language research on Hangul keyboard layouts](https://www.korean.go.kr/common/download.do?c_file_name=f79afb81-a760-4a5d-bbd6-8d6e467242b3_0.pdf&file_path=reportData&o_file_name=%EC%BB%B4%ED%93%A8%ED%84%B0+%ED%82%A4%EB%B3%B4%EB%93%9C%EC%9D%98+%ED%95%9C%EA%B8%80%EB%B0%B0%EC%97%B4%EC%97%B0%EA%B5%AC.pdf) (Korean).
 
 ## General acceptance rule

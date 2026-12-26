@@ -128,7 +128,7 @@ The test workflow requires Robolectric runtime dependencies to execute the Andro
 
 - Expansion: source/UI change adds default suggestion mode, persisted toggle, high-priority exact candidate, and no-autocorrect protection for exact triggers. Unit test added for mode default/persistence. Build and device verification pending.
 - Shared dictionary: `ImportedUserDictionaryStore.java` adds SQLite durable storage; `SharedUserDictionaryAccess.java` centralizes provider access and tri-state consent. `UserBinaryDictionary.java` reads app-owned rows and only queries provider through the gated service. `PersonalDictionaryScreen.kt` and `DictionaryFacilitatorImpl.kt` route provider operations through the service. `PersonalDictionariesScreen.kt` provides explicit no-default consent choice and disabled-state repeatable import. Database/consent tests added; build and device verification pending.
-- No workflows have been triggered. Existing Maven Central 429 still blocks the previous unit-test workflow's Robolectric dependency; current source has not been compiled/tested in CI.
+- No workflow was manually dispatched. Source pushes did trigger the repository's configured push workflows automatically; see the CI section below. Maven Central HTTP 429 was an earlier dependency-resolution failure; the latest CI failures were Kotlin compilation errors, not 429 responses.
 
 
 ### Ateji source data update — 2026-12-26
@@ -153,3 +153,9 @@ The tri-state consent choice is now surfaced in the final step of `WelcomeWizard
 - The current source after that restoration and subsequent cache-gate refinements has not been built. Do not treat the correction as verified. Later push-triggered runs at commit `3bcd05899f50a9e3ae6091766a2563cb7804e073` were still running at the last inspection and target the pre-fix source.
 - This failure is a real fork-introduced compile regression; it is not a Maven Central 429. No unit tests reached execution.
 - Future source commits use `[skip ci]` to avoid accidental automatic workflow runs unless the owner explicitly authorizes CI. The workflows themselves have not been modified.
+
+
+### Shared dictionary privacy audit — 2026-12-26
+- AndroidManifest.xml has `android:allowBackup="false"`; both `backup_rules.xml` and `data_extraction_rules.xml` exclude database, file, shared-preference and device-protected domains. The imported SQLite database is therefore excluded from cloud backup/device transfer by the existing policy.
+- The new store explicitly uses `createCredentialProtectedStorageContext()` on Android N+ rather than inheriting the app's `defaultToDeviceProtectedStorage=true` setting. Personal imported entries are credential-encrypted and unavailable until unlock; keyboard initialization catches the locked-storage case.
+- Provider API calls found in the current refactor are centralized in `SharedUserDictionaryAccess.java`. UI and facilitator paths delegate to it; `UserBinaryDictionary` calls its gated dictionary-layer API.

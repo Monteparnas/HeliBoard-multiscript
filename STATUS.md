@@ -76,7 +76,7 @@ HeliBoard's README explains that its Direct Boot storage choice exists so settin
 
 ## Device evaluation update — 2026-12-26 (owner-reported)
 
-The owner is currently typing from the debug APK produced by the latest source-validation build (run #41, source commit dec0b75d24703ac4259846c238c8956fc57dec17). The branch head is now c8bcc713ded0236c6a79fb052647c5b185b8f7e8; intervening commits are documentation-only. No code was changed in response to this report.
+The owner is currently typing from the debug APK produced by source-validation build run #41 (source commit dec0b75d24703ac4259846c238c8956fc57dec17). The earlier branch head at the start of this evaluation was c8bcc713ded0236c6a79fb052647c5b185b8f7e8. This evaluation added documentation-only commits; no application source was changed and no workflow was triggered.
 
 ### Owner-reported observations
 - Installation/setup flow: selecting the action to make HeliBoard Multiscript the active keyboard causes the phone to restart.

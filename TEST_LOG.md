@@ -251,3 +251,15 @@ The owner clarified that the device symptom is an immediate full reboot: screen 
 The missing inherited locale-ordering helper was restored in `316dec3b76700b55572a3964eac20abf10a93540`. Current source after this fix remains unverified because no rerun was authorized. This compile failure is distinct from the earlier Maven Central 429 and occurred before tests ran.
 
 - Privacy/storage audit: verify manifest remains `allowBackup=false`, backup and data-extraction rules exclude the new DB, and CE database is unavailable before unlock but readable after unlock. Ensure no Direct Boot crash and no data transfer via backup.
+
+
+## KPS 9256 test battery — source added, execution pending
+
+- Automated `Kps9256LayoutTest`: verify all 26 QWERTY letter positions, all shifted states, software JSON mapping and hardware decoder parity.
+- Verify `dPfkrshq` composes to `예닐곱` using the existing HangulCombiner.
+- On device, type every initial consonant, medial vowel, final consonant, tense consonant and compound vowel; test final clusters and resyllabification after a following vowel.
+- Verify shift/caps behavior on Q/E/O/P/A/S/G and unchanged keys; test shift lock, repeated presses, backspace at every composition stage, cursor movement, selection, space, punctuation and editor actions.
+- Compare KPS 9256 against all four upstream layouts; verify switching layouts does not reuse stale jamo or change existing layouts' key positions.
+- Verify both software keyboard and physical hardware keyboard use the same map; test external keyboard Shift, Caps Lock, number row and punctuation fall-through.
+- Check label/locale `ko-KP`, subtype visibility, no duplicate subtype ID, and that all four upstream Korean subtypes remain present.
+- First-enable selector battery remains pending until implemented: only show where Korean would otherwise be system-preselected; show all five options unselected; no silent Dubeolsik fallback; other system-preselected languages must not be disrupted.

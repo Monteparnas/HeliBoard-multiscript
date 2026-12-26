@@ -77,14 +77,14 @@ Shared User Dictionary integration is optional, but the user must explicitly cho
 
 - On the first time the keyboard is enabled, show a selector that requires the user to choose whether shared Android User Dictionary communication is enabled or disabled. Neither option is preselected.
 - Keep the keyboard's ordinary communication with its own dictionary unchanged.
-- The app-owned dictionary layer is the only component that opens communication with the Android shared User Dictionary.
+- The app-owned dictionary layer is the only component that opens communication with the Android shared User Dictionary. The keyboard continues to use this dictionary layer regardless of the sharing choice; do not add a second provider path from the keyboard or UI.
 - When sharing is enabled, the dictionary layer may read the shared dictionary as part of normal dictionary operation, according to the existing architecture.
-- When sharing is disabled, close the provider communication gate. Do not reroute keyboard operations or disable the app-owned dictionary.
-- Only while sharing is disabled, show a distinct **Import shared dictionary** button. It is not a typing field or an automatic migration prompt.
+- When sharing is disabled, close the provider communication gate. Do not reroute keyboard operations or disable the app-owned dictionary.\n- The existing binary dictionary file is a rebuildable cache, not the durable source of truth for imported entries. Persist imported entries in app-owned storage independent of that cache, and repopulate the cache from the app-owned store when it is recreated. The shared-provider gate must not be conflated with the separate upstream personalized-dictionary enable/disable preference.
+- Only while sharing is disabled, show a distinct **Import shared dictionary** button in a dedicated no-input screen/section. It is not a typing field or an automatic migration prompt. Do not place the import action inside a text-entry flow.
 - Pressing that button briefly opens the read gate, reads and copies shared entries into the app's own dictionary using the existing copying mechanism, then closes the gate. It must not write to or modify the shared dictionary.
-- The import button remains available whenever sharing is disabled; it is not a one-time-only control. Repeated use must be safe and must not create uncontrolled duplicates.
+- The import button remains available whenever sharing is disabled; it is not a one-time-only control. Repeated use must be safe and must not create uncontrolled duplicates. The import action must read the provider, persist a durable app-owned copy, update/rebuild the local binary cache as needed, and then close the provider gate.
 - The import screen/action must not present a text-entry field that causes the keyboard to appear during the import operation.
-- Audit every provider read/write path, including settings UI, so disabling sharing actually closes all shared-provider communication. Existing upstream editing features must not silently bypass the gate.
+- Audit every provider read/write path, including `PersonalDictionaryScreen`, so disabling sharing actually closes all shared-provider communication. That upstream screen currently reads, adds and deletes shared-provider entries and has text-entry controls; it must not bypass the gate. The import button must remain separate from that text-entry UI.
 
 ## 5. Feature retention
 

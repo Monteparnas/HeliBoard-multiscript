@@ -1,0 +1,69 @@
+# Independent Debug Handoff — HeliBoard Multiscript
+
+**Purpose:** give a second, qualitatively distinct agent a reproducible scope for debugging. This is an evaluation task, not permission to implement fixes.
+
+## Repository and boundaries
+- Repository: https://github.com/Monteparnas/HeliBoard-multiscript
+- Branch: workbench/multiscript-foundation
+- Debug APK under owner test: workflow run #41, source commit dec0b75d24703ac4259846c238c8956fc57dec17.
+- Documentation head at handoff creation: see latest branch commit.
+- Original upstream HeliBoard is not to be modified. The owner considers it sound for the inspected scope and wants its documented rationale preserved.
+- Do not modify AI_USAGE.md under any circumstances.
+- Do not remove or disable inherited features without explicit owner approval.
+- Do not change app name or IDs.
+- Do not trigger/rerun workflows or publish releases as part of this evaluation unless separately authorized.
+- Distribution target remains GitHub Actions artifacts and possibly GitHub Releases; never Google Play. F-Droid is aspirational.
+
+## Owner-reported device observations
+1. Owner installed the debug APK and is currently typing from it.
+2. During the setup flow, selecting the action to make the keyboard active causes the phone to restart.
+3. Pressing Android Recent/Overview independently causes the same reported restart. Owner says this is a previously unknown issue and may not be caused by the app.
+4. Expansion setup and export work; expansion does not appear among suggestions.
+5. Japanese romaji-to-hiragana works.
+
+These are owner reports, not independently reproduced. Do not assume “restart” means full reboot until uptime/boot time is checked. The Recent/Overview symptom is a competing control observation, not proof of OS fault.
+
+## Questions for independent diagnosis
+### Restart
+- Identify the failing process/service and distinguish full reboot, SystemUI crash, launcher crash, Settings crash, IME service crash, and app process crash.
+- Inspect Android input-method activation path and any fork-specific manifest/provider/authority differences.
+- Determine whether activation and Recent/Overview share a common Android/OEM subsystem.
+- Do not recommend invasive system changes before collecting evidence.
+- Provide a minimal, low-risk test matrix and recovery plan.
+
+### Expansion
+- Trace entry creation → persistence → matching → separator handling → InputConnection commit → suggestion generation/strip display.
+- The current implementation is commit-time: InputLogic.commitTyped() invokes commitTextExpansionIfPresent(); this is not a suggestion-strip candidate provider.
+- Distinguish a code defect from an unresolved product contract. Ask whether the intended behavior is suggestion candidate, automatic expansion on separator, or both; do not silently change semantics.
+- Preserve exact case-sensitive complete-token matching and separator-triggered behavior.
+
+### Japanese
+- Verify the current converter's coverage and known edge cases against Japanese romanization conventions.
+- Distinguish kana composition from kanji conversion. Do not claim a Man'yōgana prototype proves modern kana-kanji conversion.
+- Assess a historical Man'yōgana candidate mode only as a separate proposal.
+
+### CI
+- Unit-test workflow run #22 failed during dependency resolution with HTTP 429 for org.robolectric:nativeruntime-dist-compat:1.0.18 after Kotlin/Java compilation. No assertion failure was reported.
+- Sonatype states 429 blocks are temporary but provides no fixed clearance clock; repeated overconsumption can renew/escalate blocks.
+- Do not repeatedly retry or change source to evade the limit.
+
+## Owner requirements that must remain invariants
+- Korean: retain all four upstream layouts and add separate North Korean KPS 9256 mapping.
+- South Korean Dubeolsik is not a default. First Korean enablement requires explicit selection among all Korean layouts with no preselected option.
+- Preserve all upstream layouts/features unless owner explicitly approves removal.
+- Expansions: exact, case-sensitive, complete-token and separator-triggered.
+- Shared Android User Dictionary: opt-in first-enable selector, no default; keyboard uses its own dictionary; only dictionary layer may contact shared provider.
+- When sharing disabled, separate repeatable import action on a no-input surface may briefly open read access, copy into durable app-owned storage, update rebuildable local cache, then close access.
+- Keep app name/IDs.
+- GitHub artifacts/releases only; no Google Play; F-Droid aspirational.
+- Explicitly identify AI-generated/AI-assisted code in documentation.
+- Do not modify original HeliBoard or AI_USAGE.md.
+
+## Required deliverable from the independent agent
+1. Findings classified as confirmed, likely, possible, or unknown.
+2. Exact source paths/line references and commit SHA.
+3. Reproduction steps with expected and actual results.
+4. Competing hypotheses and tests that discriminate between them.
+5. Full collateral-regression test list, not just the predicted failure.
+6. Minimal proposed fixes separated from optional redesigns.
+7. No code changes, workflow runs, release actions, or scope changes.

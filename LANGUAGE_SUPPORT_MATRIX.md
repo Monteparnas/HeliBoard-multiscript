@@ -57,8 +57,44 @@ Research identifies a separate North Korean two-set computer keyboard arrangemen
 
 The distinction is not merely national labeling: the two systems place Hangul jamo on different Latin-key positions. Both use two-set input, but a user trained on one arrangement cannot assume the other arrangement's key positions. This establishes that an additional layout is necessary.
 
-**Identifier discrepancy to resolve:** the National Hangeul Museum webzine's image caption appears to read “국규 9265-93”, while other technical accounts identify the North Korean standard as “국규/KPS 9256-93”. Do not hard-code the standard number into UI or source comments until the original standard/document image is checked. The arrangement itself is the target; the exact standard identifier requires source reconciliation.
+**Standard identifier:** the detailed technical source and independent layout transcription identify the North Korean standard as **국규/KPS 9256-93** (1993). An earlier extraction/caption appears to read 9265-93; treat that as a transcription/OCR discrepancy, not as evidence for a second standard. The original 1993 standard should still be consulted before using the identifier in a user-facing label.
 
+### Key-position comparison (unshifted / shifted)
+
+The current upstream `korean.json` is the South Korean Dubeolsik arrangement: the first consonant row places ㅂ, ㅈ, ㄷ, ㄱ, ㅅ together; the home row places ㅁ, ㄴ, ㅇ, ㄹ, ㅎ. KPS 9256 distributes these consonants differently. The mapping below is transcribed from the KPS 9256 layout data and cross-checked against the published technical comparison:
+
+| Physical key | South Korean Dubeolsik (current upstream `korean`) | North Korean KPS 9256 |
+|---|---|---|
+| Q | ㅂ / ㅃ | ㅂ / ㅃ |
+| W | ㅈ / ㅉ | ㅁ |
+| E | ㄷ / ㄸ | ㄷ / ㄸ |
+| R | ㄱ / ㄲ | ㄹ |
+| T | ㅅ / ㅆ | ㅎ |
+| Y | ㅛ | ㅕ |
+| U | ㅕ | ㅜ |
+| I | ㅑ | ㅓ |
+| O | ㅐ / ㅒ | ㅐ / ㅒ |
+| P | ㅔ / ㅖ | ㅔ / ㅖ |
+| A | ㅁ | ㅈ / ㅉ |
+| S | ㄴ | ㄱ / ㄲ |
+| D | ㅇ | ㅇ |
+| F | ㄹ | ㄴ |
+| G | ㅎ | ㅅ / ㅆ |
+| H | ㅗ | ㅗ |
+| J | ㅓ | ㅏ |
+| K | ㅏ | ㅣ |
+| L | ㅣ | ㅡ |
+| Z | ㅋ | ㅋ |
+| X | ㅌ | ㅌ |
+| C | ㅊ | ㅊ |
+| V | ㅍ | ㅍ |
+| B | ㅠ | ㅠ |
+| N | ㅜ | ㅛ |
+| M | ㅡ | ㅑ |
+
+This is a substantial mapping difference, not a naming distinction. The North Korean arrangement spreads the ㄱ/ㄷ/ㅂ/ㅅ/ㅈ consonant group across multiple rows; it also changes several vowel positions. It is therefore not adequately represented by the current `korean.json`.
+
+**Source-quality note:** the Korean technical comparison at pat.im describes the exact shared and differing key positions and cites the 1995/1997 technical discussions; the Layouts Wiki publishes a KPS 9256 keymap transcription and links to its source implementation; the 2016 *Journal of Digital Convergence* paper independently includes a KPS 9256 diagram. The DPRK computer textbook's page 85 uses the label “국규표준”, but the available text extraction appears to show a different arrangement; do not use that extracted table as the implementation source until the original page image is independently inspected.
 Implementation requirements:
 - Transcribe the North Korean layout directly from a reliable primary or institutional diagram; do not infer it by rearranging the South Korean layout.
 - Verify every unshifted/shifted jamo assignment, punctuation/symbol placement and any special input sequence.
@@ -71,8 +107,8 @@ Implementation requirements:
 Sources:
 - [National Hangeul Museum: South Korean KS 5715, North Korean national layout and joint layout comparison](https://www.hangeul.go.kr/webzine/201806/sub1_1.html) (Korean).
 - [Hancom: Korean keyboard layouts, including “두벌식 북한”](https://help.hancom.com/docs/ko-KR/mergedProjects/hoffice_hwp/topics/hancomoffice/hwp/insert/keyboard/keyboard%28korea%29.htm) (Korean).
-- [DPRK computer textbook: “국규표준” keyboard diagram](https://mirror.adversec.com/dprk/dprk-34c4/DPRK-34C3-PDFs/Education/Genius/1/computer.pdf#page=85) (Korean).
-- [Technical discussion of North Korean KPS 9256-93 and its differences from the South Korean two-set layout](https://pat.im/1027) (Korean; secondary technical source).
+- [Layouts Wiki: KPS 9256 layout transcription and source implementation](https://layouts.wiki/layouts/legacy/kps-9256/).
+- [Technical comparison of South Korean KS X 5002 and North Korean KPS 9256-93](https://pat.im/1027) (Korean; secondary technical source with cited technical references).\n- [2016 *Journal of Digital Convergence* paper showing the KPS 9256 keyboard diagram](https://koreascience.or.kr/article/JAKO201614652757272.pdf#page=2) (peer-reviewed journal article).\n- [Wikimedia Commons: North Korean standard Dubeolsik layout](https://commons.wikimedia.org/wiki/File:KB_North_Korea.svg) (freely licensed diagram; creator-described as KPS/North Korean standard).
 - [National Institute of Korean Language research on Hangul keyboard layouts](https://www.korean.go.kr/common/download.do?c_file_name=f79afb81-a760-4a5d-bbd6-8d6e467242b3_0.pdf&file_path=reportData&o_file_name=%EC%BB%B4%ED%93%A8%ED%84%B0+%ED%82%A4%EB%B3%B4%EB%93%9C%EC%9D%98+%ED%95%9C%EA%B8%80%EB%B0%B0%EC%97%B4%EC%97%B0%EA%B5%AC.pdf) (Korean).
 
 ## General acceptance rule

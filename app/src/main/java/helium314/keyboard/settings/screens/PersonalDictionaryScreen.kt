@@ -205,6 +205,15 @@ private fun deleteWord(wordDetails: Word, context: Context) {
 private fun doesWordExist(word: String, locale: Locale?, context: Context): Boolean =
     SharedUserDictionaryAccess.doesProviderWordExist(context, word, locale)
 
+private fun getSpecificallySortedLocales(firstLocale: Locale?): List<Locale?> {
+    val list: MutableList<Locale?> = getSortedDictionaryLocales().toMutableList()
+    list.remove(firstLocale)
+    list.remove(null)
+    list.add(0, firstLocale)
+    if (firstLocale != null) list.add(null)
+    return list
+}
+
 fun Locale?.getLocaleDisplayNameForUserDictSettings(context: Context) =
     this?.localizedDisplayName(context.resources) ?: context.resources.getString(R.string.user_dict_settings_all_languages)
 

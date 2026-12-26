@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-26  
 **Working branch:** `workbench/multiscript-foundation`  
 **Default branch:** `main` (untouched)  
-**Current branch head:** `cfae50b91e723931a07e680e4cbd0e0bb189ca4e` (documentation-only head).  
+**Branch head:** latest documentation-only commit on this branch (see commit history).  
 **Latest source commit:** `37df32327d` (KPS 9256 composition test); source changes after run #41 have not been validated.  
 **Latest source-validation commit:** `dec0b75d24703ac4259846c238c8956fc57dec17`  
 **Project specification:** Approved working specification; scope clarified 2026-12-26.

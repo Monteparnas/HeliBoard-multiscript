@@ -263,3 +263,7 @@ The missing inherited locale-ordering helper was restored in `316dec3b76700b5557
 - Verify both software keyboard and physical hardware keyboard use the same map; test external keyboard Shift, Caps Lock, number row and punctuation fall-through.
 - Check label/locale `ko-KP`, subtype visibility, no duplicate subtype ID, and that all four upstream Korean subtypes remain present.
 - First-enable selector battery remains pending until implemented: only show where Korean would otherwise be system-preselected; show all five options unselected; no silent Dubeolsik fallback; other system-preselected languages must not be disrupted.
+
+
+## Owner clarification — restart hypothesis downgraded
+No confirmed application bug is currently established. The wizard make-active transition and KISS Recent/Overview are unconfirmed, probably device/navigation-level reboot symptoms. They remain a low-priority diagnostic hypothesis, not a release blocker. Do not modify activation code without new discriminating evidence. The owner explicitly authorizes backlog work to proceed.

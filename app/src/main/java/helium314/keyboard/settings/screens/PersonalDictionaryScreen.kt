@@ -1,10 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.screens
 
-import android.content.ContentResolver
 import android.content.Context
-import android.database.Cursor
-import android.provider.UserDictionary
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -36,6 +33,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import helium314.keyboard.latin.R
+import helium314.keyboard.latin.dictionary.SharedUserDictionaryAccess
 import helium314.keyboard.latin.common.LocaleUtils.localizedDisplayName
 import helium314.keyboard.settings.DropDownField
 import helium314.keyboard.settings.SearchScreen
@@ -88,7 +86,7 @@ fun PersonalDictionaryScreen(
         EditWordDialog(selectedWord!!, locale) { selectedWord = null }
     }
     ExtendedFloatingActionButton(
-        onClick = { selectedWord = Word("", null, null) },
+        onClick = { selectedWord = Word(0L, "", null, null) },
         text = { Text(stringResource(R.string.user_dict_add_word_button)) },
         icon = { Icon(painter = painterResource(R.drawable.ic_edit), stringResource(R.string.user_dict_add_word_button)) },
         modifier = Modifier.wrapContentSize(Alignment.BottomEnd).padding(all = 12.dp)
@@ -105,9 +103,9 @@ private fun EditWordDialog(word: Word, locale: Locale?, onDismissRequest: () -> 
     val wordValid = (newWord.word == word.word && locale == newLocale) || !doesWordExist(newWord.word, newLocale, ctx)
     fun save() {
         if (newWord != word || locale != newLocale) {
-            deleteWord(word, locale, ctx.contentResolver)
+            deleteWord(word, ctx)
             val saveWeight = newWord.weight ?: WEIGHT_FOR_USER_DICTIONARY_ADDS
-            UserDictionary.Words.addWord(ctx, newWord.word, saveWeight, newWord.shortcut, newLocale)
+            SharedUserDictionaryAccess.addProviderWord(ctx, newWord.word, saveWeight, newWord.shortcut, newLocale)
         }
     }
     ThreeButtonAlertDialog(
@@ -117,7 +115,7 @@ private fun EditWordDialog(word: Word, locale: Locale?, onDismissRequest: () -> 
         confirmButtonText = stringResource(R.string.save),
         neutralButtonText = stringResource(R.string.delete),
         onNeutral = {
-            deleteWord(word, locale, ctx.contentResolver) // delete the originally selected word
+            deleteWord(word, ctx) // delete the originally selected word
             onDismissRequest()
         },
         title = {
@@ -195,66 +193,24 @@ private fun EditWordDialog(word: Word, locale: Locale?, onDismissRequest: () -> 
     )
 }
 
-private fun deleteWord(wordDetails: Word, locale: Locale?, resolver: ContentResolver) {
-    val (word, shortcut, weightInt) = wordDetails
-    val weight = weightInt.toString()
-    if (shortcut.isNullOrBlank()) {
-        if (locale == null) {
-            resolver.delete(
-                UserDictionary.Words.CONTENT_URI, DELETE_SELECTION_WITHOUT_SHORTCUT_AND_WITH_ALL_LOCALES,
-                arrayOf(word, weight)
-            )
-        } else {
-            resolver.delete( // requires use of locale string for interaction with Android system
-                UserDictionary.Words.CONTENT_URI, DELETE_SELECTION_WITHOUT_SHORTCUT_AND_WITH_LOCALE,
-                arrayOf(word, weight, locale.toString())
-            )
-        }
-    } else {
-        if (locale == null) {
-            resolver.delete(
-                UserDictionary.Words.CONTENT_URI, DELETE_SELECTION_WITH_SHORTCUT_AND_WITH_ALL_LOCALES,
-                arrayOf(word, shortcut, weight)
-            )
-        } else {
-            resolver.delete( // requires use of locale string for interaction with Android system
-                UserDictionary.Words.CONTENT_URI, DELETE_SELECTION_WITH_SHORTCUT_AND_WITH_LOCALE,
-                arrayOf(word, shortcut, weight, locale.toString())
-            )
-        }
-    }
+private fun deleteWord(wordDetails: Word, context: Context) {
+    SharedUserDictionaryAccess.deleteProviderEntryById(context, wordDetails.id)
 }
 
-private fun doesWordExist(word: String, locale: Locale?, context: Context): Boolean {
-    val hasWordProjection = arrayOf(UserDictionary.Words.WORD, UserDictionary.Words.LOCALE)
+private fun doesWordExist(word: String, locale: Locale?, context: Context): Boolean =
+    SharedUserDictionaryAccess.doesProviderWordExist(context, word, locale)
 
-    val select: String
-    val selectArgs: Array<String>?
-    if (locale == null) {
-        select = "${UserDictionary.Words.WORD}=? AND ${UserDictionary.Words.LOCALE} is null"
-        selectArgs = arrayOf(word)
-    } else {
-        select = "${UserDictionary.Words.WORD}=? AND ${UserDictionary.Words.LOCALE}=?"
-        // requires use of locale string (as opposed to more useful language tag) for interaction with Android system
-        selectArgs = arrayOf(word, locale.toString())
+fun Locale?.getLocaleDisplayNameForUserDictSettings(context: Context) =
+    this?.localizedDisplayName(context.resources) ?: context.resources.getString(R.string.user_dict_settings_all_languages)
+
+// weight is frequency but different name towards user
+private data class Word(val id: Long, val word: String, val shortcut: String?, val weight: Int?)
+
+// Provider access is centralized in the dictionary layer; this screen never queries ContentResolver.
+private fun getAll(locale: Locale?, context: Context): List<Word> =
+    SharedUserDictionaryAccess.getProviderEntries(context, locale).map {
+        Word(it.id, it.word, it.shortcut, it.frequency)
     }
-    val cursor = context.contentResolver.query(UserDictionary.Words.CONTENT_URI, hasWordProjection, select, selectArgs, null)
-    cursor.use {
-        if (null == it) return false
-        return it.count > 0
-    }
-}
-
-private fun getSpecificallySortedLocales(firstLocale: Locale?): List<Locale?> {
-    val list: MutableList<Locale?> = getSortedDictionaryLocales().toMutableList()
-    list.remove(firstLocale)
-    list.remove(null)
-    list.add(0, firstLocale)
-    if (firstLocale != null)
-        list.add(null)
-    return list
-}
-
 fun Locale?.getLocaleDisplayNameForUserDictSettings(context: Context) =
     this?.localizedDisplayName(context.resources) ?: context.resources.getString(R.string.user_dict_settings_all_languages)
 

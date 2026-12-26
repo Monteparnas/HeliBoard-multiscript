@@ -113,7 +113,7 @@ The launcher-activity query is used by `AppsUtils` to enumerate installed launch
 
 ### D-014 — Historical Man'yōgana evaluation (proposal, not approved implementation)
 **Proposal:** Evaluate a curated Man'yōgana phonetic candidate mode as a distinct historical Japanese input feature and candidate-selection proof of concept. It is not a substitute for modern kana-to-kanji conversion. No implementation is authorized by this proposal alone.
-**Status:** Pending owner approval.
+**Status:** Superseded by D-016; implementation is now owner-authorized.
 
 ### F-008 — Expansion implementation does not currently populate suggestion strip
 Source inspection shows InputLogic.commitTyped() calls commitTextExpansionIfPresent() before the ordinary commit path. The helper performs a lookup against the exact typed token. This is commit-time expansion, not a suggestion-strip candidate source. The owner reports setup/export success but no expansion suggestion appears while typing. Whether suggestion-strip display is required is an unresolved product decision; do not silently change matching/commit semantics.
@@ -147,3 +147,10 @@ The original exact separator-triggered expansion works as designed. The owner re
 
 ### F-011 — Restart symptom classification updated
 The owner clarified the device behavior as an immediate full reboot, not merely a process/UI restart. The same behavior occurs rarely on the unsupported Recent/Overview control in KISS UI. Keyboard enabling succeeds; the make-active wizard action appears associated with the reboot, but the same keyboard can be made active through regular Android channels. The evidence makes an application defect improbable but does not exclude it. No app bug is confirmed.
+
+
+### F-012 — Shared dictionary source implementation started
+`ImportedUserDictionaryStore` provides an app-private SQLite table with exact locale/word/shortcut keys and transactional upsert. `SharedUserDictionaryAccess` centralizes provider reads/writes and tri-state consent. `UserBinaryDictionary` loads imported local rows and gates live provider reads; the settings UI routes provider operations through the service. Tests were added but have not been executed. Review all provider call sites and build before treating the feature as complete.
+
+### F-013 — Expansion suggestion implementation started
+`InputLogic.performUpdateSuggestionStripSync` inserts an exact expansion candidate after the typed trigger, disables autocorrection for that trigger in suggestion mode, and leaves the typed trigger intact unless the candidate is selected. The settings screen offers suggestion (default) and automatic separator commitment. Tests/build/device validation remain pending.

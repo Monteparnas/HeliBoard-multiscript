@@ -55,6 +55,39 @@ object HangulEventDecoder {
             41 to (0x3161 to 0x3161)
     )
 
+    // North Korean KPS 9256 (1993) two-set layout, expressed as compatibility jamo
+    // so the existing HangulCombiner can resolve initial/final consonants correctly.
+    internal val LAYOUT_KPS_9256 = mapOf(
+            45 to (0x3142 to 0x3143), // Q: ㅂ / ㅃ
+            51 to (0x3141 to 0x3141), // W: ㅁ
+            33 to (0x3137 to 0x3138), // E: ㄷ / ㄸ
+            46 to (0x3139 to 0x3139), // R: ㄹ
+            48 to (0x314e to 0x314e), // T: ㅎ
+            53 to (0x3155 to 0x3155), // Y: ㅕ
+            49 to (0x315c to 0x315c), // U: ㅜ
+            37 to (0x3153 to 0x3153), // I: ㅓ
+            43 to (0x3150 to 0x3152), // O: ㅐ / ㅒ
+            44 to (0x3154 to 0x3156), // P: ㅔ / ㅖ
+
+            29 to (0x3148 to 0x3149), // A: ㅈ / ㅉ
+            47 to (0x3131 to 0x3132), // S: ㄱ / ㄲ
+            32 to (0x3147 to 0x3147), // D: ㅇ
+            34 to (0x3134 to 0x3134), // F: ㄴ
+            35 to (0x3145 to 0x3146), // G: ㅅ / ㅆ
+            36 to (0x3157 to 0x3157), // H: ㅗ
+            38 to (0x314f to 0x314f), // J: ㅏ
+            39 to (0x3163 to 0x3163), // K: ㅣ
+            40 to (0x3161 to 0x3161), // L: ㅡ
+
+            54 to (0x314b to 0x314b), // Z: ㅋ
+            52 to (0x314c to 0x314c), // X: ㅌ
+            31 to (0x314a to 0x314a), // C: ㅊ
+            50 to (0x314d to 0x314d), // V: ㅍ
+            30 to (0x3160 to 0x3160), // B: ㅠ
+            42 to (0x315b to 0x315b), // N: ㅛ
+            41 to (0x3151 to 0x3151)  // M: ㅑ
+    )
+
     private val LAYOUT_SEBEOLSIK_390 = mapOf(
             8 to (0x11c2 to 0x11bd),
             9 to (0x11bb to 0x0040),
@@ -158,6 +191,7 @@ object HangulEventDecoder {
 
     private val LAYOUTS = mapOf(
             "korean" to LAYOUT_DUBEOLSIK_STANDARD,
+            "korean_kps_9256" to LAYOUT_KPS_9256,
             "korean_sebeolsik_390" to LAYOUT_SEBEOLSIK_390,
             "korean_sebeolsik_final" to LAYOUT_SEBEOLSIK_FINAL
     )

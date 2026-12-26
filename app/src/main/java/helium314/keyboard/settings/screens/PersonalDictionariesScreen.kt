@@ -3,14 +3,22 @@ package helium314.keyboard.settings.screens
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -18,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import helium314.keyboard.latin.R
+import helium314.keyboard.latin.dictionary.SharedUserDictionaryAccess
 import helium314.keyboard.latin.common.splitOnWhitespace
 import helium314.keyboard.latin.utils.SubtypeLocaleUtils
 import helium314.keyboard.latin.utils.SubtypeSettings.getEnabledSubtypes
@@ -40,11 +49,55 @@ fun PersonalDictionariesScreen(
     val ctx = LocalContext.current
     val locales: MutableList<Locale?> = getSortedDictionaryLocales().toMutableList()
     locales.add(0, null)
+    var consent by remember { mutableStateOf(SharedUserDictionaryAccess.getConsentState(ctx)) }
+    var pendingChoice by remember { mutableStateOf<SharedUserDictionaryAccess.ConsentState?>(null) }
+    var importStatus by remember { mutableStateOf<String?>(null) }
     SearchScreen(
         onClickBack = onClickBack,
-        title = { Text(stringResource(R.string.edit_personal_dictionary)) },
+        title = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.edit_personal_dictionary))
+                when (consent) {
+                    SharedUserDictionaryAccess.ConsentState.UNSET -> {
+                        Text("Choose whether HeliBoard may use the shared Android User Dictionary. No option is selected by default.")
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            RadioButton(selected = pendingChoice == SharedUserDictionaryAccess.ConsentState.ENABLED,
+                                onClick = { pendingChoice = SharedUserDictionaryAccess.ConsentState.ENABLED })
+                            Text("Allow shared dictionary access")
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            RadioButton(selected = pendingChoice == SharedUserDictionaryAccess.ConsentState.DISABLED,
+                                onClick = { pendingChoice = SharedUserDictionaryAccess.ConsentState.DISABLED })
+                            Text("Keep shared dictionary access disabled")
+                        }
+                        Button(enabled = pendingChoice != null, onClick = {
+                            pendingChoice?.let {
+                                SharedUserDictionaryAccess.setConsentState(ctx, it)
+                                consent = it
+                                pendingChoice = null
+                            }
+                        }) { Text("Save choice") }
+                    }
+                    SharedUserDictionaryAccess.ConsentState.ENABLED -> {
+                        Text("Shared Android User Dictionary access is enabled.")
+                        TextButton(onClick = { consent = SharedUserDictionaryAccess.ConsentState.UNSET }) { Text("Change access choice") }
+                    }
+                    SharedUserDictionaryAccess.ConsentState.DISABLED -> {
+                        Text("Shared Android User Dictionary access is disabled. Imported copies remain available locally.")
+                        Button(onClick = {
+                            importStatus = runCatching {
+                                "Imported " + SharedUserDictionaryAccess.importProviderEntries(ctx) + " entries."
+                            }.getOrElse { "Import failed: " + (it.message ?: "unknown error") }
+                        }) { Text("Import shared dictionary") }
+                        TextButton(onClick = { consent = SharedUserDictionaryAccess.ConsentState.UNSET }) { Text("Change access choice") }
+                    }
+                }
+                importStatus?.let { Text(it) }
+            }
+        },
         filteredItems = { term ->
-            locales.filter { locale ->
+            if (consent != SharedUserDictionaryAccess.ConsentState.ENABLED) emptyList()
+            else locales.filter { locale ->
                 locale.getLocaleDisplayNameForUserDictSettings(ctx).replace("(", "")
                     .splitOnWhitespace().any { it.startsWith(term, true) }
             }

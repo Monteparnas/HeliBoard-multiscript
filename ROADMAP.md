@@ -149,3 +149,12 @@ Prefer small, testable changes over a broad rewrite. Audit upstream behavior bef
 - [x] Restore inherited `getSpecificallySortedLocales` after CI caught its accidental removal; current source fix awaits an authorized build.
 
 - [x] Verify the existing no-backup policy excludes app database and device-protected data; new imported store explicitly uses credential-protected storage.
+
+
+## Korean KPS 9256 implementation — 2026-12-26
+- [x] Add `korean_kps_9256.json` as a separate software layout.
+- [x] Add a separate `ko-KP` subtype without replacing the four upstream Korean subtypes.
+- [x] Add hardware-keyboard mapping to `HangulEventDecoder` using compatibility jamo for the existing HangulCombiner.
+- [x] Add automated tests for all 26 letter keys, shifted states, software JSON consistency and a Hangul composition sample.
+- [ ] Run tests and validate on device; no current workflow validates these changes.
+- [ ] Add the conditional first-enable selector after mapping validation; it is only required where Korean would otherwise be preselected by system locale, and must have no preselected option.

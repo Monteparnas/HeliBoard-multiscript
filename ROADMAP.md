@@ -114,9 +114,13 @@ Prefer small, testable changes over a broad rewrite. Audit upstream behavior bef
 - [ ] Curate and source-verify mora-to-character dataset: modern kana, Unicode historical kana and attested phonetic kanji.
 - [ ] Implement offline candidate layout and selection; no semantic conversion.
 - [x] Owner approved SQLite as durable imported shared-dictionary store; architecture created in `SHARED_DICTIONARY_STORAGE.md`.
-- [ ] Implement SQLite store, provider gate, repeatable import, cache integration and tests.
+- [x] Implement initial SQLite store and provider access boundary with tri-state consent.
+- [x] Integrate imported rows into the rebuildable UserBinaryDictionary cache.
+- [x] Add repeatable read-only import action and mark the local cache for rebuild.
+- [x] Route PersonalDictionaryScreen and learned-word provider writes through the dictionary-layer gate.
+- [x] Add SQLite/consent unit tests; execution pending.
 - [ ] Implement KPS 9256 as a separate fifth Korean layout; retain all four upstream layouts.
-- [ ] After KPS 9256 implementation, revisit first-enable selector only for Korean system-locale preselection; no preselected option.
+- [ ] After KPS 9256 implementation, add first-enable selector only for Korean system-locale preselection; no preselected option.
 - [ ] Continue backlog; no confirmed application bug requires waiting.
 
 ## Low-priority diagnosis — KISS UI / activation reboot
@@ -125,3 +129,11 @@ Prefer small, testable changes over a broad rewrite. Audit upstream behavior bef
 - [ ] Determine whether the event is an actual full reboot and whether it is reproducible from keyboard activation alone.
 - [ ] Inspect Android input-method activation path only after device-level evidence exists.
 - [ ] Do not change setup/activation code or alter system packages absent a reproducible app-specific trace.
+
+
+## Implementation checkpoint — 2026-12-26
+- [x] Expansion suggestion/commit mode source and settings UI added; test and APK verification pending.
+- [x] SQLite imported dictionary store, consent state and provider access boundary added; test and APK verification pending.
+- [ ] Complete Ateji dataset curation and implement the offline mora candidate layout.
+- [ ] Review all provider call sites and verify no path bypasses SharedUserDictionaryAccess.
+- [ ] Run automated tests after Maven Central 429 clears; do not rerun workflows merely to probe the rate limit.

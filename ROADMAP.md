@@ -85,3 +85,21 @@ The full priority and coverage inventory is in `LANGUAGE_SUPPORT_MATRIX.md`. Exi
 Every change to inherited upstream behavior must be recorded in `UPSTREAM_CHANGE_LOG.md`, including upstream rationale/comments, expected gain, expected loss/risk and validation. Never edit `AI_USAGE.md`.
 
 Prefer small, testable changes over a broad rewrite. Audit upstream behavior before implementing a feature: if HeliBoard already does it adequately, preserve and document it rather than duplicating it.
+
+
+## Phase 8 — Owner device evaluation and independent debugging (2026-12-26)
+- [x] Owner installed the debug APK and is actively typing with it.
+- [x] Owner reports Japanese romaji-to-hiragana works.
+- [x] Owner reports expansion setup and export work.
+- [ ] Resolve expansion presentation contract: suggestion-strip candidate, automatic separator-triggered replacement, or both. Do not change implementation until owner decides.
+- [ ] Investigate restart during “make keyboard active” setup action without assuming app fault or OS fault; compare with the independently reported Recent/Overview restart.
+- [ ] Establish whether the symptom is a full reboot, SystemUI/launcher crash, IME process crash, or another navigation failure using uptime/boot-time evidence and system logs where available.
+- [ ] Run the full test battery in TEST_LOG.md, recording both expected behavior and unintended regressions.
+- [ ] Have a qualitatively distinct agent independently debug the same repository/commit using DEBUG_HANDOFF.md; keep that review separate from implementation.
+- [ ] Evaluate historical Man'yōgana as a separately scoped Japanese phonetic candidate mode. Do not conflate it with modern kana-to-kanji conversion.
+- [ ] Design durable app-owned storage for imported Android User Dictionary entries only after owner approval; keep the binary dictionary as a rebuildable cache.
+- [ ] Retry unit-test validation only after the Maven Central 429 condition is reasonably believed to have cleared; do not change source or repeatedly retry merely to bypass a transient limit.
+
+## Documentation authorship rule
+- [ ] Identify AI-generated/AI-assisted code and human-authored/upstream code in AI_CODE_PROVENANCE.md; do not infer authorship from Git commit author fields alone.
+- [ ] Keep AI_USAGE.md owner-maintained and untouched.

@@ -142,3 +142,6 @@ Prefer small, testable changes over a broad rewrite. Audit upstream behavior bef
 - [ ] Cross-check raw hentaigana rows against NINJAL and build verified mora candidate data.
 
 - [x] Persist per-locale cache invalidation markers so app process death cannot discard an import-triggered rebuild request.
+
+- [x] Surface shared-dictionary tri-state consent in first-use wizard with no default and require a saved choice before Finish.
+- [x] Retain settings-screen consent change and repeatable import control while Disabled.

@@ -8,6 +8,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.util.Locale
+import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
 class ImportedUserDictionaryStoreTest {
@@ -54,6 +55,16 @@ class ImportedUserDictionaryStoreTest {
             SharedUserDictionaryAccess.getConsentState(context))
         SharedUserDictionaryAccess.setConsentState(context, SharedUserDictionaryAccess.ConsentState.ENABLED)
         assertTrue(SharedUserDictionaryAccess.isSharingEnabled(context))
+    }
+
+    @Test
+    fun cacheInvalidationMarkerPersistsPerLocaleDictionary() {
+        val dictionaryDirectory = File(context.filesDir, "userunigram_en_US.dict")
+        dictionaryDirectory.mkdirs()
+        ExpandableDictionaryUtils.setNeedsUpdate(context, UserBinaryDictionary.NAME)
+        assertTrue(File(context.filesDir, "userunigram_en_US.needs_update").exists())
+        dictionaryDirectory.deleteRecursively()
+        File(context.filesDir, "userunigram_en_US.needs_update").delete()
     }
 
     @Test

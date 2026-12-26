@@ -72,3 +72,30 @@ HeliBoard's README explains that its Direct Boot storage choice exists so settin
 - A stable release signing key must be handled separately from ephemeral CI debug signing; never commit a private key to the public repository.
 - Do not merge to `main` or publish a release without owner review.
 - Every inherited behavior change must have an impact-log entry. Never edit `AI_USAGE.md`.
+
+
+## Device evaluation update — 2026-12-26 (owner-reported)
+
+The owner is currently typing from the debug APK produced by the latest source-validation build (run #41, source commit dec0b75d24703ac4259846c238c8956fc57dec17). The branch head is now c8bcc713ded0236c6a79fb052647c5b185b8f7e8; intervening commits are documentation-only. No code was changed in response to this report.
+
+### Owner-reported observations
+- Installation/setup flow: selecting the action to make HeliBoard Multiscript the active keyboard causes the phone to restart.
+- Independent control: pressing Android's Recent/Overview navigation button also causes the same reported restart. The owner notes this as a pre-existing, previously unknown device issue. This is a competing system-level hypothesis, not proof that the keyboard is uninvolved.
+- Text expansion setup and JSON export work. During typing, an expansion does not appear in the suggestion strip. The current source implements expansion at commit time in InputLogic.commitTyped() via commitTextExpansionIfPresent(); it does not add expansion candidates to the suggestion strip. Whether the desired behavior is suggestion-only, automatic separator expansion, or both requires owner decision.
+- Japanese romaji-to-hiragana composition works in the installed APK.
+
+### Interpretation boundaries
+- “Phone restarts” is recorded as owner-reported. It has not yet been distinguished from a full device reboot, SystemUI/launcher crash, navigation process restart, or keyboard process restart using uptime/boot-time evidence.
+- The matching Recent/Overview symptom increases the plausibility of an Android navigation/SystemUI/OEM issue, but does not establish causality. Do not dismiss a possible IME interaction until isolated tests are run.
+- Expansion setup/export success does not validate matching, candidate-strip integration, separator commit, editor compatibility, or persistence after process death.
+- Japanese kana composition is validated by owner report only; edge cases and regressions remain untested.
+
+### Pending technical evaluations
+- Evaluate a curated Level-2 Man'yōgana (万葉仮名) phonetic candidate mode as a historical feature and candidate-selection proof of concept. Keep it distinct from modern kana-to-kanji conversion; it cannot establish lexical segmentation, POS analysis or modern conversion quality.
+- Maven Central HTTP 429 has no predictable fixed clearance time. Sonatype says blocks are temporary and automatically expire; repeated overconsumption can trigger renewed and longer blocks. Do not promise a specific recovery time or repeatedly retry.
+- Durable app-owned imported-dictionary storage has low expected data-volume cost but moderate implementation/maintenance cost: transactional import, duplicate handling, deletion semantics, cache rebuild, failure recovery, privacy/backup policy and storage encryption-domain verification.
+
+### Documentation and authorship
+- AI-generated and AI-assisted code must be explicitly identified in project documentation. See AI_CODE_PROVENANCE.md.
+- The original HeliBoard repository is considered sound for the inspected scope; no upstream-origin change is authorized. Preserve upstream features and rationale. All future work remains confined to this fork and must be additive unless the owner explicitly approves otherwise.
+- Detailed test history and comprehensive regression/failure-point batteries are in TEST_LOG.md; independent-agent handoff is in DEBUG_HANDOFF.md.

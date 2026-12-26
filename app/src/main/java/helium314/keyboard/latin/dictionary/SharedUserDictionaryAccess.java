@@ -81,10 +81,11 @@ public final class SharedUserDictionaryAccess {
         if (getConsentState(context) != ConsentState.DISABLED)
             throw new IllegalStateException("Choose disabled shared-dictionary access before using manual import");
         if (!isUserUnlocked(context)) throw new IllegalStateException("Unlock the device before importing");
-        List<ImportedUserDictionaryStore.Entry> entries = readProvider(context, null, null);
-        int count = ImportedUserDictionaryStore.getInstance(context).importEntries(entries);
+        // Persist invalidation before touching the durable store: process death after
+        // the SQLite commit must never leave an old cache marked current.
         ExpandableDictionaryUtils.INSTANCE.setNeedsUpdate(context, UserBinaryDictionary.NAME);
-        return count;
+        List<ImportedUserDictionaryStore.Entry> entries = readProvider(context, null, null);
+        return ImportedUserDictionaryStore.getInstance(context).importEntries(entries);
     }
 
     private static List<ImportedUserDictionaryStore.Entry> readProvider(

@@ -85,11 +85,15 @@ fun PersonalDictionariesScreen(
                     SharedUserDictionaryAccess.ConsentState.DISABLED -> {
                         Text(stringResource(R.string.shared_user_dictionary_disabled))
                         Button(onClick = {
-                            importStatus = runCatching {
-                                stringResource(R.string.shared_user_dictionary_imported_count, SharedUserDictionaryAccess.importProviderEntries(ctx))
-                            }.getOrElse { stringResource(R.string.shared_user_dictionary_import_failed, it.message ?: "unknown error") }
+                            importStatus = try {
+                                ctx.getString(R.string.shared_user_dictionary_imported_count,
+                                    SharedUserDictionaryAccess.importProviderEntries(ctx))
+                            } catch (error: Exception) {
+                                ctx.getString(R.string.shared_user_dictionary_import_failed,
+                                    error.message ?: "unknown error")
+                            }
                         }) { Text(stringResource(R.string.shared_user_dictionary_import)) }
-                        TextButton(onClick = { consent = SharedUserDictionaryAccess.ConsentState.UNSET }) { Text("Change access choice") }
+                        TextButton(onClick = { consent = SharedUserDictionaryAccess.ConsentState.UNSET }) { Text(stringResource(R.string.shared_user_dictionary_change_choice)) }
                     }
                 }
                 importStatus?.let { Text(it) }

@@ -84,3 +84,6 @@ Korean priority: implement KPS 9256 mapping first, retain all four upstream layo
 ## Implementation status update — 2026-12-26
 
 Initial expansion suggestion and SQLite shared-dictionary code has been committed, but no CI build or tests have been run on these changes. Source review should verify that every provider access path goes through SharedUserDictionaryAccess. The Ateji implementation remains a source-curation and layout task. The Korean selector is deferred until after KPS 9256 mapping and only applies when the system locale would otherwise preselect Korean.
+
+
+The shared-dictionary first-use selector is now integrated into WelcomeWizard's final step: both Enabled and Disabled are unselected initially, and Finish is withheld until a choice is saved. Personal Dictionaries settings permits later changes and provides repeatable import while Disabled. Review that no provider access occurs before consent and that import leaves the consent state Disabled.

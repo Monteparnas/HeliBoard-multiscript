@@ -91,3 +91,7 @@ The shared-dictionary first-use selector is now integrated into WelcomeWizard's 
 
 ## Latest CI regression
 CI runs 52019813816 and 52019813822 failed at Kotlin compilation because `getSpecificallySortedLocales` had been accidentally removed from PersonalDictionaryScreen.kt during the provider refactor. The inherited helper was restored in commit 316dec3b76700b55572a3964eac20abf10a93540. Current branch head after the correction has not been built; no unit tests executed. Treat the restore as unverified and inspect this helper plus adjacent provider-screen code during independent review.
+
+
+## Restart diagnosis status clarified by owner
+Treat the restart as an unconfirmed, low-priority device-level hypothesis, not a confirmed application defect or backlog blocker. KISS Recent/Overview can independently trigger the same immediate full reboot; initial enable succeeds; regular Android Settings activation of the already-enabled keyboard succeeds. Keep the diagnosis pipeline available and do not change activation code without evidence.

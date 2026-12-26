@@ -65,7 +65,7 @@ Treat input methods as distinct technical classes:
 For Korean:
 - Retain all four existing upstream mappings: Korean/Dubeolsik, Korean Phonetic, Sebeolsik 390 and Sebeolsik Final.
 - Add a separate North Korean-standard two-set keyboard mapping.
-- Do not designate the South Korean Dubeolsik layout as a universal or preselected default.
+- Do not designate the South Korean Dubeolsik layout as a universal or preselected default. When Korean input is first enabled and no layout choice has been saved, require an explicit selection among the available Korean layouts; do not silently choose the first resource subtype.
 - Compare all layouts against source documentation; do not assume the existing alternatives are country-neutral or equivalent.
 - Use the existing Hangul composition engine where it correctly supports the additional mapping; validate emitted jamo categories and composition.
 

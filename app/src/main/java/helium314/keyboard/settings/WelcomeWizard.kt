@@ -24,6 +24,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.Button
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -47,6 +49,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import helium314.keyboard.latin.R
+import helium314.keyboard.latin.dictionary.SharedUserDictionaryAccess
 import helium314.keyboard.latin.utils.JniUtils
 import helium314.keyboard.latin.utils.Theme
 import helium314.keyboard.latin.utils.UncachedInputMethodManagerUtils
@@ -68,6 +71,8 @@ fun WelcomeWizard(
         else -> 3
     }
     var step by rememberSaveable { mutableIntStateOf(determineStep()) }
+    var sharedDictionaryConsent by rememberSaveable { mutableStateOf(SharedUserDictionaryAccess.getConsentState(ctx)) }
+    var pendingSharedDictionaryChoice by rememberSaveable { mutableStateOf<SharedUserDictionaryAccess.ConsentState?>(null) }
     val scope = rememberCoroutineScope { Dispatchers.IO }
     LaunchedEffect(step) {
         if (step == 2)
@@ -176,26 +181,58 @@ fun WelcomeWizard(
                 } else { // step 3
                     Step(
                         step,
-                        stringResource(R.string.setup_step3_title),
+                        stringResource(R.string.setup_step3_title, appName),
                         stringResource(R.string.setup_step3_instruction, appName),
                         stringResource(R.string.setup_step3_action),
                         painterResource(R.drawable.sym_keyboard_language_switch),
                         close
                     )
+                    if (sharedDictionaryConsent == SharedUserDictionaryAccess.ConsentState.UNSET) {
+                        Spacer(Modifier.height(8.dp))
+                        Column(Modifier.background(color = stepBackgroundColor).padding(16.dp)) {
+                            Text(stringResource(R.string.shared_user_dictionary_setup_title))
+                            Text(stringResource(R.string.shared_user_dictionary_setup_instruction), style = MaterialTheme.typography.bodyMedium)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                RadioButton(
+                                    selected = pendingSharedDictionaryChoice == SharedUserDictionaryAccess.ConsentState.ENABLED,
+                                    onClick = { pendingSharedDictionaryChoice = SharedUserDictionaryAccess.ConsentState.ENABLED }
+                                )
+                                Text(stringResource(R.string.shared_user_dictionary_allow))
+                            }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                RadioButton(
+                                    selected = pendingSharedDictionaryChoice == SharedUserDictionaryAccess.ConsentState.DISABLED,
+                                    onClick = { pendingSharedDictionaryChoice = SharedUserDictionaryAccess.ConsentState.DISABLED }
+                                )
+                                Text(stringResource(R.string.shared_user_dictionary_disable))
+                            }
+                            Button(enabled = pendingSharedDictionaryChoice != null, onClick = {
+                                pendingSharedDictionaryChoice?.let { choice ->
+                                    SharedUserDictionaryAccess.setConsentState(ctx, choice)
+                                    sharedDictionaryConsent = choice
+                                    pendingSharedDictionaryChoice = null
+                                }
+                            }) { Text(stringResource(R.string.shared_user_dictionary_save_choice)) }
+                        }
+                    }
                     Spacer(Modifier.height(4.dp))
-                    Row(
-                        Modifier.clickable { finish() }
-                            .background(color = stepBackgroundColor)
-                            .padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            painterResource(R.drawable.ic_setup_check),
-                            null,
-                            Modifier.padding(end = 6.dp).size(32.dp),
-                            tint = textColor
-                        )
-                        Text(stringResource(R.string.setup_finish_action), Modifier.weight(1f))
+                    if (sharedDictionaryConsent != SharedUserDictionaryAccess.ConsentState.UNSET) {
+                        Row(
+                            Modifier.clickable { finish() }
+                                .background(color = stepBackgroundColor)
+                                .padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                painterResource(R.drawable.ic_setup_check),
+                                null,
+                                Modifier.padding(end = 6.dp).size(32.dp),
+                                tint = textColor
+                            )
+                            Text(stringResource(R.string.setup_finish_action), Modifier.weight(1f))
+                        }
+                    } else {
+                        Text(stringResource(R.string.shared_user_dictionary_choice_required), color = titleColor)
                     }
                 }
             }

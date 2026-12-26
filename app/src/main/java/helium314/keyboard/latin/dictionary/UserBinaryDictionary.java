@@ -50,11 +50,11 @@ public class UserBinaryDictionary extends ExpandableBinaryDictionary {
     @Override
     public void loadInitialContentsLocked() {
         try {
+            var requestAndArgs = createPersonalDictionaryRequest(mLocale, mAlsoUseMoreRestrictiveLocales);
             for (ImportedUserDictionaryStore.Entry entry : ImportedUserDictionaryStore.getInstance(mContext)
-                    .getEntries(mLocale, mAlsoUseMoreRestrictiveLocales)) {
+                    .getEntries(requestAndArgs.component1(), requestAndArgs.component2())) {
                 addEntryLocked(entry.word, entry.shortcut, entry.frequency);
             }
-            var requestAndArgs = createPersonalDictionaryRequest(mLocale, mAlsoUseMoreRestrictiveLocales);
             if (DebugFlags.DEBUG_ENABLED)
                 Log.d(TAG, "checking shared User Dictionary consent and locales " + Arrays.asList(requestAndArgs.component2()));
             for (ImportedUserDictionaryStore.Entry entry : SharedUserDictionaryAccess.readForDictionary(

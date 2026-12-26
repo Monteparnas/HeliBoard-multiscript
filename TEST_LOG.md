@@ -224,3 +224,11 @@ The owner clarified that the device symptom is an immediate full reboot: screen 
 - SQLite durable store/provider gate: source classes, UserBinaryDictionary integration, provider-gated settings UI and consent/import flow implemented. Added tests for locale filtering, exact-key upsert and tri-state consent. Pending: execute tests, verify provider access audit, cache rebuild and manual device behavior.
 - Ateji: approved data/behavior specification and research sources added; dataset and runtime layout not yet implemented.
 - No current CI run validates these source changes. Maven Central HTTP 429 prevented previous Robolectric runtime dependency resolution. Do not claim these tests pass until executed.
+
+
+### Ateji source-data curation tests (pending)
+- Every imported Unicode row must map to a valid code point and render as exactly one expected character.
+- Slash-separated/multiple readings and cross-use notes must be preserved; NINJAL discrepancies must be resolved explicitly rather than guessed.
+- Source character (字母) must not be auto-added as a phonetic- kanji candidate without separate evidence.
+- Every candidate record must retain source URI, source identifier/code point and review status.
+- Modern hiragana and katakana remain first/second candidates; historical candidates follow; no semantic or context conversion occurs.

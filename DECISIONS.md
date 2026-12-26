@@ -162,3 +162,8 @@ The refactor of `PersonalDictionaryScreen.kt` accidentally removed the inherited
 
 ### F-015 — KPS 9256 layout added; selector deferred
 The fork now contains `korean_kps_9256.json`, a `ko-KP` subtype, and hardware mapping in `HangulEventDecoder`. All four upstream Korean layouts remain unchanged. The mapping is cross-checked against Korean technical analysis and the independent OHI implementation; the official original standard has not yet been obtained. Automated tests were added but not executed. The conditional first-enable selector is intentionally deferred until after layout validation and applies only where Korean would otherwise be system-preselected.
+
+
+### D-016 — Restart symptom is unconfirmed; backlog may proceed
+**Decision:** The setup wizard's make-active action causes an immediate complete reboot according to owner report, but the same symptom can occur independently from KISS Recent/Overview. Initial enabling and regular Settings selection work. There is no confirmed app bug; app causality is improbable but not discarded. Design a low-risk diagnosis pipeline; do not modify activation code absent evidence. Continue authorized backlog work without waiting for this hypothesis.
+**Status:** Confirmed by owner on 2026-12-26.

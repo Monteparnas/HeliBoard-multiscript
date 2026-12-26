@@ -78,6 +78,8 @@ public final class SharedUserDictionaryAccess {
 
     /** Explicit import is the sole provider-read path allowed while sharing is disabled. */
     public static int importProviderEntries(Context context) {
+        if (getConsentState(context) != ConsentState.DISABLED)
+            throw new IllegalStateException("Choose disabled shared-dictionary access before using manual import");
         if (!isUserUnlocked(context)) throw new IllegalStateException("Unlock the device before importing");
         List<ImportedUserDictionaryStore.Entry> entries = readProvider(context, null, null);
         int count = ImportedUserDictionaryStore.getInstance(context).importEntries(entries);

@@ -44,3 +44,9 @@ These are provenance gaps, not grounds to claim either fully human or fully AI a
 | `app/src/main/java/helium314/keyboard/latin/inputlogic/InputLogic.java` | AI-assisted fork modification | Adds high-priority expansion suggestion and disables autocorrection for an exact trigger in suggestion mode; upstream remainder remains inherited. |
 | `JAPANESE_ATEJI_INPUT.md` | AI-assisted documentation based on owner-authored specification | Data/behavior contract; historical data requires source-level verification and expert review. |
 | `SHARED_DICTIONARY_STORAGE.md` | AI-assisted technical design based on owner-approved direction | SQLite durable store design; not yet implementation. |
+
+
+| File / area | Provenance classification | Scope / confidence |
+|---|---|---|
+| `data/japanese/ateji/Unicode_hentaigana-source.csv` | External CC0 source data, not AI-generated | Imported from snowdrops89/Unicode_hentaigana; raw Unicode hentaigana list. See adjacent README and NINJAL cross-verification requirements. |
+| `data/japanese/ateji/README.md` | AI-assisted documentation | Records upstream URL, CC0 provenance and source-validation caveats. |

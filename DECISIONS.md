@@ -154,3 +154,7 @@ The owner clarified the device behavior as an immediate full reboot, not merely 
 
 ### F-013 — Expansion suggestion implementation started
 `InputLogic.performUpdateSuggestionStripSync` inserts an exact expansion candidate after the typed trigger, disables autocorrection for that trigger in suggestion mode, and leaves the typed trigger intact unless the candidate is selected. The settings screen offers suggestion (default) and automatic separator commitment. Tests/build/device validation remain pending.
+
+
+### F-014 — Compile regression discovered and corrected in source, not yet verified
+The refactor of `PersonalDictionaryScreen.kt` accidentally removed the inherited `getSpecificallySortedLocales` helper while replacing direct provider access. CI runs 52019813816 and 52019813822 failed at line 184 with unresolved reference. The helper was restored in commit 316dec3b76700b55572a3964eac20abf10a93540. No current build has verified the restoration; no unit tests executed. Keep this finding open until a later authorized build succeeds.

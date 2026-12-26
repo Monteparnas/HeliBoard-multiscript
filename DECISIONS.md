@@ -101,3 +101,22 @@ The launcher-activity query is used by `AppsUtils` to enumerate installed launch
 - 2026-12-23: initial consolidation from the project brief and repository inspection.
 - 2026-12-25: added the language priority matrix, empty expansion-store requirement, `trigger`/`output` JSON format and optional Android User Dictionary integration.
 - 2026-12-26: confirmed exact separator-triggered matching; specified first-enable no-default selector and temporary read-only import action; required a distinct North Korean-standard Korean layout; confirmed feature retention and distribution exclusions; recorded package-visibility query evidence.
+
+
+### D-012 — Separate evaluation from implementation; preserve upstream
+**Decision:** The original HeliBoard repository is considered sound for the inspected scope, has documented rationale for its decisions, and is not to be modified. Work and evaluation remain confined to the multiscript fork. Do not remove inherited features or silently alter scope; require explicit owner approval for removals or material scope changes.
+**Status:** Confirmed by owner on 2026-12-26.
+
+### D-013 — AI-code provenance in project documentation
+**Decision:** Project documentation must clearly identify code that is AI-generated or AI-assisted. Do not treat Git commit author metadata as proof of human authorship. Keep AI_USAGE.md untouched because it is owner-maintained.
+**Status:** Confirmed by owner on 2026-12-26.
+
+### D-014 — Historical Man'yōgana evaluation (proposal, not approved implementation)
+**Proposal:** Evaluate a curated Man'yōgana phonetic candidate mode as a distinct historical Japanese input feature and candidate-selection proof of concept. It is not a substitute for modern kana-to-kanji conversion. No implementation is authorized by this proposal alone.
+**Status:** Pending owner approval.
+
+### F-008 — Expansion implementation does not currently populate suggestion strip
+Source inspection shows InputLogic.commitTyped() calls commitTextExpansionIfPresent() before the ordinary commit path. The helper performs a lookup against the exact typed token. This is commit-time expansion, not a suggestion-strip candidate source. The owner reports setup/export success but no expansion suggestion appears while typing. Whether suggestion-strip display is required is an unresolved product decision; do not silently change matching/commit semantics.
+
+### F-009 — Device restart symptom has a competing system-level observation
+The owner reports that selecting “make this keyboard active” during setup restarts the phone, and that Android Recent/Overview independently causes the same reported restart. This correlation makes a device navigation/SystemUI/OEM hypothesis plausible but not proven. No uptime, boot timestamp, logcat or crash evidence has yet isolated the failing process. Record as unclassified pending controlled tests.

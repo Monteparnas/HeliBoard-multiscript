@@ -232,3 +232,6 @@ The owner clarified that the device symptom is an immediate full reboot: screen 
 - Source character (字母) must not be auto-added as a phonetic- kanji candidate without separate evidence.
 - Every candidate record must retain source URI, source identifier/code point and review status.
 - Modern hiragana and katakana remain first/second candidates; historical candidates follow; no semantic or context conversion occurs.
+
+- Additional SQLite/cache test: verifies per-locale persistent invalidation marker creation. Pending execution.
+- Regression: rebuild one locale cache, kill process before rebuilding another, relaunch, and verify remaining locale marker survives and that locale's cache is rebuilt from SQLite.

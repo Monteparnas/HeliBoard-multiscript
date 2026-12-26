@@ -25,17 +25,32 @@ object ExpandableDictionaryUtils {
             files.forEach { if (it.name.startsWith(UserBinaryDictionary.NAME)) it.deleteRecursively() }
         if (!prefs.getBoolean(Settings.PREF_USE_APPS, Defaults.PREF_USE_APPS))
             files.forEach { if (it.name.startsWith(AppsBinaryDictionary.NAME)) it.deleteRecursively() }
-        upToDateDicts.addAll(files.map { it.nameWithoutExtension })
+        val pendingTypes = context.filesDir.listFiles { file -> file.isFile && file.name.endsWith(".needs_update") }
+            ?.map { it.name.removeSuffix(".needs_update") }.orEmpty()
+        upToDateDicts.addAll(files.map { it.nameWithoutExtension }.filterNot { name ->
+            pendingTypes.any { pending -> name.startsWith(pending) }
+        })
     }
 
     @JvmStatic
     fun setHasUpdated(dict: ExpandableBinaryDictionary) {
-        if (dict !is UserHistoryDictionary)
+        if (dict !is UserHistoryDictionary) {
             upToDateDicts.add(dict.dictName)
+            dict.mContext.filesDir.listFiles { file ->
+                file.isFile && file.name.endsWith(".needs_update") &&
+                    dict.dictName.startsWith(file.name.removeSuffix(".needs_update"))
+            }?.forEach { it.delete() }
+        }
     }
 
     @JvmStatic
     fun needsUpdate(dict: ExpandableBinaryDictionary) = dict !is UserHistoryDictionary && !upToDateDicts.contains(dict.dictName)
+
+    /** Persist invalidation so a process death before cache rebuild cannot lose the request. */
+    fun setNeedsUpdate(context: Context, typeName: String) {
+        runCatching { java.io.File(context.filesDir, "$typeName.needs_update").createNewFile() }
+        setNeedsUpdate(typeName)
+    }
 
     fun setNeedsUpdate(typeName: String) {
         if (DebugFlags.DEBUG_ENABLED)

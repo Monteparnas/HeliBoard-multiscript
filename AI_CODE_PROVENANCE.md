@@ -67,3 +67,5 @@ These are provenance gaps, not grounds to claim either fully human or fully AI a
 
 | `app/src/main/java/helium314/keyboard/settings/WelcomeWizard.kt` | Upstream inherited with AI-assisted fork modification | Adds the explicit no-default shared User Dictionary consent choice to the first-use wizard. |
 | `app/src/main/res/values/strings.xml` | Upstream inherited with AI-assisted fork modification | Adds English resource strings for the shared-dictionary selector/import flow. |
+
+| `app/src/main/java/helium314/keyboard/settings/screens/PersonalDictionaryScreen.kt` | Upstream inherited with AI-assisted fork modification | The refactor removed direct provider access; inherited locale ordering helper was restored after CI exposed its accidental removal. |

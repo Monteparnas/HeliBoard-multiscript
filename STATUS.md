@@ -129,3 +129,10 @@ The test workflow requires Robolectric runtime dependencies to execute the Andro
 - Expansion: source/UI change adds default suggestion mode, persisted toggle, high-priority exact candidate, and no-autocorrect protection for exact triggers. Unit test added for mode default/persistence. Build and device verification pending.
 - Shared dictionary: `ImportedUserDictionaryStore.java` adds SQLite durable storage; `SharedUserDictionaryAccess.java` centralizes provider access and tri-state consent. `UserBinaryDictionary.java` reads app-owned rows and only queries provider through the gated service. `PersonalDictionaryScreen.kt` and `DictionaryFacilitatorImpl.kt` route provider operations through the service. `PersonalDictionariesScreen.kt` provides explicit no-default consent choice and disabled-state repeatable import. Database/consent tests added; build and device verification pending.
 - No workflows have been triggered. Existing Maven Central 429 still blocks the previous unit-test workflow's Robolectric dependency; current source has not been compiled/tested in CI.
+
+
+### Ateji source data update — 2026-12-26
+- [x] Added the raw CC0 Unicode hentaigana source CSV and provenance README.
+- [ ] Cross-check all readings, cross-uses and source-character relationships against NINJAL/CODH.
+- [ ] Add attested phonetic-kanji options from scholarly/manuscript sources; do not infer them from modern readings alone.
+- [ ] Generate the runtime mora candidate table only after source review.

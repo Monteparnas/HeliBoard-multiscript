@@ -18,25 +18,47 @@ This file records durable project decisions and their evidence. Proposed ideas a
 **Status:** Confirmed by owner.
 
 ### D-004 — Dedicated text expansions
-**Decision:** Provide user-defined trigger-to-text replacements, with priority above ordinary dictionary suggestions.
+**Decision:** Provide user-defined trigger-to-output replacements, with priority above ordinary dictionary suggestions.
 **Status:** Confirmed by owner.
-**Example:** `memail` → a full email address.
+**Format:** Portable JSON uses `trigger` and `output`; the store starts empty.
 
 ### D-005 — Native script input
 **Decision:** Provide direct script entry for relevant writing systems; Japanese and Korean require composition-aware approaches rather than merely Latin-keyboard workarounds.
-**Status:** Confirmed. Priority order and current upstream coverage are recorded in `LANGUAGE_SUPPORT_MATRIX.md`; retain additional upstream coverage.
+**Status:** Confirmed. Priority order and current upstream coverage are recorded in `LANGUAGE_SUPPORT_MATRIX.md`; retain additional upstream support.
 
-### D-006 — Fork should install alongside upstream
-**Decision:** Change the application ID from upstream's `helium314.keyboard` so the fork can coexist with the original app.
-**Status:** Implemented in the working branch as `org.monteparnas.heliboard.multiscript`; package identity remains provisional until the first device install.
+### D-006 — Fork identity
+**Decision:** Keep the existing fork application ID `org.monteparnas.heliboard.multiscript` and display name “HeliBoard Multiscript”.
+**Status:** Confirmed by owner. Do not rename or repackage without explicit approval.
 
-### D-007 — Optional Android shared User Dictionary integration\n**Decision:** Preserve Android shared User Dictionary integration as an optional feature. If the owner opts out, offer a separate explicit choice to import the existing shared entries into the app's own dictionary or skip import.\n**Status:** Confirmed at feature level; default toggle state and detailed consent flow remain open.\n\n## Technical findings (not owner decisions)
+### D-007 — Optional Android shared User Dictionary integration
+**Decision:** Shared Android User Dictionary communication is opt-in. On the keyboard's first enablement, show a selector with neither option preselected. The keyboard continues talking to its own dictionary; only that dictionary layer communicates with Android's shared dictionary. When sharing is disabled, close that communication gate without rerouting ordinary keyboard operations. While disabled, show a separate, repeatable Import shared dictionary button. The button briefly opens read access, copies entries into the app-owned dictionary using the existing copying mechanism, and closes the gate. It must not write to the shared dictionary.
+**Status:** Confirmed by owner on 2026-12-26.
+**Implementation caution:** Audit settings UI and every provider path as well as the suggestion-loading path. A disabled setting is not effective if another screen still queries or writes to the provider.
+
+### D-008 — Korean national-layout parity
+**Decision:** Retain every existing upstream Korean layout and add a separate North Korean-standard two-set mapping. South Korean Dubeolsik must not be treated as the default or universal Korean arrangement. Any material key-position or input-convention difference requires a separately selectable alternative.
+**Status:** Confirmed by owner on 2026-12-26.
+**Evidence:** The National Hangeul Museum compares South Korean KS 5715 and North Korean layouts; Hancom documents a separate “두벌식 북한” layout; a DPRK textbook reproduces a “국규표준” key arrangement. Technical accounts commonly identify the North Korean standard as KPS/국규 9256-93, although one museum caption appears to show 9265-93. Verify the identifier against the original standard before hard-coding it. See `LANGUAGE_SUPPORT_MATRIX.md`.
+
+### D-009 — Exact text-expansion matching
+**Decision:** Preserve the current prototype semantics exactly: exact match, case-sensitive, complete-token match, and expansion only when a separator is committed. No case folding, normalization, fuzzy/prefix/partial matching or implicit expansion.
+**Status:** Confirmed by owner on 2026-12-26.
+
+### D-010 — Distribution
+**Decision:** Use GitHub Actions artifacts for development/testing and possibly GitHub Releases later. Google Play Store distribution is excluded. F-Droid is aspirational, not a current commitment.
+**Status:** Confirmed by owner on 2026-12-26.
+
+### D-011 — Upstream feature retention
+**Decision:** Do not remove upstream features. Preserve optional features by default; investigate their rationale and effects before proposing any change. No removal without explicit owner approval.
+**Status:** Confirmed by owner on 2026-12-26.
+
+## Technical findings (not owner decisions)
 
 ### F-001 — Upstream already has substantial offline functionality
 The upstream README describes dictionary suggestions, custom dictionaries, layouts, multilingual typing, clipboard history, backup/restore and no Internet permission. Avoid reimplementing existing capabilities without a demonstrated gap.
 
-### F-002 — Android User Dictionary shortcuts are insufficient as the sole expansion engine
-The inspected `UserBinaryDictionary` implementation reads Android User Dictionary shortcuts and assigns shortcut frequency 14 to avoid autocorrection. This does not establish the required guaranteed expansion precedence. A dedicated expansion layer is therefore the current implementation hypothesis.
+### F-002 — Android User Dictionary shortcuts are not a standalone expansion engine
+The inspected `UserBinaryDictionary` implementation reads Android User Dictionary words and shortcuts into a local binary dictionary cache. It assigns shortcut frequency 14 to avoid autocorrection. This is the existing copy/cache mechanism; the fork's expansion feature remains separate because it requires guaranteed expansion precedence.
 
 ### F-003 — Script support requires different mechanisms
 Greek/Cyrillic generally need direct Unicode layouts; Arabic/Hebrew need RTL-aware behavior; Japanese requires kana composition/transliteration and potentially conversion; Korean requires Hangul composition. These are different engineering problems.
@@ -48,23 +70,34 @@ The inspected manifest declares READ_USER_DICTIONARY, RECEIVE_BOOT_COMPLETED, VI
 HeliBoard's README explicitly says settings and layout files must be readable before unlock (for example, at boot), which is why the application declares Direct Boot awareness and defaults storage toward device-protected storage. Android distinguishes DE data available before unlock from CE data available only after unlock. AOSP documentation also says `defaultToDeviceProtectedStorage` is available only to system apps, so the effective storage domain must be verified for the intended installation mode. See `UPSTREAM_CHANGE_LOG.md` U-003.
 
 ### F-006 — Temporary gesture data gathering has a lifecycle boundary
-The upstream source comments say the NLnet gesture-data gathering feature will be removed when the project finishes; the manifest says remove the export provider when data gathering ends, and the upstream tutorial states the collection period ends 2026-11-30. This is a strong removal candidate, but verify project closure before deleting it. Preserve gesture typing itself separately. See `FEATURE_RETENTION_AUDIT.md`.
+The upstream source comments say the NLnet gesture-data gathering feature will be removed when the project finishes; the manifest says remove the export provider when data gathering ends. The collection period was extended to the end of 2026, and maintainers were still discussing processing/closure on 2026-12-20. Do not remove it before verifying closure. Preserve gesture typing itself separately. See `FEATURE_RETENTION_AUDIT.md`.
 
-## Approved implementation direction (owner approval: 2026-12-23; scope clarified 2026-12-25)
+### F-007 — Broad package-visibility queries have two distinct, documented purposes
+The manifest's wildcard intent query is tied to upstream issue [#1340](https://github.com/HeliBorg/HeliBoard/issues/1340): Android package-visibility behavior caused HeliBoard's custom IME picker to omit third-party keyboards, while the system picker listed them. The custom picker is used because the system picker does not expose all dynamically managed HeliBoard subtypes. The wildcard workaround was tried by the maintainer, but a later MIUI report described a keyboard-picker failure. Do not remove or narrow the wildcard without compatibility testing and a verified alternative.
+
+The launcher-activity query is used by `AppsUtils` to enumerate installed launcher app labels; `AppsBinaryDictionary` loads those labels into the app-name dictionary. The helper also exposes package names, labels and icons for UI use. Do not remove or narrow this query until every caller and the relevant package-visibility behavior are verified.
+
+## Approved implementation direction
 
 - Use app-local storage for text expansions.
 - Keep the upstream engine and integrate at its suggestion/input-connection boundaries rather than rewriting it.
-- Deliver language support incrementally, with tests per script/input mode; preserve existing upstream support. Use the ordered coverage matrix in `LANGUAGE_SUPPORT_MATRIX.md`.\n- Keep Android shared User Dictionary integration optional, with explicit import-or-skip behavior when opted out.\n- Start the expansion store empty and export JSON with `trigger` and `output`.
-- Use a separate package ID and a stable signing strategy for installed updates.
+- Deliver language support incrementally, with tests per script/input mode; preserve existing upstream support. Use the ordered coverage matrix in `LANGUAGE_SUPPORT_MATRIX.md`.
+- Implement the shared User Dictionary consent and gate behavior in D-007.
+- Keep the expansion store empty and export JSON with `trigger` and `output`.
+- Preserve the exact matching rule in D-009.
+- Retain all current Korean mappings and add the North Korean-standard mapping in D-008.
+- Use the existing package ID and display name in D-006.
+- Use GitHub Actions artifacts and possibly GitHub Releases; never distribute through Google Play.
 
-The owner approved proceeding with the proposed implementation direction. This approval does not close the remaining open product decisions listed in `PROJECT.md`; those remain intentionally deferred.
+## Implementation status and validation notes
 
-## Implementation defaults (revisitable; not permanent product decisions)
-
-- The expansion store starts empty; no trigger/output examples are preloaded. The current prototype uses exact, case-sensitive, single-token triggers and expands when a real word separator is committed. This matching behavior is an implementation default to validate, not a permanent owner decision.
-- Japanese first implementation is romaji-to-hiragana composition only. It does not perform kanji conversion or offer a katakana mode. This is an incremental implementation, not a claim of full Japanese IME parity.
-- Reuse upstream Greek, Arabic, Hebrew, Cyrillic and Korean layouts/combiners wherever available rather than duplicating them.
+- The expansion store starts empty; no trigger/output examples are preloaded. The current prototype uses exact, case-sensitive, complete-token triggers and expands when a separator is committed. This is now a confirmed requirement, not a provisional implementation default.
+- Japanese first implementation is romaji-to-hiragana composition only. It does not perform kanji conversion or offer a kana flick/12-key mode. This is an incremental implementation, not a claim of full Japanese IME parity.
+- Reuse upstream Greek, Arabic, Hebrew, Cyrillic and Korean layouts/combiners wherever they adequately match the required conventions. Do not assume that reuse is sufficient for the North Korean keyboard standard.
+- Shared User Dictionary code currently has a provider query in `UserBinaryDictionary` and direct provider access in `PersonalDictionaryScreen`. Both paths must be accounted for when implementing the communication gate and import control.
 
 ## Change log
 
-- Initial consolidation created on 2026-12-23 from the project brief and repository inspection available in the active work session.\n- 2026-12-25: added the language priority matrix, empty expansion-store requirement, `trigger`/`output` JSON format and optional Android User Dictionary integration.
+- 2026-12-23: initial consolidation from the project brief and repository inspection.
+- 2026-12-25: added the language priority matrix, empty expansion-store requirement, `trigger`/`output` JSON format and optional Android User Dictionary integration.
+- 2026-12-26: confirmed exact separator-triggered matching; specified first-enable no-default selector and temporary read-only import action; required a distinct North Korean-standard Korean layout; confirmed feature retention and distribution exclusions; recorded package-visibility query evidence.

@@ -92,3 +92,32 @@ Before changing an inherited feature or behavior:
 - Upstream feature-removal audit, especially code carrying explicit temporary/data-collection comments.
 - Display name, package ID finalization, release signing and distribution.
 - Direct Boot storage-domain verification on a normal sideloaded install and any intended system-app install mode.
+
+
+### U-009 — Package-visibility query review (no code change)
+- **Inherited behavior:** The manifest declares a wildcard intent query to detect other IMEs and a launcher-activity query to discover installed app labels.
+- **Original rationale:** The wildcard query is explicitly tied to upstream issue [#1340](https://github.com/HeliBorg/HeliBoard/issues/1340). The issue documents third-party keyboards missing from HeliBoard's custom IME picker under Android package visibility; the system picker listed them. The custom picker exists because the system picker does not expose all dynamically managed HeliBoard subtypes. The upstream maintainer tried the wildcard workaround but warned about device-specific side effects; a later MIUI report described a keyboard-picker failure.
+- **Verified callers:** The custom picker enumerates enabled IMEs and loads labels/subtypes. The launcher query is used by `AppsUtils.getCurrentNames()` for app-name dictionary suggestions and by `AppsUtils.getPackagesWithNameAndIcon()` for the app-selection UI in `BackgroundGatheringSettings`.
+- **Fork change:** None. Both manifest queries remain unchanged.
+- **Expected gain of a future narrowing:** Potentially reduce package visibility breadth, but only if a narrower query preserves all existing behavior.
+- **Expected loss/risk:** Other keyboards may disappear from the custom picker; labels or metadata may be unavailable; app-name dictionary suggestions or gesture-data app exclusions may stop working; OEM-specific picker failures may occur.
+- **Validation required before any change:** Reproduce the original third-party IME visibility problem, trace all callers, test the custom picker across Android versions/OEMs (including MIUI), verify app-name dictionary contents and gesture-data app-selection UI, and compare a proposed narrow query against the current behavior.
+- **Status:** Review documented; no source or manifest change authorized or made.
+
+### U-010 — Shared User Dictionary gate and import flow (planned; not implemented)
+- **Inherited behavior:** `UserBinaryDictionary` queries Android's shared User Dictionary and copies words/shortcuts into a local binary dictionary cache. `PersonalDictionaryScreen` also has direct provider reads and writes for dictionary management.
+- **Original rationale:** The upstream dictionary copies provider entries into its own binary dictionary representation for suggestion use. Its shortcut frequency is deliberately set to 14 so shortcuts are not automatically autocorrected. The settings screen provides direct management of Android's shared dictionary.
+- **Fork change:** Planned only. On first keyboard enablement, require an explicit sharing choice with neither option preselected. The keyboard continues to communicate with its own dictionary; only that dictionary layer communicates with the Android provider. When disabled, close provider communication without rerouting normal keyboard operations. A separate, repeatable Import shared dictionary button appears only while disabled; it briefly opens read access, copies entries using the existing mechanism, and closes the gate. It must not write to the shared provider or show a text-entry field.
+- **Expected gain:** User controls whether the keyboard can access the shared Android dictionary while retaining the existing local dictionary path and a deliberate import option.
+- **Expected loss/risk:** If any provider path bypasses the gate, the opt-out is incomplete. If import is not idempotent, repeated use may duplicate entries. The settings UI may need to distinguish app-owned dictionary management from shared-provider management.
+- **Validation required:** Trace and gate all provider access, including `UserBinaryDictionary` and `PersonalDictionaryScreen`; test first-enable consent, both choices, disabled-state behavior, repeated import, duplicate handling, cancellation and gate closure on all exit paths. Confirm that import performs reads only.
+- **Status:** Owner-approved design; no implementation yet.
+
+### U-011 — North Korean-standard Korean layout (planned; not implemented)
+- **Inherited behavior:** The fork retains upstream's four Korean layouts and Hangul composition engine. The inspected subtype/layout inventory contains no identified North Korean-standard two-set mapping.
+- **Original rationale:** Upstream's Korean mappings support its existing layout choices; no upstream rationale for excluding a North Korean national-standard mapping was found.
+- **Fork change:** Planned additive layout: a separately selectable North Korean-standard two-set mapping. All four existing upstream layouts remain. South Korean Dubeolsik must not be the universal/default Korean selection.
+- **Expected gain:** Correct key-position compatibility for users trained on the North Korean standard rather than forcing them onto a South Korean arrangement.
+- **Expected loss/risk:** An inaccurate transcription could be worse than no layout. The standard identifier is inconsistent across secondary references (KPS/국규 9256-93 versus one museum caption apparently reading 9265-93); resolve the primary document before using the number in product text.
+- **Validation required:** Transcribe the primary/institutional layout diagram, compare every key and modifier with the South Korean KS arrangement, test punctuation/symbols and jamo categories, exercise the existing Hangul composer, and obtain review from speakers familiar with the relevant layout convention.
+- **Status:** Owner-approved addition; source research underway; no code change yet.

@@ -7,7 +7,7 @@
 
 The feature is an **Ateji input layout**. The user types/selects a mora; the layout presents the set of historically attested Japanese writing symbols used to represent that same mora. It does not perform lexical analysis, semantic interpretation, POS tagging, word segmentation, contextual kanji conversion, or language-model ranking.
 
-For this feature, まんようがな, そうがな, ひらがな, かたかな and へんたいがな are not modeled as separate orthographic conventions. They are candidate ways to deliver the same mora inventory. The lack of a single standardized kana glyph per sound continued until the 1900 standardization; the feature exposes that multiplicity rather than inventing a historical convention. The app does not infer meaning from a Chinese character selected for its sound.
+For this feature, まんようがな, そうがな, ひらがな, かたかな and へんたいがな are not modeled as separate orthographic conventions. They are candidate ways to deliver the same mora inventory. There was no single universally enforced choice of kana glyph for each sound before the 1900 reform established a school standard. The feature exposes the attested multiplicity rather than inventing a historical convention. The app does not infer meaning from a Chinese character selected for its sound.
 
 This is an input mode in its own right and a proof of concept for generic candidate selection. It is not a replacement for a future modern kana-to-kanji conversion engine.
 
@@ -28,9 +28,9 @@ The key is a mora identifier, not a word, semantic reading, or arbitrary charact
 ## Phonological coverage
 
 - The core key inventory follows the Japanese mora inventory used by the input method.
-- Do not collapse distinct historical values solely because they later merged in modern Japanese. Where an attested historical kana represents a distinct historical mora/value, preserve that value as its own key or provide an explicit historical alias relationship.
-- Small kana and digraph combinations must be represented according to their mora function, not treated as arbitrary string fragments.
-- Voicing, semi-voicing, small kana and archaic values require explicit mapping records. Never synthesize a candidate by applying a generic Unicode offset or by assuming a voiced form exists.
+- All five kana families use the same mora inventory and perform the same sound-delivery function. Do not create additional historical mora keys or a separate phonological conversion layer. Historical source distinctions may be preserved as provenance notes, but each selectable candidate must map to one of the shared mora keys.
+- Small kana and digraph combinations must be represented according to their function within the shared mora inventory, not treated as arbitrary string fragments or used to invent extra historical mora keys.
+- Voicing, semi-voicing, small kana and archaic Unicode forms require explicit mapping records to the shared mora inventory. Never synthesize a candidate by applying a generic Unicode offset or by assuming a voiced form exists.
 - If a candidate's sound value is disputed, period-dependent or insufficiently evidenced, mark it uncertain and keep it out of the default selectable inventory until reviewed.
 
 ## Data record
@@ -110,3 +110,8 @@ Unicode 18's character charts describe Kana Supplement and Kana Extended-A as co
 ## Initial source-data milestone
 
 The raw CC0 Unicode hentaigana CSV has been added under `data/japanese/ateji/`. It contains the kana reading, 字母, Unicode code point and notes. It is a research input, not yet the runtime mapping. Cross-check against the NINJAL list before accepting ambiguous/multiple readings; the 字母 field is provenance, not automatically a verified phonetic-kanji candidate. The runtime table must include only evidence-supported mora associations and preserve all documented cross-uses.
+
+
+## Owner clarification — shared mora inventory
+
+The five kana families are treated as functionally equivalent sound-delivery systems over exactly the same mora inventory. Man'yōgana, sōgana, hiragana, katakana and hentaigana do not receive separate phonological keyspaces. The feature does not preserve extra historical mora distinctions as separate selectable keys; any source-specific detail belongs in provenance notes. A candidate is simply another written representation of the same mora.

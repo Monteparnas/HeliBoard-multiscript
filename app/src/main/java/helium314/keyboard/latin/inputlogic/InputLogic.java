@@ -1738,11 +1738,13 @@ public final class InputLogic {
                 // Show new suggestions if we have at least one. Otherwise keep the old
                 // suggestions with the new typed word. Exception: if the length of the
                 // typed word is <= 1 (after a deletion typically) we clear old suggestions.
+                SuggestedWords wordsToShow;
                 if (suggestedWords.size() > 1 || typedWordString.length() <= 1) {
-                    holder.set(suggestedWords);
+                    wordsToShow = suggestedWords;
                 } else {
-                    holder.set(retrieveOlderSuggestions(typedWordInfo, mSuggestedWords));
+                    wordsToShow = retrieveOlderSuggestions(typedWordInfo, mSuggestedWords);
                 }
+                holder.set(addTextExpansionSuggestion(wordsToShow, typedWordString));
             }
         ));
         // This line may cause the current thread to wait.
@@ -1770,6 +1772,34 @@ public final class InputLogic {
      *
      * @param settingsValues the current values of the settings.
      */
+    /**
+     * Adds an exact text-expansion match immediately after the typed word. The typed
+     * trigger remains visible and is committed unchanged unless the user selects the
+     * expansion candidate. Suppressing autocorrection for this exact trigger prevents
+     * an unrelated dictionary correction from silently replacing it.
+     */
+    private SuggestedWords addTextExpansionSuggestion(SuggestedWords words, String typedWord) {
+        if (!TextExpansionStore.isSuggestionMode(mLatinIME) || typedWord.isEmpty()
+                || words == null || words.isEmpty()) {
+            return words;
+        }
+        String expansion = TextExpansionStore.findExpansion(mLatinIME, typedWord);
+        if (expansion == null || expansion.equals(typedWord)) return words;
+
+        ArrayList<SuggestedWordInfo> suggestions = new ArrayList<>(words.getSuggestedWordInfoList());
+        if (suggestions.isEmpty() || suggestions.get(0).getKind() != SuggestedWordInfo.KIND_TYPED)
+            return words;
+        suggestions.removeIf(info -> info.getWord().equals(expansion));
+        SuggestedWordInfo expansionInfo = new SuggestedWordInfo(
+                expansion, "", SuggestedWordInfo.MAX_SCORE, SuggestedWordInfo.KIND_HARDCODED,
+                Dictionary.DICTIONARY_USER_TYPED, SuggestedWordInfo.NOT_AN_INDEX,
+                SuggestedWordInfo.NOT_A_CONFIDENCE, null);
+        suggestions.add(1, expansionInfo);
+        return new SuggestedWords(suggestions, words.getRawSuggestions(), words.getTypedWordInfo(),
+                words.getTypedWordValid(), false, words.isObsoleteSuggestions(),
+                words.getInputStyle(), words.getSequenceNumber());
+    }
+
     public void restartSuggestionsOnWordTouchedByCursor(SettingsValues settingsValues) {
         // HACK: We may want to special-case some apps that exhibit bad behavior in case of
         // recorrection. This is a temporary, stopgap measure that will be removed later.
@@ -2318,7 +2348,8 @@ public final class InputLogic {
      * of the autocorrection setting. Returns true when an expansion was committed.
      */
     private boolean commitTextExpansionIfPresent(SettingsValues settingsValues, String separator) {
-        if (!mWordComposer.isComposingWord() || mWordComposer.isCursorFrontOrMiddleOfComposingWord()
+        if (TextExpansionStore.isSuggestionMode(mLatinIME)
+                || !mWordComposer.isComposingWord() || mWordComposer.isCursorFrontOrMiddleOfComposingWord()
                 || LastComposedWord.NOT_A_SEPARATOR.equals(separator) || separator.isEmpty()
                 || !settingsValues.isWordSeparator(Character.codePointAt(separator, 0))) {
             return false;

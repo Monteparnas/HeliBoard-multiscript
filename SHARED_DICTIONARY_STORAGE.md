@@ -71,8 +71,8 @@ Use an explicit transaction for each import. On conflict, update frequency/impor
 ## Privacy and storage
 
 - Database is app-private and offline.
-- Verify its actual Android storage domain on target devices; the project has a Direct Boot storage caveat documented in `TECHNICAL_AUDIT.md`.
-- Ensure database files are excluded from automatic cloud backup/device transfer in line with the existing privacy policy.
+- The store explicitly uses `createCredentialProtectedStorageContext()` on Android N+ despite the app's `defaultToDeviceProtectedStorage=true`. Verify this on target devices, especially Direct Boot startup; the database is intentionally unavailable until user unlock.
+- Verified: the manifest sets `allowBackup=false`; `backup_rules.xml` and `data_extraction_rules.xml` exclude database, file, shared-preference and device-protected domains. Keep these exclusions unchanged.
 - Do not add INTERNET permission or remote synchronization.
 - Provide a user-visible way to clear imported copies without deleting the shared Android provider's source entries.
 
@@ -94,3 +94,7 @@ Use an explicit transaction for each import. On conflict, update frequency/impor
 ## Implementation note — durable cache invalidation
 
 A per-locale marker is required because `ExpandableDictionaryUtils` otherwise reconstructs its in-memory up-to-date set from dictionary directories after process restart. The marker must be created for each existing `userunigram*.dict` cache and cleared only when that specific dictionary is successfully rebuilt. A single shared type marker must not be cleared after only one locale cache is rebuilt.
+
+
+## Verified existing backup policy
+The app manifest has `android:allowBackup="false"`. Both legacy full-backup rules and Android data-extraction rules exclude all database, file, shared-preference and device-protected storage domains. No backup-rule change was needed for the imported SQLite store.

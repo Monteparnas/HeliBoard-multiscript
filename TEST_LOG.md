@@ -216,3 +216,11 @@ The owner clarified that the device symptom is an immediate full reboot: screen 
 - Imported entries survive process death, app restart, cache deletion/rebuild and upgrade; active cache refresh is verified.
 - Clearing app-owned imports never deletes provider source entries; backup/Direct Boot behavior is verified.
 - No provider communication from keyboard input/UI outside dictionary layer.
+
+
+## Source implementation progress — 2026-12-26 (not yet executed)
+
+- Expansion suggestion mode: source and settings UI implemented; store mode persistence test added. Pending: run unit test and full Battery B on APK.
+- SQLite durable store/provider gate: source classes, UserBinaryDictionary integration, provider-gated settings UI and consent/import flow implemented. Added tests for locale filtering, exact-key upsert and tri-state consent. Pending: execute tests, verify provider access audit, cache rebuild and manual device behavior.
+- Ateji: approved data/behavior specification and research sources added; dataset and runtime layout not yet implemented.
+- No current CI run validates these source changes. Maven Central HTTP 429 prevented previous Robolectric runtime dependency resolution. Do not claim these tests pass until executed.

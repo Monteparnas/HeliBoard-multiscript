@@ -95,3 +95,14 @@ CI runs 52019813816 and 52019813822 failed at Kotlin compilation because `getSpe
 
 ## Restart diagnosis status clarified by owner
 Treat the restart as an unconfirmed, low-priority device-level hypothesis, not a confirmed application defect or backlog blocker. KISS Recent/Overview can independently trigger the same immediate full reboot; initial enable succeeds; regular Android Settings activation of the already-enabled keyboard succeeds. Keep the diagnosis pipeline available and do not change activation code without evidence.
+
+
+## Korean KPS 9256 implementation update
+
+- New software asset: `app/src/main/assets/layouts/main/korean_kps_9256.json`.
+- New IME subtype: `ko-KP`, `KeyboardLayoutSet=MAIN:korean_kps_9256`, subtype ID `0x92560001`.
+- New hardware decoder map: `HangulEventDecoder.LAYOUT_KPS_9256`; compatibility jamo are used so the existing HangulCombiner can treat consonants as initial/final forms.
+- All four inherited Korean layout asset blobs were verified unchanged against the pre-change source commit. The new subtype ID is unique; five layout names are registered.
+- Test source `Kps9256LayoutTest.kt` checks all 26 letter positions, shifted forms, software JSON parity and `dPfkrshq` → `예닐곱`. It has not been executed.
+- Keymap sources: Korean technical analysis https://pat.im/1027 and https://pat.im/1235; independent OHI transcription https://github.com/pat-al/Online-HanGeul-IME/blob/f7829493eab4b409e2771f753e92f327ded2b41f/keyboard_layouts.js. The original official KPS standard document has not been obtained; record this evidence gap.
+- The first-enable selector is deliberately deferred until after mapping validation. It must appear only on devices where Korean would otherwise be system-preselected, offer all five layouts with no default, and not interfere with devices whose preselected languages are other languages. The current inherited first-subtype fallback remains unresolved for Korean-locale devices.

@@ -58,6 +58,26 @@ class ImportedUserDictionaryStoreTest {
     }
 
     @Test
+    fun importedRowsSurviveDatabaseCloseAndReopen() {
+        store.importEntries(listOf(ImportedUserDictionaryStore.Entry("en_US", "durable", null, 200, 1L)))
+        store.close()
+        val reopened = ImportedUserDictionaryStore.getInstance(context)
+        assertEquals("durable", reopened.getEntries(Locale.US, false).single().word)
+    }
+
+    @Test
+    fun manualImportIsRejectedBeforeExplicitDisabledChoice() {
+        assertEquals(SharedUserDictionaryAccess.ConsentState.UNSET,
+            SharedUserDictionaryAccess.getConsentState(context))
+        try {
+            SharedUserDictionaryAccess.importProviderEntries(context)
+            fail("Import must not query provider while consent is UNSET")
+        } catch (_: IllegalStateException) {
+            // Expected: the gate rejects the operation before opening the provider.
+        }
+    }
+
+    @Test
     fun cacheInvalidationMarkerPersistsPerLocaleDictionary() {
         val dictionaryDirectory = File(context.filesDir, "userunigram_en_US.dict")
         dictionaryDirectory.mkdirs()

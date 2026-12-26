@@ -32,15 +32,15 @@
 - Fork-specific provider authorities.
 - Text expansion store and CRUD UI; starts empty with no seeded examples.
 - Canonical portable JSON uses `trigger` and `output`; import accepts the earlier `replacement` key for compatibility.
-- Current prototype matching is exact, case-sensitive, complete-token and separator-triggered. This is now a confirmed owner requirement.
+- Matching remains exact, case-sensitive, complete-token and separator-triggered. Presentation now defaults to a high-priority selectable suggestion; automatic separator commitment is an explicit alternate mode.
 - Expansion precedence is before ordinary autocorrection.
 - Japanese romaji-to-hiragana prototype and `ja-JP` subtype; no kana flick/12-key or kanji conversion yet.
 - Privacy hardening: `allowBackup=false`, backup rules and Android 12+ data-extraction exclusions for cloud backup/device transfer.
 - Packaged APK permission audit rejects INTERNET and passed on run #41.
 
 ### Owner-confirmed requirements and current implementation status
-- **Korean:** retain all four upstream layouts and add KPS 9256 as a separate fifth mapping. The KPS 9256 key positions have been transcribed and compared with the fork's current `korean.json`; no North Korean mapping has been implemented yet. A further source audit found an implicit South Korean default: `method.xml` lists `korean` first and `SubtypeSettings.getDefaultEnabledSubtypes()` selects the first subtype for a Korean system locale. The implementation must replace that with explicit first-use selection among all Korean layouts, with no preselected option.
-- **Shared Android User Dictionary:** first-enable selector with no default; all provider communication gated; separate repeatable, read-only import button appears only while sharing is disabled. Design is documented but not implemented. A source inspection found that the local binary dictionary is a rebuildable cache and `PersonalDictionaryScreen` directly reads/adds/deletes provider entries. A durable app-owned import store is therefore required; the import button must be on a separate no-input surface, and both provider paths must obey the gate.
+- **Korean:** retain all four upstream layouts and add KPS 9256 as a separate fifth mapping. The KPS 9256 key positions have been transcribed and compared with the fork's current `korean.json`; no North Korean mapping has been implemented yet. A further source audit found an implicit South Korean default: `method.xml` lists `korean` first and `SubtypeSettings.getDefaultEnabledSubtypes()` selects the first subtype for a Korean system locale. The KPS 9256 mapping is now the immediate priority. The first-enable selector is deferred until after mapping implementation and applies only where Korean would otherwise be preselected by the system locale; no option may be preselected.
+- **Shared Android User Dictionary:** first-enable selector with no default; all provider communication gated; separate repeatable, read-only import button appears only while sharing is disabled. SQLite durable storage and a centralized provider-access boundary have been implemented in source. The binary dictionary loads app-owned imports and reads the provider only when consent is explicitly enabled. Personal-dictionary UI calls the dictionary-layer service; the disabled-state import action performs read-only provider import into SQLite and marks the binary cache for rebuild. Automated/device validation remains pending.
 - **Feature retention:** no upstream features removed. Optional features remain in scope for preservation.
 - **Package visibility:** wildcard IME query and launcher query were traced to their upstream issue/call sites. Both remain unchanged pending compatibility verification.
 - **Identity and distribution:** keep app name and ID. Use GitHub Actions artifacts; GitHub Releases may follow. Google Play is excluded; F-Droid remains aspirational.
@@ -122,3 +122,10 @@ The test workflow requires Robolectric runtime dependencies to execute the Andro
 - `TEST_LOG.md` updated: restart is inconclusive, no confirmed bug; new expansion suggestion, Ateji and SQLite batteries added.
 - `JAPANESE_ATEJI_INPUT.md` and `SHARED_DICTIONARY_STORAGE.md` created.
 - `AI_CODE_PROVENANCE.md` records AI-assisted source changes and designs.
+
+
+## Source implementation update — 2026-12-26
+
+- Expansion: source/UI change adds default suggestion mode, persisted toggle, high-priority exact candidate, and no-autocorrect protection for exact triggers. Unit test added for mode default/persistence. Build and device verification pending.
+- Shared dictionary: `ImportedUserDictionaryStore.java` adds SQLite durable storage; `SharedUserDictionaryAccess.java` centralizes provider access and tri-state consent. `UserBinaryDictionary.java` reads app-owned rows and only queries provider through the gated service. `PersonalDictionaryScreen.kt` and `DictionaryFacilitatorImpl.kt` route provider operations through the service. `PersonalDictionariesScreen.kt` provides explicit no-default consent choice and disabled-state repeatable import. Database/consent tests added; build and device verification pending.
+- No workflows have been triggered. Existing Maven Central 429 still blocks the previous unit-test workflow's Robolectric dependency; current source has not been compiled/tested in CI.

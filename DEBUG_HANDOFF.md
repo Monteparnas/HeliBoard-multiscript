@@ -87,3 +87,7 @@ Initial expansion suggestion and SQLite shared-dictionary code has been committe
 
 
 The shared-dictionary first-use selector is now integrated into WelcomeWizard's final step: both Enabled and Disabled are unselected initially, and Finish is withheld until a choice is saved. Personal Dictionaries settings permits later changes and provides repeatable import while Disabled. Review that no provider access occurs before consent and that import leaves the consent state Disabled.
+
+
+## Latest CI regression
+CI runs 52019813816 and 52019813822 failed at Kotlin compilation because `getSpecificallySortedLocales` had been accidentally removed from PersonalDictionaryScreen.kt during the provider refactor. The inherited helper was restored in commit 316dec3b76700b55572a3964eac20abf10a93540. Current branch head after the correction has not been built; no unit tests executed. Treat the restore as unverified and inspect this helper plus adjacent provider-screen code during independent review.

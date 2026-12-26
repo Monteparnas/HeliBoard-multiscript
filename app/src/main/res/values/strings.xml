@@ -635,6 +635,18 @@ language, hence "No language". -->
     <string name="setup_step3_instruction">Now you can type in all your favorite apps with %s.</string>
     <!-- The label of the button that triggers the settings screen for the keyboard. -->
     <string name="setup_step3_action">Configure the keyboard</string>
+    <string name="shared_user_dictionary_setup_title">Shared Android User Dictionary</string>
+    <string name="shared_user_dictionary_setup_instruction">Choose whether the keyboard may access the shared Android User Dictionary. No option is selected by default.</string>
+    <string name="shared_user_dictionary_allow">Allow shared dictionary access</string>
+    <string name="shared_user_dictionary_disable">Keep shared dictionary access disabled</string>
+    <string name="shared_user_dictionary_save_choice">Save choice</string>
+    <string name="shared_user_dictionary_choice_required">Choose an option to finish setup.</string>
+    <string name="shared_user_dictionary_enabled">Shared Android User Dictionary access is enabled.</string>
+    <string name="shared_user_dictionary_disabled">Shared Android User Dictionary access is disabled. Imported copies remain available locally.</string>
+    <string name="shared_user_dictionary_change_choice">Change access choice</string>
+    <string name="shared_user_dictionary_import">Import shared dictionary</string>
+    <string name="shared_user_dictionary_imported_count">Imported %1$d entries.</string>
+    <string name="shared_user_dictionary_import_failed">Import failed: %1$s</string>
     <!-- The label of the button that finishes the setup wizard. -->
     <string name="setup_finish_action">Finished</string>
     <!-- Option to show setup wizard icon. Legacy setting only displayed for Android 9 and older. -->

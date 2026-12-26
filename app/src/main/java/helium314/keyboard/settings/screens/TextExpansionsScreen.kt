@@ -13,6 +13,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -40,6 +41,7 @@ fun TextExpansionsScreen(onClickBack: () -> Unit) {
     var trigger by remember { mutableStateOf("") }
     var output by remember { mutableStateOf("") }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    var suggestionMode by remember { mutableStateOf(TextExpansionStore.isSuggestionMode(context)) }
 
     fun refresh() { entries = TextExpansionStore.getAll(context) }
     fun openEditor(entry: TextExpansionStore.Entry? = null) {
@@ -79,7 +81,22 @@ fun TextExpansionsScreen(onClickBack: () -> Unit) {
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text("Exact, case-sensitive triggers expand when you finish the token with a separator. Expansions stay on this device.")
+            Text("Exact, case-sensitive triggers are recognized only as complete tokens when a separator is entered. Expansions stay on this device.")
+            Text("When a trigger matches:")
+            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                RadioButton(selected = suggestionMode, onClick = {
+                    suggestionMode = true
+                    TextExpansionStore.setSuggestionMode(context, true)
+                })
+                Text("Show replacement as the first suggestion (default)")
+            }
+            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                RadioButton(selected = !suggestionMode, onClick = {
+                    suggestionMode = false
+                    TextExpansionStore.setSuggestionMode(context, false)
+                })
+                Text("Automatically replace when a separator is entered")
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = { openEditor() }) { Text("Add expansion") }
                 TextButton(onClick = { exportLauncher.launch("heliboard-text-expansions.json") }) { Text("Export") }

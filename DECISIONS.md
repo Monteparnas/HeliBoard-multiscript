@@ -120,3 +120,30 @@ Source inspection shows InputLogic.commitTyped() calls commitTextExpansionIfPres
 
 ### F-009 — Device restart symptom has a competing system-level observation
 The owner reports that selecting “make this keyboard active” during setup restarts the phone, and that Android Recent/Overview independently causes the same reported restart. This correlation makes a device navigation/SystemUI/OEM hypothesis plausible but not proven. No uptime, boot timestamp, logcat or crash evidence has yet isolated the failing process. Record as unclassified pending controlled tests.
+
+
+### D-015 — Expansion presentation mode
+**Decision:** Default to a high-priority selectable suggestion for an exact matching trigger. Keep the typed trigger visible. Selecting the candidate replaces the trigger with its configured output. In suggestion mode, separator input without selection commits the trigger unchanged and suppresses ordinary autocorrection for that exact trigger. Provide a setting to switch to the existing automatic separator-triggered commitment mode.
+**Status:** Confirmed and implementation authorized by owner on 2026-12-26. Initial code changes committed; build and device validation pending.
+
+### D-016 — Japanese Ateji input model
+**Decision:** Implement a Level-2 mora-to-candidate table. For each mora, include modern hiragana and katakana plus historically attested phonetic writing options: Man'yōgana, sōgana, hentaigana and other Unicode-encoded historical kana where evidence supports the mapping. Treat these as kana-like sound delivery; no semantic/contextual kanji conversion, lexical segmentation or level-3 historical orthography engine. Modern hiragana is the first/default candidate. Preserve provenance for every historical candidate.
+**Status:** Confirmed and implementation authorized by owner on 2026-12-26. Data specification created in JAPANESE_ATEJI_INPUT.md.
+
+### D-017 — Durable shared-dictionary import storage
+**Decision:** Use a small app-private SQLite database as the durable store for imported Android User Dictionary entries. The existing binary dictionary remains a rebuildable runtime cache. Only the app-owned dictionary layer may contact the Android provider. Use tri-state consent and the separate repeatable read-only import action specified in SHARED_DICTIONARY_STORAGE.md.
+**Status:** Confirmed and implementation authorized by owner on 2026-12-26. Architecture documented; implementation pending.
+
+### D-018 — Device restart diagnosis priority
+**Decision:** No confirmed application bug currently blocks backlog work. The restart report is an unconfirmed, currently improbable app defect and remains a low-priority diagnosis task. The owner reports KISS UI does not support Recent/Overview; that control usually does nothing but sometimes causes an immediate complete reboot. The setup wizard's make-active transition appears identical; enabling the keyboard succeeds, and regular Android channels can subsequently make the enabled keyboard active successfully.
+**Status:** Confirmed by owner on 2026-12-26. Build a diagnosis pipeline; do not change activation code absent evidence.
+
+### D-019 — Korean implementation order and selector scope
+**Decision:** Implement the KPS 9256 layout mapping first while preserving all four upstream Korean layouts. Defer the first-enable selector until after the layout exists. The selector is relevant only where Korean is preselected by the device/system locale; when another language is already preselected, enabling Korean is an explicit layout choice and the user chooses the Korean layout then.
+**Status:** Confirmed by owner on 2026-12-26.
+
+### F-010 — Expansion suggestion work is an authorized enhancement, not a confirmed bug
+The original exact separator-triggered expansion works as designed. The owner requests a default selectable suggestion mode for collision avoidance and visual confirmation. Implementation has begun in TextExpansionStore, TextExpansionsScreen and InputLogic; verification pending.
+
+### F-011 — Restart symptom classification updated
+The owner clarified the device behavior as an immediate full reboot, not merely a process/UI restart. The same behavior occurs rarely on the unsupported Recent/Overview control in KISS UI. Keyboard enabling succeeds; the make-active wizard action appears associated with the reboot, but the same keyboard can be made active through regular Android channels. The evidence makes an application defect improbable but does not exclude it. No app bug is confirmed.

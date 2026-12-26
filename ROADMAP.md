@@ -103,3 +103,25 @@ Prefer small, testable changes over a broad rewrite. Audit upstream behavior bef
 ## Documentation authorship rule
 - [ ] Identify AI-generated/AI-assisted code and human-authored/upstream code in AI_CODE_PROVENANCE.md; do not infer authorship from Git commit author fields alone.
 - [ ] Keep AI_USAGE.md owner-maintained and untouched.
+
+
+## Phase 9 — Approved backlog implementation (2026-12-26)
+- [x] Owner approved expansion suggestion mode as default, with automatic separator commitment as alternate.
+- [x] Add persisted mode preference (default suggestion) and settings selector.
+- [x] Add initial exact-match high-priority suggestion integration; preserve trigger and suppress autocorrection for exact expansion triggers in suggestion mode.
+- [ ] Add automated tests for candidate ordering, manual selection, separator-without-selection, mode persistence and regressions.
+- [x] Owner approved Level-2 Japanese Ateji candidate model; specification created in `JAPANESE_ATEJI_INPUT.md`.
+- [ ] Curate and source-verify mora-to-character dataset: modern kana, Unicode historical kana and attested phonetic kanji.
+- [ ] Implement offline candidate layout and selection; no semantic conversion.
+- [x] Owner approved SQLite as durable imported shared-dictionary store; architecture created in `SHARED_DICTIONARY_STORAGE.md`.
+- [ ] Implement SQLite store, provider gate, repeatable import, cache integration and tests.
+- [ ] Implement KPS 9256 as a separate fifth Korean layout; retain all four upstream layouts.
+- [ ] After KPS 9256 implementation, revisit first-enable selector only for Korean system-locale preselection; no preselected option.
+- [ ] Continue backlog; no confirmed application bug requires waiting.
+
+## Low-priority diagnosis — KISS UI / activation reboot
+- [ ] Design evidence collection: record device/build/navigation mode, capture uptime/boot reason before/after, and obtain bug report/logcat if available.
+- [ ] Separate tests: unsupported KISS Recent/Overview control; keyboard enabled but not selected; make-active through wizard; make-active through Android Settings; switch away/back.
+- [ ] Determine whether the event is an actual full reboot and whether it is reproducible from keyboard activation alone.
+- [ ] Inspect Android input-method activation path only after device-level evidence exists.
+- [ ] Do not change setup/activation code or alter system packages absent a reproducible app-specific trace.

@@ -9,9 +9,6 @@ package helium314.keyboard.latin.dictionary;
 import static helium314.keyboard.latin.dictionary.DictionaryUtilsKt.createPersonalDictionaryRequest;
 
 import android.content.Context;
-import android.database.Cursor;
-import android.database.sqlite.SQLiteException;
-import android.provider.UserDictionary.Words;
 
 import com.android.inputmethod.latin.BinaryDictionary;
 
@@ -35,12 +32,6 @@ public class UserBinaryDictionary extends ExpandableBinaryDictionary {
     // to auto-correct, so we set this to the highest frequency that won't, i.e. 14.
     private static final int USER_DICT_SHORTCUT_FREQUENCY = 14;
 
-    private static final String[] PROJECTION_QUERY_WITH_SHORTCUT = new String[] {
-            Words.WORD,
-            Words.SHORTCUT,
-            Words.FREQUENCY,
-    };
-
     public static final String NAME = "userunigram";
 
     final private boolean mAlsoUseMoreRestrictiveLocales;
@@ -59,30 +50,30 @@ public class UserBinaryDictionary extends ExpandableBinaryDictionary {
     @Override
     public void loadInitialContentsLocked() {
         try {
+            for (ImportedUserDictionaryStore.Entry entry : ImportedUserDictionaryStore.getInstance(mContext)
+                    .getEntries(mLocale, mAlsoUseMoreRestrictiveLocales)) {
+                addEntryLocked(entry.word, entry.shortcut, entry.frequency);
+            }
             var requestAndArgs = createPersonalDictionaryRequest(mLocale, mAlsoUseMoreRestrictiveLocales);
             if (DebugFlags.DEBUG_ENABLED)
-                Log.d(TAG, "checking personal dictionary locales "+ Arrays.asList(requestAndArgs.component2()));
-            addWordsFromProjectionLocked(requestAndArgs.component1(), requestAndArgs.component2());
+                Log.d(TAG, "checking shared User Dictionary consent and locales " + Arrays.asList(requestAndArgs.component2()));
+            for (ImportedUserDictionaryStore.Entry entry : SharedUserDictionaryAccess.readForDictionary(
+                    mContext, requestAndArgs.component1(), requestAndArgs.component2())) {
+                addEntryLocked(entry.word, entry.shortcut, entry.frequency);
+            }
         } catch (Exception e) {
-            Log.i(TAG, "error adding words to personal dictionary", e);
+            Log.i(TAG, "error adding app-owned/shared words to personal dictionary", e);
         }
     }
 
-    private void addWordsFromProjectionLocked(String request, String[] requestArguments)
-            throws IllegalArgumentException {
-        Cursor cursor = null;
-        try {
-            cursor = mContext.getContentResolver().query(
-                    Words.CONTENT_URI, PROJECTION_QUERY_WITH_SHORTCUT, request, requestArguments, null);
-            addWordsLocked(cursor);
-        } catch (SQLiteException e) {
-            Log.e(TAG, "SQLiteException in the remote User dictionary process.", e);
-        } finally {
-            try {
-                if (null != cursor) cursor.close();
-            } catch (SQLiteException e) {
-                Log.e(TAG, "SQLiteException in the remote User dictionary process.", e);
-            }
+    private void addEntryLocked(String word, String shortcut, int frequency) {
+        if (word == null || word.length() > MAX_WORD_LENGTH) return;
+        int adjustedFrequency = scaleFrequencyFromDefaultToLatinIme(frequency);
+        runGCIfRequiredLocked(true);
+        addUnigramLocked(word, adjustedFrequency, null, 0, false, false, BinaryDictionary.NOT_A_VALID_TIMESTAMP);
+        if (shortcut != null && !shortcut.isEmpty() && shortcut.length() <= MAX_WORD_LENGTH) {
+            runGCIfRequiredLocked(true);
+            addUnigramLocked(shortcut, adjustedFrequency, word, USER_DICT_SHORTCUT_FREQUENCY, true, false, BinaryDictionary.NOT_A_VALID_TIMESTAMP);
         }
     }
 

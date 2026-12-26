@@ -45,6 +45,20 @@ class Kps9256LayoutTest {
     }
 
     @Test
+    fun kps9256SequenceUsesExistingHangulCombinerCorrectly() {
+        // KPS 9256 key sequence dPfkrshq produces 예닐곱.
+        val compatibilityJamo = listOf(0x3147, 0x3156, 0x3134, 0x3163, 0x3139, 0x3131, 0x3157, 0x3142)
+        val combiner = HangulCombiner()
+        compatibilityJamo.forEach { codePoint ->
+            val event = Event.createSoftwareKeypressEvent(
+                codePoint, Event.NOT_A_KEY_CODE, 0, 0, 0, false
+            )
+            combiner.processEvent(null, event)
+        }
+        assertEquals("예닐곱", combiner.combiningStateFeedback.toString())
+    }
+
+    @Test
     fun softwareLayoutJsonMatchesHardwareDecoderForEveryLetterAndShiftState() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val json = context.assets.open("layouts/main/korean_kps_9256.json")

@@ -87,7 +87,8 @@ public final class ImportedUserDictionaryStore extends SQLiteOpenHelper {
                 values.put("shortcut", entry.shortcut);
                 values.put("frequency", entry.frequency);
                 values.put("imported_at", entry.importedAt);
-                db.insertWithOnConflict(TABLE, null, values, SQLiteDatabase.CONFLICT_REPLACE);
+                long rowId = db.insertWithOnConflict(TABLE, null, values, SQLiteDatabase.CONFLICT_REPLACE);
+                if (rowId < 0) throw new android.database.SQLException("Unable to persist imported dictionary entry");
                 imported++;
             }
             db.setTransactionSuccessful();

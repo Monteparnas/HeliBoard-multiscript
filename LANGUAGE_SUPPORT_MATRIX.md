@@ -73,7 +73,7 @@ Sources:
 - [Hancom: Korean keyboard layouts, including “두벌식 북한”](https://help.hancom.com/docs/ko-KR/mergedProjects/hoffice_hwp/topics/hancomoffice/hwp/insert/keyboard/keyboard%28korea%29.htm) (Korean).
 - [DPRK computer textbook: “국규표준” keyboard diagram](https://mirror.adversec.com/dprk/dprk-34c4/DPRK-34C3-PDFs/Education/Genius/1/computer.pdf#page=85) (Korean).
 - [Technical discussion of North Korean KPS 9256-93 and its differences from the South Korean two-set layout](https://pat.im/1027) (Korean; secondary technical source).
-- [National Institute of Korean Language research on Hangul keyboard layouts](https://www.korean.go.kr/common/download.do?c_file_name=f79afb81-a760-4a5d-bbd6-8d6e467242b3_0.pdf&file_path=reportData&o_file_name=%EC%BB%B4%ED%93%A8%ED%84%B0+%ED%82%A4%EB%B3%B4%EB%93%9C+%EC%9D%98+%ED%95%9C%EA%B8%80%EB%B0%B0%EC%97%B4%EC%97%B0%EA%B5%AC.pdf) (Korean).
+- [National Institute of Korean Language research on Hangul keyboard layouts](https://www.korean.go.kr/common/download.do?c_file_name=f79afb81-a760-4a5d-bbd6-8d6e467242b3_0.pdf&file_path=reportData&o_file_name=%EC%BB%B4%ED%93%A8%ED%84%B0+%ED%82%A4%EB%B3%B4%EB%93%9C%EC%9D%98+%ED%95%9C%EA%B8%80%EB%B0%B0%EC%97%B4%EC%97%B0%EA%B5%AC.pdf) (Korean).
 
 ## General acceptance rule
 

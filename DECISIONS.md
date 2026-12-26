@@ -31,7 +31,7 @@ This file records durable project decisions and their evidence. Proposed ideas a
 **Status:** Confirmed by owner. Do not rename or repackage without explicit approval.
 
 ### D-007 — Optional Android shared User Dictionary integration
-**Decision:** Shared Android User Dictionary communication is opt-in. On the keyboard's first enablement, show a selector with neither option preselected. The keyboard continues talking to its own dictionary; only that dictionary layer communicates with Android's shared dictionary. When sharing is disabled, close that communication gate without rerouting ordinary keyboard operations. While disabled, show a separate, repeatable Import shared dictionary button. The button briefly opens read access, copies entries into the app-owned dictionary using the existing copying mechanism, and closes the gate. It must not write to the shared dictionary.
+**Decision:** Shared Android User Dictionary communication is opt-in. On the keyboard's first enablement, show a selector with neither option preselected. The keyboard continues talking to its own dictionary; only that dictionary layer communicates with Android's shared dictionary. When sharing is disabled, close that communication gate without rerouting ordinary keyboard operations. While disabled, show a separate, repeatable Import shared dictionary button on a dedicated no-input screen/section. The button briefly opens read access, copies entries into durable app-owned storage, updates the rebuildable binary dictionary cache, and closes the gate. It must not write to the shared dictionary. The local import store must survive cache recreation and must remain distinct from the upstream personalized-dictionary enable/disable preference. The existing PersonalDictionaryScreen provider-management path must also obey the gate and must not be the import UI.
 **Status:** Confirmed by owner on 2026-12-26.
 **Implementation caution:** Audit settings UI and every provider path as well as the suggestion-loading path. A disabled setting is not effective if another screen still queries or writes to the provider.
 
@@ -58,7 +58,7 @@ This file records durable project decisions and their evidence. Proposed ideas a
 The upstream README describes dictionary suggestions, custom dictionaries, layouts, multilingual typing, clipboard history, backup/restore and no Internet permission. Avoid reimplementing existing capabilities without a demonstrated gap.
 
 ### F-002 — Android User Dictionary shortcuts are not a standalone expansion engine
-The inspected `UserBinaryDictionary` implementation reads Android User Dictionary words and shortcuts into a local binary dictionary cache. It assigns shortcut frequency 14 to avoid autocorrection. This is the existing copy/cache mechanism; the fork's expansion feature remains separate because it requires guaranteed expansion precedence.
+The inspected `UserBinaryDictionary` implementation reads Android User Dictionary words and shortcuts into a local binary dictionary cache. It assigns shortcut frequency 14 to avoid autocorrection. The cache is stored under the app's files directory but is rebuildable: a recreated dictionary calls `loadInitialContentsLocked()` again, and the upstream personalized-dictionary preference can delete the cache. A durable app-owned import snapshot is therefore needed if imported entries must remain available while provider access is disabled. The fork's text-expansion feature remains separate because it requires guaranteed expansion precedence.
 
 ### F-003 — Script support requires different mechanisms
 Greek/Cyrillic generally need direct Unicode layouts; Arabic/Hebrew need RTL-aware behavior; Japanese requires kana composition/transliteration and potentially conversion; Korean requires Hangul composition. These are different engineering problems.
@@ -94,7 +94,7 @@ The launcher-activity query is used by `AppsUtils` to enumerate installed launch
 - The expansion store starts empty; no trigger/output examples are preloaded. The current prototype uses exact, case-sensitive, complete-token triggers and expands when a separator is committed. This is now a confirmed requirement, not a provisional implementation default.
 - Japanese first implementation is romaji-to-hiragana composition only. It does not perform kanji conversion or offer a kana flick/12-key mode. This is an incremental implementation, not a claim of full Japanese IME parity.
 - Reuse upstream Greek, Arabic, Hebrew, Cyrillic and Korean layouts/combiners wherever they adequately match the required conventions. Do not assume that reuse is sufficient for the North Korean keyboard standard.
-- Shared User Dictionary code currently has a provider query in `UserBinaryDictionary` and direct provider access in `PersonalDictionaryScreen`. Both paths must be accounted for when implementing the communication gate and import control.
+- Shared User Dictionary code currently has a provider query in `UserBinaryDictionary` and direct provider access in `PersonalDictionaryScreen` (listing, add, delete and existence checks). The screen includes text-entry controls, so it is not the dedicated no-input import surface. Both paths must be accounted for when implementing the communication gate and import control; imported entries must survive rebuilds of the binary cache.
 
 ## Change log
 

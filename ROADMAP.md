@@ -137,3 +137,6 @@ Prefer small, testable changes over a broad rewrite. Audit upstream behavior bef
 - [ ] Complete Ateji dataset curation and implement the offline mora candidate layout.
 - [ ] Review all provider call sites and verify no path bypasses SharedUserDictionaryAccess.
 - [ ] Run automated tests after Maven Central 429 clears; do not rerun workflows merely to probe the rate limit.
+
+- [x] Import initial CC0 Unicode hentaigana source table for Ateji curation.
+- [ ] Cross-check raw hentaigana rows against NINJAL and build verified mora candidate data.

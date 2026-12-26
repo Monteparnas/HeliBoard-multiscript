@@ -43,12 +43,12 @@ object ExpandableDictionaryUtils {
 
     /** Persist invalidation so a process death before cache rebuild cannot lose the request. */
     fun setNeedsUpdate(context: Context, typeName: String) {
-        runCatching {
-            context.filesDir.listFiles { file ->
-                file.isDirectory && file.name.endsWith(".dict") && file.name.startsWith(typeName)
-            }?.forEach { dictFile ->
-                java.io.File(context.filesDir, "${dictFile.nameWithoutExtension}.needs_update").createNewFile()
-            }
+        context.filesDir.listFiles { file ->
+            file.isDirectory && file.name.endsWith(".dict") && file.name.startsWith(typeName)
+        }?.forEach { dictFile ->
+            val marker = java.io.File(context.filesDir, "${dictFile.nameWithoutExtension}.needs_update")
+            if (!marker.exists() && !marker.createNewFile())
+                throw IllegalStateException("Unable to persist dictionary cache invalidation for ${dictFile.name}")
         }
         setNeedsUpdate(typeName)
     }

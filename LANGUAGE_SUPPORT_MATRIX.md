@@ -112,6 +112,7 @@ Sources:
 - [Layouts Wiki: KPS 9256 layout transcription and source implementation](https://layouts.wiki/layouts/legacy/kps-9256/).
 - [Online HanGeul IME KPS 9256 mapping](https://github.com/pat-al/Online-HanGeul-IME/blob/f7829493eab4b409e2771f753e92f327ded2b41f/keyboard_layouts.js) (independent software transcription; this fork re-encodes the factual mapping as compatibility jamo).
 - [Korean technical comparison, KPS 9256-93](https://pat.im/1027) (Korean).
+- [KPS 9256 typing example](https://pat.im/1235) (Korean): `dPfkrshq` produces `예닐곱`; the same page contrasts standard KS X 5002 and KPS 9256.
 - [Technical comparison of South Korean KS X 5002 and North Korean KPS 9256-93](https://pat.im/1027) (Korean; secondary technical source with cited technical references).
 - [2016 *Journal of Digital Convergence* paper showing the KPS 9256 keyboard diagram](https://koreascience.or.kr/article/JAKO201614652757272.pdf#page=2) (peer-reviewed journal article).
 - [Wikimedia Commons: North Korean standard Dubeolsik layout](https://commons.wikimedia.org/wiki/File:KB_North_Korea.svg) (freely licensed diagram; creator-described as KPS/North Korean standard).

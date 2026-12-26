@@ -3,7 +3,8 @@
 **Last updated:** 2026-12-26  
 **Working branch:** `workbench/multiscript-foundation`  
 **Default branch:** `main` (untouched)  
-**Documentation:** refreshed 2026-12-26; commits after the latest source-validation commit are documentation-only.  
+**Current branch head:** `cfae50b91e723931a07e680e4cbd0e0bb189ca4e` (documentation-only head).  
+**Latest source commit:** `37df32327d` (KPS 9256 composition test); source changes after run #41 have not been validated.  
 **Latest source-validation commit:** `dec0b75d24703ac4259846c238c8956fc57dec17`  
 **Project specification:** Approved working specification; scope clarified 2026-12-26.
 
@@ -21,10 +22,10 @@
   - Artifact ID: `17876329950`
   - SHA-256: `c4b71682e0d2da9b4ceeed7930b207b45fe1c3e3830613341fd27d9f699fa84c`
   - Artifact expires: 2027-01-08 22:45 UTC.
-- Latest unit-test run #22: **failed at test task dependency resolution**, after main and test Kotlin/Java compilation completed. Maven Central returned HTTP 429 (Too Many Requests) while Gradle tried to download `org.robolectric:nativeruntime-dist-compat:1.0.18`. This is a repository rate-limit/dependency-download failure, not a reported source compilation or assertion failure.
+- Latest unit-test run #22: **failed at test task dependency resolution** with Maven Central HTTP 429 for `org.robolectric:nativeruntime-dist-compat:1.0.18`; no assertion failure was reported. Later push-triggered test run `52020375242` failed earlier during Kotlin compilation at `PersonalDictionaryScreen.kt:184` because the refactor had removed `getSpecificallySortedLocales`. That inherited helper was restored in commit `316dec3b76`, but no later build has validated the restoration or current KPS/SQLite/expansion source.
   - Run: https://github.com/Monteparnas/HeliBoard-multiscript/actions/runs/51858750966
 - Earlier test-source compilation issue at `InputTest.kt:101` was fixed with an explicit `checkNotNull`; the latest run passed compilation and reached the unit-test task.
-- No real-device installation, typing, upgrade-signing or offline-network test has been completed.
+- Owner reports installing and typing with run #41 APK; Japanese romaji-to-hiragana works, and expansion setup/export work. New source changes after run #41 have not been installed or tested on device.
 
 ### Implemented fork work
 - Distinct application ID: `org.monteparnas.heliboard.multiscript` (debug build has the normal `.debug` suffix).
@@ -39,8 +40,8 @@
 - Packaged APK permission audit rejects INTERNET and passed on run #41.
 
 ### Owner-confirmed requirements and current implementation status
-- **Korean:** retain all four upstream layouts and add KPS 9256 as a separate fifth mapping. The KPS 9256 key positions have been transcribed and compared with the fork's current `korean.json`; no North Korean mapping has been implemented yet. A further source audit found an implicit South Korean default: `method.xml` lists `korean` first and `SubtypeSettings.getDefaultEnabledSubtypes()` selects the first subtype for a Korean system locale. The KPS 9256 mapping is now the immediate priority. The first-enable selector is deferred until after mapping implementation and applies only where Korean would otherwise be preselected by the system locale; no option may be preselected.
-- **Shared Android User Dictionary:** first-enable selector with no default; all provider communication gated; separate repeatable, read-only import button appears only while sharing is disabled. SQLite durable storage and a centralized provider-access boundary have been implemented in source. The binary dictionary loads app-owned imports and reads the provider only when consent is explicitly enabled. Personal-dictionary UI calls the dictionary-layer service; the disabled-state import action performs read-only provider import into SQLite and marks the binary cache for rebuild. Automated/device validation remains pending.
+- **Korean:** all four upstream layout assets remain unchanged. A separate `korean_kps_9256.json` layout, `ko-KP` subtype and matching hardware decoder have been added; automated mapping/JSON/composition tests are authored but unexecuted. The first-enable selector is deferred until after layout validation and applies only where Korean would otherwise be preselected by system locale; it must show all five choices with no default. The inherited first-subtype fallback remains unresolved for Korean-locale devices; Dubeolsik default handling is not yet complete.
+- **Shared Android User Dictionary:** tri-state no-default consent selector is in the first-use wizard and Personal Dictionaries settings. Provider access is centralized in `SharedUserDictionaryAccess`; the binary dictionary reads the provider only when explicitly enabled. When disabled, a repeatable no-editor import action copies provider entries into credential-encrypted app-private SQLite and persists per-locale cache invalidation markers. Backup remains disabled/excluded. Source and tests are present; validation pending.
 - **Feature retention:** no upstream features removed. Optional features remain in scope for preservation.
 - **Package visibility:** wildcard IME query and launcher query were traced to their upstream issue/call sites. Both remain unchanged pending compatibility verification.
 - **Identity and distribution:** keep app name and ID. Use GitHub Actions artifacts; GitHub Releases may follow. Google Play is excluded; F-Droid remains aspirational.
@@ -172,3 +173,12 @@ The tri-state consent choice is now surfaced in the final step of `WelcomeWizard
 
 ## Current bug assessment — 2026-12-26
 No confirmed application bug is established. The device restart is an unconfirmed and currently improbable application fault: KISS Recent/Overview can independently cause the same complete reboot; initial keyboard enabling succeeds; normal Android Settings selection of the already-enabled keyboard succeeds. Keep a diagnostic pipeline ready, but it is not a blocker for backlog work. No activation code was changed.
+
+
+### Current issue classification
+- Confirmed application bugs: **0**.
+- Unconfirmed device restart hypothesis: 1, low priority; same immediate reboot can occur from KISS Recent/Overview. Backlog is authorized to proceed.
+- Fork-introduced compile regression: discovered in CI and source-corrected; current correction is unverified because no rerun was authorized.
+
+### CI side-effect disclosure
+Source pushes unintentionally activated the repository's push-triggered workflows. Intermediate runs were cancelled by workflow concurrency; runs `52020375248` (debug APK) and `52020375242` (test build) failed on the missing locale helper at commit `3bcd05899f50a9e3ae6091766a2563cb7804e073`. I did not manually dispatch or rerun workflows. Subsequent commits use `[skip ci]`; workflows were not modified.

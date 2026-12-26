@@ -64,3 +64,6 @@ These are provenance gaps, not grounds to claim either fully human or fully AI a
 | `app/src/main/java/helium314/keyboard/settings/screens/PersonalDictionariesScreen.kt` | Upstream inherited with AI-assisted fork modification | Adds no-default tri-state consent UI and repeatable manual import button. |
 | `app/src/main/java/helium314/keyboard/settings/screens/PersonalDictionaryScreen.kt` | Upstream inherited with AI-assisted fork modification | Removes direct provider access from UI; delegates provider operations to dictionary layer and blocks editor when disabled. |
 | `app/src/test/java/helium314/keyboard/latin/dictionary/ImportedUserDictionaryStoreTest.kt` | AI-generated / AI-assisted fork tests | Tests SQLite persistence/upsert, locale filtering, consent gate and cache invalidation marker. Tests have not yet been executed. |
+
+| `app/src/main/java/helium314/keyboard/settings/WelcomeWizard.kt` | Upstream inherited with AI-assisted fork modification | Adds the explicit no-default shared User Dictionary consent choice to the first-use wizard. |
+| `app/src/main/res/values/strings.xml` | Upstream inherited with AI-assisted fork modification | Adds English resource strings for the shared-dictionary selector/import flow. |

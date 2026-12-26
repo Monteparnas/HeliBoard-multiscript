@@ -235,3 +235,6 @@ The owner clarified that the device symptom is an immediate full reboot: screen 
 
 - Additional SQLite/cache test: verifies per-locale persistent invalidation marker creation. Pending execution.
 - Regression: rebuild one locale cache, kill process before rebuilding another, relaunch, and verify remaining locale marker survives and that locale's cache is rebuilt from SQLite.
+
+- First-use wizard: verify UNSET presents both options unselected; Finish remains unavailable until explicit choice is saved; saved Enabled/Disabled choice persists across wizard/app restart; reopening wizard does not ask again unless consent is deliberately reset. Verify closing wizard without choice leaves provider access closed.
+- Personal Dictionaries screen: changing consent requires a fresh explicit choice; Disabled shows repeatable import and no provider-entry editor; import does not focus search or open keyboard; import cancellation/failure leaves consent Disabled.

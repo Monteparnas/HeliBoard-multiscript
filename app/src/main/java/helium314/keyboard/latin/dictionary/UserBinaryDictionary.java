@@ -20,8 +20,8 @@ import java.util.Arrays;
 import java.util.Locale;
 
 /**
- * An expandable dictionary that stores the words in the user dictionary provider into a binary
- * dictionary file to use it from native code.
+ * An expandable dictionary that combines app-owned imported entries and, when explicitly enabled,
+ * Android shared User Dictionary entries into a rebuildable binary cache.
  */
 public class UserBinaryDictionary extends ExpandableBinaryDictionary {
     private static final String TAG = UserBinaryDictionary.class.getSimpleName();
@@ -89,30 +89,4 @@ public class UserBinaryDictionary extends ExpandableBinaryDictionary {
                 / HISTORICAL_DEFAULT_USER_DICTIONARY_FREQUENCY;
     }
 
-    private void addWordsLocked(Cursor cursor) {
-        if (cursor == null) return;
-        if (cursor.moveToFirst()) {
-            int indexWord = cursor.getColumnIndex(Words.WORD);
-            int indexShortcut = cursor.getColumnIndex(Words.SHORTCUT);
-            int indexFrequency = cursor.getColumnIndex(Words.FREQUENCY);
-            while (!cursor.isAfterLast()) {
-                String word = cursor.getString(indexWord);
-                String shortcut = cursor.getString(indexShortcut);
-                int frequency = cursor.getInt(indexFrequency);
-                int adjustedFrequency = scaleFrequencyFromDefaultToLatinIme(frequency);
-                // Safeguard against adding really long words.
-                if (word.length() <= MAX_WORD_LENGTH) {
-                    runGCIfRequiredLocked(true);
-                    addUnigramLocked(word, adjustedFrequency, null, 0,
-                        false, false, BinaryDictionary.NOT_A_VALID_TIMESTAMP);
-                    if (null != shortcut && shortcut.length() <= MAX_WORD_LENGTH) {
-                        runGCIfRequiredLocked(true);
-                        addUnigramLocked(shortcut, adjustedFrequency, word, USER_DICT_SHORTCUT_FREQUENCY,
-                            true, false, BinaryDictionary.NOT_A_VALID_TIMESTAMP);
-                    }
-                }
-                cursor.moveToNext();
-            }
-        }
-    }
 }

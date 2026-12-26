@@ -86,7 +86,8 @@ Unicode 18's character charts describe Kana Supplement and Kana Extended-A as co
 - CODH, Unicode Hentaigana list: https://codh.rois.ac.jp/char-shape/hentaigana/ (286 encoded variants grouped by modern hiragana and source character).
 - CC0 source CSV imported into `data/japanese/ateji/Unicode_hentaigana-source.csv` from https://github.com/snowdrops89/Unicode_hentaigana; provenance and cross-check rules are in `data/japanese/ateji/README.md`.
 - Kotobank / 日本大百科全書, 「仮名」: https://kotobank.jp/word/仮名-45691
-- Kotobank / 世界大百科事典, 「万葉仮名」: https://kotobank.jp/word/万葉仮名-636777
+- Kotobank / 世界大百科事典, 「万葉仮名」: https://kotobank.jp/word/万葉仮名-636777 (describes one-character/one-sound phonetic use and multiple kanji options for the same sound).
+- J-STAGE article on kana standardization: https://www.jstage.jst.go.jp/article/johokanri/58/6/58_438/_html/-char/ja/ (1900 school regulation selected one hiragana glyph per phonetic value; it was a school-teaching standard, not a general ban on other forms).
 
 ## Data curation method
 

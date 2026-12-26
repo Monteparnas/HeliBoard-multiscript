@@ -1,34 +1,38 @@
 # HeliBoard Multiscript — Project Definition
 
-> **Status:** Approved working specification, updated 2026-12-25. Open decisions in Section 9 are intentionally deferred and do not block incremental implementation. This document is the governing project brief; implementation details remain subject to evidence from source inspection and testing.
+> **Status:** Approved working specification, updated 2026-12-26. This document is the governing project brief; implementation details remain subject to evidence from source inspection and testing.
 
 ## 1. Purpose
 
 Develop a privacy-preserving, offline Android keyboard based on the HeliBoard codebase, extending it with reliable deterministic text prediction, user-defined text expansions, and practical input methods for scripts that are poorly served by a Latin-layout-plus-copy/paste workflow.
 
-The project is an application fork, not a new keyboard engine. Preserve useful upstream functionality unless there is a clear technical or privacy reason to change it.
+The project is an application fork, not a new keyboard engine. Preserve useful upstream functionality unless there is a clear technical or privacy reason to change it. Do not remove inherited features without a specific, verified rationale and owner approval.
 
 ## 2. User-facing goals
 
 1. **Offline operation:** no network-dependent typing, prediction, telemetry, or remote services. The shipped app must not require Internet access for normal operation.
 2. **Deterministic prediction:** provide editable local dictionaries, prefix completion and local vocabulary learning. Do not introduce an SLM/LLM as the prediction engine.
-3. **Text expansion:** let users define trigger → replacement pairs (example: `memail` → a full email address). Expansions must take precedence over ordinary dictionary suggestions and must not be accidentally autocorrected.
+3. **Text expansion:** let users define trigger → output pairs. Expansions must take precedence over ordinary dictionary suggestions and must not be accidentally autocorrected.
 4. **Direct script input:** provide usable native-script layouts for scripts such as Greek, Cyrillic, Arabic and Hebrew, rather than requiring copy/paste or a Latin keyboard as the only practical route.
 5. **Composition-based input:** support scripts whose ordinary input requires composition/transliteration, notably Japanese and Korean. A simple alternate character layout is not sufficient for these.
-6. **Privacy and control:** keep personal dictionaries, expansions and learned data on-device; make data import/export and deletion understandable and user-controlled.
+6. **National-layout parity:** where a writing system has distinct national standards or materially different key arrangements, represent those arrangements separately. Korean must include a North Korean-standard layout as well as all retained upstream layouts. South Korean arrangements must not be treated as the universal/default Korean standard.
+7. **Privacy and control:** keep personal dictionaries, expansions and learned data on-device; make data import/export and deletion understandable and user-controlled.
 
 ## 3. Platform and delivery constraints
 
 - Android application, derived from HeliBoard.
-- The owner works from an Android device and does not want a local PC/command-line build workflow.
-- Use GitHub-hosted automation for builds and tests; provide installable APK artifacts for manual installation.
+- The owner works from an Android device and does not want a local PC/command-line setup as a prerequisite.
+- Use GitHub Actions for builds and tests; provide installable APK artifacts for manual installation.
+- GitHub Releases may be used for eventual distribution after owner review, stable signing and validation.
+- **Google Play Store distribution is explicitly excluded.**
+- F-Droid is an aspiration, not a current commitment or release requirement.
 - Keep repository work reviewable through branches and commits. Do not silently publish releases.
-- Change the Android application ID so the fork can coexist with the upstream HeliBoard installation.
+- Keep the existing fork application ID `org.monteparnas.heliboard.multiscript` and display name “HeliBoard Multiscript”. Do not rename or repackage without explicit owner approval.
 - Preserve signing continuity for future updates to this fork. Debug builds are suitable for testing, not a stable release-signing strategy.
 
 ## 4. Architectural direction
 
-### 4.1 Prediction
+### 4.1 Prediction and dictionaries
 
 Use a deterministic local pipeline:
 - dictionary lookup and prefix completion;
@@ -37,65 +41,95 @@ Use a deterministic local pipeline:
 - explicit precedence rules for expansions;
 - no network calls and no generative model dependency.
 
+The keyboard should communicate with its own dictionary layer. That dictionary layer is responsible for communication with Android's shared User Dictionary. Do not make ordinary keyboard input paths communicate with the Android provider independently.
+
 ### 4.2 Text expansion
 
 Implement a dedicated app-owned expansion store and matching layer rather than relying solely on Android's shared User Dictionary shortcut mechanism.
 
-The feature starts with an empty store: no built-in or sample trigger/output pairs. It supports add/edit/delete and a portable JSON format using { trigger, output }. Expansion matches must have explicit priority above ordinary suggestions. Matching semantics (whole-token versus inline, case handling, punctuation boundaries, cursor behavior and multi-word outputs) must be documented and tested; the empty store does not imply seeded matching rules.
+The feature starts with an empty store: no built-in or sample trigger/output pairs. It supports add/edit/delete and a portable JSON format using `trigger` and `output`.
+
+**Matching rule is fixed for the current prototype:** exact match, case-sensitive, and separator-triggered. Do not introduce case folding, normalization, fuzzy matching, prefix matching, partial-token matching or implicit expansion. The trigger must match the complete token and expansion occurs only when a separator is committed. Keep this behavior unchanged unless the owner explicitly revises it.
+
+Expansion precedence remains above ordinary suggestions/autocorrection. Preserve the output exactly as stored; test punctuation, whitespace, cursor position, composing text and multi-word output without weakening the matching rule.
 
 ### 4.3 Script and input modes
 
 Treat input methods as distinct technical classes:
 - **Direct Unicode layouts:** Greek, Cyrillic and other alphabetic scripts.
 - **RTL-aware direct layouts:** Arabic and Hebrew, including cursor and bidirectional-text behavior.
-- **Transliteration/composition:** Japanese (at minimum a clearly scoped kana/romaji composition path; kanji conversion is a separate substantial feature).
+- **Transliteration/composition:** Japanese (kana/romaji composition; kanji conversion is a separate substantial feature).
 - **Syllable composition:** Korean Hangul composition, including correct handling of initial, medial and final jamo.
+- **National layout variants:** separate layouts where the key mapping or input conventions differ by national standard.
+
+For Korean:
+- Retain all four existing upstream mappings: Korean/Dubeolsik, Korean Phonetic, Sebeolsik 390 and Sebeolsik Final.
+- Add a separate North Korean-standard two-set keyboard mapping.
+- Do not designate the South Korean Dubeolsik layout as a universal or preselected default.
+- Compare all layouts against source documentation; do not assume the existing alternatives are country-neutral or equivalent.
+- Use the existing Hangul composition engine where it correctly supports the additional mapping; validate emitted jamo categories and composition.
 
 Do not claim a language is supported merely because its characters can be placed on keys. Input behavior, text editing, dictionaries and system integration must be tested.
 
-## 5. Non-goals unless separately approved
+### 4.4 Android shared User Dictionary consent and import
+
+Shared User Dictionary integration is optional, but the user must explicitly choose. There is **no default selection**.
+
+- On the first time the keyboard is enabled, show a selector that requires the user to choose whether shared Android User Dictionary communication is enabled or disabled. Neither option is preselected.
+- Keep the keyboard's ordinary communication with its own dictionary unchanged.
+- The app-owned dictionary layer is the only component that opens communication with the Android shared User Dictionary.
+- When sharing is enabled, the dictionary layer may read the shared dictionary as part of normal dictionary operation, according to the existing architecture.
+- When sharing is disabled, close the provider communication gate. Do not reroute keyboard operations or disable the app-owned dictionary.
+- Only while sharing is disabled, show a distinct **Import shared dictionary** button. It is not a typing field or an automatic migration prompt.
+- Pressing that button briefly opens the read gate, reads and copies shared entries into the app's own dictionary using the existing copying mechanism, then closes the gate. It must not write to or modify the shared dictionary.
+- The import button remains available whenever sharing is disabled; it is not a one-time-only control. Repeated use must be safe and must not create uncontrolled duplicates.
+- The import screen/action must not present a text-entry field that causes the keyboard to appear during the import operation.
+- Audit every provider read/write path, including settings UI, so disabling sharing actually closes all shared-provider communication. Existing upstream editing features must not silently bypass the gate.
+
+## 5. Feature retention
+
+Preserve upstream features, layouts, languages and optional integrations by default. An optional feature that has no effect when disabled should generally remain. Do not remove a feature because it is outside the current priority list.
+
+Before changing or removing inherited behavior, verify why upstream implemented it by inspecting source comments, documentation, call sites, tests and relevant upstream discussions. Record the original rationale, expected gains, expected losses/risks and validation in `UPSTREAM_CHANGE_LOG.md`. If the rationale is unclear, leave the code unchanged and report the gap.
+
+## 6. Non-goals unless separately approved
 
 - Cloud prediction, remote accounts, telemetry or server-side storage.
 - SLM/LLM-based next-word generation.
 - Replacing the entire HeliBoard UI or rewriting its input engine without evidence that this is necessary.
 - Claiming comprehensive language support based on a keyboard layout alone.
 - Shipping closed-source glide libraries as a new dependency.
+- Google Play Store publication.
 
-## 6. Privacy and permissions
+## 7. Privacy and permissions
 
-The upstream manifest currently declares READ_CONTACTS, READ_USER_DICTIONARY, WRITE_USER_DICTIONARY, RECEIVE_BOOT_COMPLETED and VIBRATE. These must be individually audited against actual feature use. Android shared User Dictionary integration must remain available as an optional feature. If the owner opts out, offer a deliberate one-time choice to import shared entries into the app's own dictionary or skip import; do not silently copy data. Do not remove permissions blindly if doing so breaks an existing feature; do not retain them without a documented reason. Disable Android automatic cloud backup and device-to-device data extraction; personal-data backup should be explicit and user-initiated through export/import.
+The upstream manifest currently declares READ_CONTACTS, READ_USER_DICTIONARY, WRITE_USER_DICTIONARY, RECEIVE_BOOT_COMPLETED and VIBRATE. Audit each against actual feature use. Do not remove permissions blindly if doing so breaks an existing feature; do not retain them without a documented reason. Shared User Dictionary access must obey the explicit selector and communication-gate behavior in Section 4.4.
 
 The upstream README states that HeliBoard has no Android Internet permission and is 100% offline. Verify the fork's merged manifest and built APK rather than relying on that statement alone. Any future dependency or manifest change must be checked for network access, exported components and data collection.
 
-## 7. Compatibility and licensing
+Disable Android automatic cloud backup and device-to-device data extraction; personal-data backup should be explicit and user-initiated through export/import.
+
+## 8. Compatibility and licensing
 
 - Preserve upstream copyright notices, license files and attribution.
 - Upstream source includes GPL-3.0-only and Apache-2.0-licensed material; inspect file-level notices before copying or changing code.
 - Keep modifications and distribution compliant with the applicable licenses.
 - Maintain Android compatibility with the upstream baseline unless a change is justified and documented.
 
-## 8. Acceptance principles
+## 9. Acceptance principles
 
 A feature is not complete merely because it compiles. Completion requires:
 - automated tests where practical;
 - manual input/editing tests on Android;
 - regression checks for existing HeliBoard behavior;
 - privacy/manifest review for relevant changes;
-- documentation of limitations and supported behavior.
-
-## 9. Open decisions requiring owner review
-
-These are intentionally not silently decided:
-- Exact initial language/script priority and release scope.
-- Whether Japanese v1 includes kanji conversion or only kana composition.
-- Whether Japanese input should prioritize romaji, kana flick/12-key, or both.
-- Which Korean layout(s) to support first.
-- Expansion matching defaults and import/export format.
-- Whether the fork should retain Android shared User Dictionary integration.
-- Which upstream features, if any, should be disabled or removed after a source-level impact audit.
-- Final display name (currently provisionally `HeliBoard Multiscript`) and application ID (`org.monteparnas.heliboard.multiscript`); owner may request changes before first install.
-- Release signing and distribution strategy.
+- documentation of limitations and supported behavior;
+- native-speaker review for language/layout conventions;
+- side-by-side key-position validation for national keyboard variants;
+- verification that shared User Dictionary access is impossible while disabled, except for the explicit import action's temporary read window.
 
 ## 10. Change control
 
-This file is the working source of truth for project intent. Preserve the open decisions as open; do not invent owner preferences. Record technical implementation choices and evidence in `DECISIONS.md`; update `ROADMAP.md` and `STATUS.md` when scope or implementation state changes. The owner priority list and source inventory are in `LANGUAGE_SUPPORT_MATRIX.md`; feature retention findings are in `FEATURE_RETENTION_AUDIT.md`. For every change to inherited upstream behavior, record the original rationale, expected gain, expected loss/risk and validation in `UPSTREAM_CHANGE_LOG.md`. Never edit `AI_USAGE.md`. If source evidence conflicts with this document, report the conflict instead of silently rewriting the requirement.
+This file is the working source of truth for project intent. Preserve settled owner decisions and do not reopen them as implementation defaults. Record technical implementation choices and evidence in `DECISIONS.md`; update `ROADMAP.md` and `STATUS.md` when scope or implementation state changes. The owner priority list and source inventory are in `LANGUAGE_SUPPORT_MATRIX.md`; feature retention findings are in `FEATURE_RETENTION_AUDIT.md`. For every change to inherited upstream behavior, record upstream rationale/comments, expected gain, expected loss/risk and validation in `UPSTREAM_CHANGE_LOG.md`.
+
+Never edit `AI_USAGE.md`. If source evidence conflicts with this document, report the conflict instead of silently rewriting the requirement.

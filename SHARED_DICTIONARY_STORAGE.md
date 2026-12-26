@@ -56,7 +56,7 @@ Use an explicit transaction for each import. On conflict, update frequency/impor
 - When sharing is enabled, any live provider rows are read only inside the dictionary layer and follow a documented duplicate policy against imported rows.
 - When sharing is disabled, no ordinary dictionary initialization path queries the provider.
 - The imported SQLite table is never deleted when the binary cache is cleared/rebuilt.
-- After import, the active dictionary cache must be refreshed or rebuilt so imported entries become available without requiring an app reinstall.
+- After import, the active dictionary cache must be refreshed or rebuilt so imported entries become available without requiring an app reinstall. Cache invalidation must be durable per locale dictionary: a process death between import and rebuild must not cause the old binary cache to be treated as current. `ExpandableDictionaryUtils` therefore writes per-dictionary `.needs_update` markers and removes each marker only after that dictionary has been rebuilt.
 - Do not confuse this imported-entry store with HeliBoard's separate personalized-learning database or the upstream “use personalized dictionary” preference.
 
 ## Failure handling
@@ -89,3 +89,8 @@ Use an explicit transaction for each import. On conflict, update frequency/impor
 - Clear imported rows never deletes provider rows.
 - UI import surface has no editable text field and does not invoke the IME.
 - No provider access outside the app-owned dictionary layer.
+
+
+## Implementation note — durable cache invalidation
+
+A per-locale marker is required because `ExpandableDictionaryUtils` otherwise reconstructs its in-memory up-to-date set from dictionary directories after process restart. The marker must be created for each existing `userunigram*.dict` cache and cleared only when that specific dictionary is successfully rebuilt. A single shared type marker must not be cleared after only one locale cache is rebuilt.

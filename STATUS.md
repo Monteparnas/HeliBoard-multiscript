@@ -140,3 +140,7 @@ The test workflow requires Robolectric runtime dependencies to execute the Andro
 
 ### Durable cache invalidation refinement — 2026-12-26
 The SQLite import path now persists a `.needs_update` marker for each existing locale-specific user dictionary cache. `ExpandableDictionaryUtils` skips marked caches at startup and clears each marker only after that cache is rebuilt. This prevents process death between import and rebuild from losing the cache refresh request. A Robolectric test was added; execution remains pending.
+
+
+### First-use shared dictionary selector — 2026-12-26
+The tri-state consent choice is now surfaced in the final step of `WelcomeWizard` whenever consent remains UNSET. It has no preselected option and the wizard's Finish action is withheld until the user saves an explicit Enabled or Disabled choice. The Personal Dictionaries settings screen also exposes the same choice for later changes and the repeatable import button while Disabled. The import surface has no focused text editor; its search control is hidden until explicitly opened. Build and device validation pending.

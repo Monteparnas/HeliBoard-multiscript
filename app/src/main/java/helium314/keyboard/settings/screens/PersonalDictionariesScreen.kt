@@ -59,16 +59,16 @@ fun PersonalDictionariesScreen(
                 Text(stringResource(R.string.edit_personal_dictionary))
                 when (consent) {
                     SharedUserDictionaryAccess.ConsentState.UNSET -> {
-                        Text("Choose whether HeliBoard may use the shared Android User Dictionary. No option is selected by default.")
+                        Text(stringResource(R.string.shared_user_dictionary_setup_instruction))
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             RadioButton(selected = pendingChoice == SharedUserDictionaryAccess.ConsentState.ENABLED,
                                 onClick = { pendingChoice = SharedUserDictionaryAccess.ConsentState.ENABLED })
-                            Text("Allow shared dictionary access")
+                            Text(stringResource(R.string.shared_user_dictionary_allow))
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             RadioButton(selected = pendingChoice == SharedUserDictionaryAccess.ConsentState.DISABLED,
                                 onClick = { pendingChoice = SharedUserDictionaryAccess.ConsentState.DISABLED })
-                            Text("Keep shared dictionary access disabled")
+                            Text(stringResource(R.string.shared_user_dictionary_disable))
                         }
                         Button(enabled = pendingChoice != null, onClick = {
                             pendingChoice?.let {
@@ -76,19 +76,19 @@ fun PersonalDictionariesScreen(
                                 consent = it
                                 pendingChoice = null
                             }
-                        }) { Text("Save choice") }
+                        }) { Text(stringResource(R.string.shared_user_dictionary_save_choice)) }
                     }
                     SharedUserDictionaryAccess.ConsentState.ENABLED -> {
-                        Text("Shared Android User Dictionary access is enabled.")
-                        TextButton(onClick = { consent = SharedUserDictionaryAccess.ConsentState.UNSET }) { Text("Change access choice") }
+                        Text(stringResource(R.string.shared_user_dictionary_enabled))
+                        TextButton(onClick = { consent = SharedUserDictionaryAccess.ConsentState.UNSET }) { Text(stringResource(R.string.shared_user_dictionary_change_choice)) }
                     }
                     SharedUserDictionaryAccess.ConsentState.DISABLED -> {
-                        Text("Shared Android User Dictionary access is disabled. Imported copies remain available locally.")
+                        Text(stringResource(R.string.shared_user_dictionary_disabled))
                         Button(onClick = {
                             importStatus = runCatching {
-                                "Imported " + SharedUserDictionaryAccess.importProviderEntries(ctx) + " entries."
-                            }.getOrElse { "Import failed: " + (it.message ?: "unknown error") }
-                        }) { Text("Import shared dictionary") }
+                                stringResource(R.string.shared_user_dictionary_imported_count, SharedUserDictionaryAccess.importProviderEntries(ctx))
+                            }.getOrElse { stringResource(R.string.shared_user_dictionary_import_failed, it.message ?: "unknown error") }
+                        }) { Text(stringResource(R.string.shared_user_dictionary_import)) }
                         TextButton(onClick = { consent = SharedUserDictionaryAccess.ConsentState.UNSET }) { Text("Change access choice") }
                     }
                 }

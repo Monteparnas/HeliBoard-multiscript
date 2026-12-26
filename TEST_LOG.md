@@ -1,0 +1,178 @@
+# Test Log — Multiscript Device Evaluation
+
+**Started:** 2026-12-26  
+**Branch:** workbench/multiscript-foundation  
+**APK under owner test:** Debug APK from workflow run #41, source commit dec0b75d24703ac4259846c238c8956fc57dec17  
+**Current branch head at documentation update:** b6d3c053f60ca1ca8cfbb6c4d34db952c835e284 (documentation commits only after the tested source commit)  
+**Rule:** Every test must check the intended result AND plausible collateral failures. Record device model, Android version/build, app APK/version, exact steps, result, and whether the symptom was reproducible. Do not infer a root cause from correlation alone.
+
+## Status vocabulary
+- **PASS (owner report):** owner reports successful behavior; not independently reproduced.
+- **FAIL (owner report):** owner reports failure; not yet independently reproduced.
+- **PENDING:** not run or result not supplied.
+- **BLOCKED:** cannot complete because a prerequisite or external dependency is unavailable.
+- **INCONCLUSIVE:** test result does not isolate the cause.
+
+## Completed / reported
+
+| ID | Test | Result | Evidence / limits |
+|---|---|---|---|
+| T-001 | Install and launch debug APK | PASS (owner report) | Owner is currently typing from the installed APK. Exact install path/device build not recorded. |
+| T-002 | Enable keyboard from setup flow | FAIL (owner report) | Choosing “make this keyboard active” causes the phone to restart. Not yet classified as full reboot vs process/UI crash. |
+| T-003 | Android Recent/Overview navigation independent of keyboard setup | FAIL (owner report) | Same reported restart occurs when pressing Recent/Overview. This predates/exists independently of the setup action according to owner; cause unknown. |
+| T-004 | Create/configure text expansion | PASS (owner report) | Setup works. No detailed trigger/output sample recorded. |
+| T-005 | Export expansion JSON | PASS (owner report) | Export works. Import, round-trip, malformed files and duplicate semantics not yet reported. |
+| T-006 | Expansion appears as suggestion while typing | FAIL (owner report) | It does not appear among suggestions. Source inspection shows current expansion hook is commit-time, not a suggestion-strip provider. Product expectation needs owner decision. |
+| T-007 | Japanese romaji-to-hiragana | PASS (owner report) | Basic use works. Edge cases, candidate behavior and editor compatibility remain untested. |
+| T-008 | Maven Central unit-test workflow | BLOCKED | Run #22 failed at dependency resolution with HTTP 429 for org.robolectric:nativeruntime-dist-compat:1.0.18. Kotlin/Java compilation completed; no assertion failure was reported. |
+
+## Battery A — Restart / keyboard activation / navigation
+
+**Objective:** distinguish a device/OS navigation failure from an IME activation failure, while checking that the setup action does not introduce other regressions.
+
+### A1. Establish the event identity
+- Record device manufacturer/model, Android version, build number, security patch, navigation mode (gesture/3-button), launcher, and whether OEM battery/security/gesture tools are active.
+- Before each test, record uptime or boot timestamp if accessible.
+- After the event, check whether uptime reset / boot timestamp changed. If not, classify as likely UI/process restart rather than full device reboot.
+- If available, capture Android bug report or logcat around the event. Look for SystemUI, launcher, InputMethodManagerService, Settings, HeliBoard process, watchdog, fatal exception, kernel panic or reboot reason.
+- Record whether the screen shows boot animation, lock screen, launcher redraw, or merely closes the setup activity.
+
+**Failure points to watch:** actual full reboot; SystemUI crash/restart; launcher crash/restart; Settings crash; keyboard process crash; input-method service crash; navigation gesture handler crash; watchdog; ANR; transient screen blank; loss of unsaved settings; keyboard not registered after recovery; repeated restart loop; device data loss.
+
+### A2. Control matrix
+Run only when the device is stable enough; do not deliberately repeat a potentially disruptive event excessively.
+
+1. Press Recent/Overview with HeliBoard not selected and not visible.
+2. Press Recent/Overview with HeliBoard enabled but not selected.
+3. Open Android Settings → Languages/Input Methods without activating the fork.
+4. Select HeliBoard Multiscript as active using Android Settings, not the app's setup shortcut, if that path is available.
+5. If safe, switch to another already-installed keyboard and back.
+6. Test the setup wizard action once after recording baseline.
+7. Compare with a different navigation mode only if the device offers it and changing it is reversible.
+
+For each: compare uptime, visible crash/restart, selected IME state, default IME state, app process survival and whether other keyboards remain usable.
+
+**Failure points:** only Recent fails; only IME selection fails; both fail; failures depend on gesture vs button navigation; failure occurs before IME service bind; failure occurs after bind; keyboard selected but not shown; selection silently reverts; Settings becomes unusable; other keyboards also fail; repeated failure leaves device in boot/recovery loop.
+
+### A3. Recovery and persistence
+- After any event, verify device boots/returns normally.
+- Verify the selected keyboard and enabled subtype preferences are unchanged or changed only as intended.
+- Verify expansion entries and settings survive.
+- Verify no upstream keyboard app or other input method was disabled or replaced.
+
+**Do not** factory-reset, clear all app data, uninstall the original HeliBoard, or alter system packages as part of this battery.
+
+## Battery B — Text expansion end-to-end
+
+**Contract:** exact match, case-sensitive, complete-token, separator-triggered. No normalization, fuzzy/prefix/partial matching or implicit expansion. Expansion must take precedence over ordinary autocorrection. Product decision pending on whether expansion must also appear in the suggestion strip.
+
+### B1. Basic trigger and boundary matrix
+Use a harmless test trigger and output; record the exact pair. Test:
+- exact lower-case trigger;
+- uppercase and mixed-case variants;
+- trigger embedded in a longer token;
+- trigger at start/end of text;
+- trigger after punctuation;
+- trigger after space, newline, tab and editor action;
+- trigger followed by punctuation characters individually (comma, period, semicolon, colon, question/exclamation, brackets, quote, slash, hyphen);
+- trigger typed with hardware keyboard if available.
+
+**Expected:** only exact complete-token trigger expands when a supported separator is committed. No match on case variants or substrings.
+
+**Failure points:** case folding; Unicode normalization; accidental substring/prefix match; separator class omitted; punctuation duplicated/lost; separator inserted before replacement; expansion occurs while still composing; expansion fires on cursor movement; trigger at token boundary missed; trigger inside URL/email/identifier expands unexpectedly; separator is swallowed; output is autocorrected or recased.
+
+### B2. Editor and cursor behavior
+Test in at least: plain text field, messaging composer, browser search/address field, email subject/body, notes app, password field (should not expose or alter password entry), numeric field, multiline field, code/editor field, and a rich-text/contenteditable field where available.
+
+Test cursor at end, middle of existing text, selection replacing text, cursor moved away after trigger, backspace before separator, delete after separator, undo if supported, and app switching while composing.
+
+**Failure points:** text inserted at wrong cursor; selection deleted incorrectly; replacement eats adjacent character; separator lost/doubled; composing region corrupted; stale surrounding-text read; incorrect batch edit; unexpected undo behavior; replacement into password/number field; crash/ANR; editor-specific incompatibility.
+
+### B3. Precedence and suggestion UI
+- Compare expansion trigger with a normal dictionary word and a likely autocorrection candidate.
+- Test autocorrection enabled and disabled.
+- Observe suggestion strip before separator, after separator, after punctuation, and after cursor reposition.
+- Record whether the expansion is expected to be a selectable candidate, automatic commit replacement, or both (owner decision pending).
+
+**Failure points:** expansion does not execute on separator; executes twice; suggestion appears but selection inserts trigger instead of output; suggestion displaces ordinary predictions; ordinary autocorrection overrides expansion; expansion replaces a longer word; stale candidate survives after editing trigger; suggestion appears for a non-exact case; separator commits but output is lost.
+
+### B4. Persistence, import/export and data integrity
+- Add, edit, overwrite same trigger, delete and restart app.
+- Export, inspect JSON fields (canonical trigger/output), import into empty store, export again and compare.
+- Test malformed JSON, empty array, wrong types, missing fields, whitespace-only trigger, multi-token trigger, empty output, duplicate triggers, legacy replacement field, very large but reasonable file, cancellation and denied document access.
+- Confirm export does not mutate the store; failed import does not partially destroy existing entries.
+
+**Failure points:** silent truncation; duplicate accumulation; wrong conflict policy; malformed import wipes existing data; export includes internal/legacy key unexpectedly; Unicode corruption; newline/whitespace corruption in output; storage write not committed; app process death loses edits; file-provider cancellation leaves stale state; crash/ANR.
+
+## Battery C — Japanese romaji-to-hiragana
+
+### C1. Composition and transliteration
+Test all vowels; k/g/s/z/t/d/n/h/b/p/m/r rows; yōon; shi/chi/tsu/fu/ji alternatives; small kana; sokuon (double consonants); moraic n before vowels/consonants/end; n' disambiguation; long vowels; punctuation; uppercase romaji; unknown sequences; incomplete prefixes; backspace at every intermediate point.
+
+**Failure points:** wrong kana; premature conversion; stuck Latin sequence; lost pending consonant; doubled/missing ん; incorrect small kana; inability to correct before commit; separator lost/duplicated; case-dependent output; unsupported sequence silently becomes wrong kana; crash.
+
+### C2. Editing and application compatibility
+Test space/punctuation/enter/tab/functional keys; cursor movement; selection; backspace; editor restart; app switching; orientation change; multiline; messaging, browser, notes and email fields; hardware keyboard if available.
+
+**Failure points:** composing text diverges from editor text; backspace deletes whole token; cursor jumps; commit inserts stale text; text is committed twice; composition lost on focus change; editor action swallowed; regression to non-Japanese layouts.
+
+### C3. Regression controls
+Switch between Japanese and English, then Greek/Cyrillic/Arabic/Hebrew and Korean layouts available in the APK. Verify ordinary Latin typing, dictionary suggestions, autocorrection, punctuation and subtype switching still work.
+
+## Battery D — Korean layout parity and first-enable choice
+
+**Acceptance constraints:** retain all four upstream layouts; add separate KPS 9256 mapping; South Korean Dubeolsik is not default; first Korean enablement requires explicit choice among all Korean layouts with no preselected option.
+
+- Verify selector shows every existing layout plus KPS 9256; none selected initially.
+- Attempt continue without choice; it must not silently select one.
+- Choose each layout individually and verify the selected layout is persisted.
+- Reopen settings and change layout.
+- Clear only the relevant preference in a controlled test environment to verify first-use flow returns.
+- Compare every key position with the authoritative mapping; test initial/medial/final jamo, compound vowels, tense consonants, final clusters and resyllabification.
+- Confirm all four upstream layouts remain selectable and function as before.
+
+**Failure points:** hidden layout; wrong layout label; implicit resource-order fallback; South Korean Dubeolsik preselected; no-choice path silently continues; saved choice not restored; one layout aliases another; KPS 9256 mapping uses wrong key positions; Hangul composition differs by layout; font glyph missing; dictionary/suggestions regress; subtype switch resets composition unexpectedly.
+
+## Battery E — Shared Android User Dictionary (future implementation; do not test as implemented until code exists)
+
+- First enable: selector has no default; no provider access before explicit choice.
+- Decline/disable: no provider read or write from any app path.
+- Enable: only app-owned dictionary layer communicates with provider; keyboard uses its own dictionary API.
+- Disabled import button appears on a separate no-input surface; activating it does not show keyboard or focus a text field.
+- Import opens read-only access briefly, copies entries into durable app-owned storage, updates cache, closes gate on success, cancellation, exception, process death and all early returns.
+- Repeat imports are idempotent or follow an explicitly documented duplicate policy.
+- Rebuild/delete binary cache and confirm durable entries repopulate it.
+- Provider unavailable/permission denied/empty database/malformed cursor/large dataset/duplicate shortcut/locale-specific entries all handled safely.
+- Verify no writes/deletes to shared provider, no provider calls from keyboard UI/input path, no network permission, no backup leakage, and correct storage encryption domain.
+
+**Failure points:** default opt-in; provider queried before consent; gate bypass through PersonalDictionaryScreen; writes to shared provider; import UI opens IME; gate remains open after failure; cache survives but durable source does not; durable source exists but cache misses; duplicates inflate; wrong locale; partial import; lock/unlock storage inconsistency; accidental backup or transfer; app crash.
+
+## Battery F — General regression and preservation
+
+- Install alongside original HeliBoard; verify neither replaces nor shares app-private state with the other.
+- Confirm application ID, display name and fork provider authorities remain stable.
+- Exercise clipboard history, themes, custom layouts, number pad, one-handed/split modes, gesture typing when supported, emoji search, dictionary management, backup/export and restore/import.
+- Test all retained upstream language layouts named in LANGUAGE_SUPPORT_MATRIX.md and a sample of other upstream layouts not on the priority list.
+- Test RTL mixed-script cursor and punctuation; Indic combining/reordering; Thai marks; Cyrillic/Greek; Korean and Japanese subtype changes.
+- Confirm offline behavior with network disabled; inspect packaged permissions for absence of INTERNET.
+- Confirm no upstream feature disappeared, no manifest package-visibility query was narrowed without approval, and app name/IDs remain unchanged.
+- Verify install/update/signing continuity separately from debug installation; do not publish a release.
+
+**Failure points:** original app replaced; provider collision; data leakage between app IDs; missing upstream settings/features; permission regressions; network permission added; broken backup/import; broken Direct Boot behavior; signing mismatch; package visibility breaks IME picker/app-name dictionary; layout parser regressions; locale/subtype fallback changes.
+
+## Battery G — Build and CI
+
+- Preserve run #41 APK and hash as the tested artifact baseline.
+- After rate-limit recovery is reasonably established, perform one controlled unit-test workflow run; inspect dependency resolution, compilation, test execution and report artifacts separately.
+- Do not interpret successful compilation as passing tests.
+- Run lint/build variants only when authorized; no workflow reruns are made by this log.
+
+**Failure points:** Maven Central 429; dependency checksum or resolution failure; Kotlin/Java compile error; Robolectric runtime failure; flaky test; test assertion failure; APK build failure; permission audit failure; missing/expired artifact; artifact built from a different commit than claimed.
+
+## Open questions / owner decisions
+1. Expansion UI: suggestion candidate, automatic separator-triggered replacement, or both?
+2. Man'yōgana: approve research/prototype as a distinct historical input mode, or defer?
+3. Durable dictionary store: approve design work after architecture review, or defer pending other priorities?
+
+## Evidence discipline
+Record exact build/run/commit, test app and editor, input sequence, expected result, actual result, reproduction count, collateral effects, logs and confidence. Mark untested cases as pending. Never convert an owner-reported observation into an independently verified result.

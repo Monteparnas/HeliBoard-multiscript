@@ -25,21 +25,16 @@ object ExpandableDictionaryUtils {
             files.forEach { if (it.name.startsWith(UserBinaryDictionary.NAME)) it.deleteRecursively() }
         if (!prefs.getBoolean(Settings.PREF_USE_APPS, Defaults.PREF_USE_APPS))
             files.forEach { if (it.name.startsWith(AppsBinaryDictionary.NAME)) it.deleteRecursively() }
-        val pendingTypes = context.filesDir.listFiles { file -> file.isFile && file.name.endsWith(".needs_update") }
+        val pendingDicts = context.filesDir.listFiles { file -> file.isFile && file.name.endsWith(".needs_update") }
             ?.map { it.name.removeSuffix(".needs_update") }.orEmpty()
-        upToDateDicts.addAll(files.map { it.nameWithoutExtension }.filterNot { name ->
-            pendingTypes.any { pending -> name.startsWith(pending) }
-        })
+        upToDateDicts.addAll(files.map { it.nameWithoutExtension }.filterNot { it in pendingDicts })
     }
 
     @JvmStatic
     fun setHasUpdated(dict: ExpandableBinaryDictionary) {
         if (dict !is UserHistoryDictionary) {
             upToDateDicts.add(dict.dictName)
-            dict.mContext.filesDir.listFiles { file ->
-                file.isFile && file.name.endsWith(".needs_update") &&
-                    dict.dictName.startsWith(file.name.removeSuffix(".needs_update"))
-            }?.forEach { it.delete() }
+            java.io.File(dict.mContext.filesDir, "${dict.dictName}.needs_update").delete()
         }
     }
 
@@ -48,7 +43,13 @@ object ExpandableDictionaryUtils {
 
     /** Persist invalidation so a process death before cache rebuild cannot lose the request. */
     fun setNeedsUpdate(context: Context, typeName: String) {
-        runCatching { java.io.File(context.filesDir, "$typeName.needs_update").createNewFile() }
+        runCatching {
+            context.filesDir.listFiles { file ->
+                file.isDirectory && file.name.endsWith(".dict") && file.name.startsWith(typeName)
+            }?.forEach { dictFile ->
+                java.io.File(context.filesDir, "${dictFile.nameWithoutExtension}.needs_update").createNewFile()
+            }
+        }
         setNeedsUpdate(typeName)
     }
 

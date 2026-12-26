@@ -33,7 +33,8 @@
 ## Phase 3 — Android shared User Dictionary consent and import
 - [ ] Show a first-enable selector requiring an explicit choice; neither sharing state is preselected.
 - [ ] Gate every Android shared User Dictionary read/write path behind that choice, including `UserBinaryDictionary` and `PersonalDictionaryScreen`.
-- [ ] Preserve keyboard → app-owned dictionary communication; only the app-owned dictionary layer communicates with the Android provider.\n- [ ] Add durable app-owned storage for imported shared entries; the existing binary dictionary is a rebuildable cache and can be deleted by the separate upstream personalized-dictionary preference.
+- [ ] Preserve keyboard → app-owned dictionary communication; only the app-owned dictionary layer communicates with the Android provider.
+- [ ] Add durable app-owned storage for imported shared entries; the existing binary dictionary is a rebuildable cache and can be deleted by the separate upstream personalized-dictionary preference.
 - [ ] When disabled, close provider communication without rerouting ordinary keyboard operations.
 - [ ] Show a distinct repeatable Import shared dictionary button only while sharing is disabled, on a dedicated no-input screen/section (not in the provider-editing screen).
 - [ ] On button press, briefly open read access, copy entries through the existing mechanism, then close the gate; never write to the shared dictionary.

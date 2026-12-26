@@ -99,3 +99,26 @@ The owner is currently typing from the debug APK produced by source-validation b
 - AI-generated and AI-assisted code must be explicitly identified in project documentation. See AI_CODE_PROVENANCE.md.
 - The original HeliBoard repository is considered sound for the inspected scope; no upstream-origin change is authorized. Preserve upstream features and rationale. All future work remains confined to this fork and must be additive unless the owner explicitly approves otherwise.
 - Detailed test history and comprehensive regression/failure-point batteries are in TEST_LOG.md; independent-agent handoff is in DEBUG_HANDOFF.md.
+
+
+## Owner clarification and authorized work — 2026-12-26 evening
+
+### Device test interpretation
+- No confirmed application bugs currently block backlog work.
+- Owner clarified that KISS UI does not support the Recent/Overview control. It usually does nothing but occasionally causes an immediate complete device reboot (screen black; initialization from zero).
+- The initial wizard's make-active transition has the same reported symptom. Enabling the keyboard itself succeeds; the make-active transition does not complete. The already-enabled keyboard can be made active through regular Android channels.
+- Classification: unconfirmed, currently improbable application defect; retain a low-priority diagnosis pipeline. Do not modify activation code without evidence.
+
+### Owner-authorized implementation
+- Text expansions: default high-priority suggestion, trigger remains visible, selecting the candidate substitutes output; without selection, separator commits the original trigger unchanged. Add explicit setting for automatic separator commitment. Initial source/UI implementation committed; tests/build/device validation pending.
+- Japanese: build an Ateji layout using a Level-2 mora-to-candidate table. Include modern hiragana/katakana and attested Man'yōgana, sōgana, hentaigana and other Unicode-encoded historical kana. No semantic reading or level-3 contextual engine. Design: `JAPANESE_ATEJI_INPUT.md`.
+- Shared dictionary: SQLite is approved as durable app-owned storage; binary dictionary remains rebuildable cache. Design: `SHARED_DICTIONARY_STORAGE.md`. Implementation pending.
+- Korean: prioritize KPS 9256 mapping while retaining all four upstream layouts. Defer first-enable selector until mapping is implemented. Selector applies only when Korean would otherwise be preselected by system locale; when another locale is preselected, choosing Korean is itself an explicit layout choice.
+
+### Maven Central
+The test workflow requires Robolectric runtime dependencies to execute the Android/JVM unit tests. Maven Central HTTP 429 blocked the prior test run after compilation. Do not repeatedly retry. Continue code work; when tests are needed, first use any already-cached dependency/artifact if available, otherwise wait for the rate limit to clear and run one controlled validation. No Maven mirror or rate-limit workaround is authorized by default.
+
+### Documentation
+- `TEST_LOG.md` updated: restart is inconclusive, no confirmed bug; new expansion suggestion, Ateji and SQLite batteries added.
+- `JAPANESE_ATEJI_INPUT.md` and `SHARED_DICTIONARY_STORAGE.md` created.
+- `AI_CODE_PROVENANCE.md` records AI-assisted source changes and designs.

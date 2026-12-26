@@ -33,3 +33,14 @@
 - Complete line-level authorship of mixed upstream/fork-modified files.
 
 These are provenance gaps, not grounds to claim either fully human or fully AI authorship. Do not rewrite upstream license/copyright notices to imply otherwise.
+
+
+## New authorized work — 2026-12-26
+
+| File / area | Provenance classification | Scope / confidence |
+|---|---|---|
+| `app/src/main/java/helium314/keyboard/latin/TextExpansionStore.java` | AI-assisted fork modification | Added persistent presentation-mode preference; existing expansion storage remains AI-generated/AI-assisted. |
+| `app/src/main/java/helium314/keyboard/settings/screens/TextExpansionsScreen.kt` | AI-assisted fork modification | Added owner-authorized suggestion/commit mode selector. |
+| `app/src/main/java/helium314/keyboard/latin/inputlogic/InputLogic.java` | AI-assisted fork modification | Adds high-priority expansion suggestion and disables autocorrection for an exact trigger in suggestion mode; upstream remainder remains inherited. |
+| `JAPANESE_ATEJI_INPUT.md` | AI-assisted documentation based on owner-authored specification | Data/behavior contract; historical data requires source-level verification and expert review. |
+| `SHARED_DICTIONARY_STORAGE.md` | AI-assisted technical design based on owner-approved direction | SQLite durable store design; not yet implementation. |

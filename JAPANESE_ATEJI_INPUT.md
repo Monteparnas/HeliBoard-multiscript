@@ -1,0 +1,102 @@
+# Japanese Ateji Input — Data and Behavior Specification
+
+**Status:** Owner-authorized design and implementation.  
+**Scope:** A deterministic mora-to-character candidate table, not a semantic kanji conversion engine.
+
+## Product model
+
+The feature is an **Ateji input layout**. The user types/selects a mora; the layout presents the set of historically attested Japanese writing symbols used to represent that same mora. It does not perform lexical analysis, semantic interpretation, POS tagging, word segmentation, contextual kanji conversion, or language-model ranking.
+
+For this feature, the functional role of まんようがな, そうがな, ひらがな, かたかな and へんたいがな is treated as kana-like sound delivery: candidate characters are alternatives for a mora. The app does not infer meaning from the Chinese character selected as a phonetic symbol.
+
+This is an input mode in its own right and a proof of concept for generic candidate selection. It is not a replacement for a future modern kana-to-kanji conversion engine.
+
+## Candidate inventory
+
+For every supported mora, provide a candidate list including:
+
+1. Modern hiragana.
+2. Modern katakana.
+3. Unicode-encoded historical/variant kana, including attested hentaigana and archaic kana.
+4. Historically attested phonetic kanji used as Man'yōgana / sound-kana.
+5. Other historically attested kana forms and written variants where a reliable source establishes the sound value.
+
+The modern hiragana candidate is first by default, followed by modern katakana. Historical forms follow; order within historical candidates should be stable and documented, not guessed from model familiarity. The UI may later expose grouping/filtering by writing tradition or period, but the core data model remains a flat candidate list per mora.
+
+The key is a mora identifier, not a word, semantic reading, or arbitrary character. A candidate can be one Unicode code point or a multi-code-point sequence where the historical/modern representation requires it. The data model must not assume one glyph equals one code point.
+
+## Phonological coverage
+
+- The core key inventory follows the Japanese mora inventory used by the input method.
+- Do not collapse distinct historical values solely because they later merged in modern Japanese. Where an attested historical kana represents a distinct historical mora/value, preserve that value as its own key or provide an explicit historical alias relationship.
+- Small kana and digraph combinations must be represented according to their mora function, not treated as arbitrary string fragments.
+- Voicing, semi-voicing, small kana and archaic values require explicit mapping records. Never synthesize a candidate by applying a generic Unicode offset or by assuming a voiced form exists.
+- If a candidate's sound value is disputed, period-dependent or insufficiently evidenced, mark it uncertain and keep it out of the default selectable inventory until reviewed.
+
+## Data record
+
+Each candidate record should contain:
+- `mora_id`: stable identifier for the mora/value;
+- `display_text`: exact Unicode output;
+- `unicode_codepoints`: one or more code points, when encoded;
+- `script_family`: modern hiragana, modern katakana, hentaigana, archaic kana, Man'yōgana/phonetic kanji, other;
+- `period_or_attestation_range`: sourced date/range where possible;
+- `phonetic_value`: source-attested sound value, not a semantic gloss;
+- `source_reference`: bibliography, manuscript/catalogue or authoritative dataset;
+- `confidence`: verified / probable / uncertain;
+- `notes`: only necessary source/reading distinctions.
+
+The database must preserve provenance per candidate. A character appearing in a Unicode chart is not, by itself, sufficient evidence for assigning it to a particular mora: Unicode names and source derivations establish encoding identity/shape, while historical phonetic value must be supported by linguistic or manuscript evidence.
+
+## Input behavior
+
+- A mora is the unit selected by the user.
+- Selecting a candidate emits that candidate exactly; it does not trigger semantic conversion.
+- The default candidate is modern hiragana.
+- The user can choose modern katakana, a historical kana form, or a phonetic kanji candidate.
+- Candidate selection must not change the mora sequence already composed.
+- Backspace removes the previous mora, not an arbitrary Unicode code unit.
+- Cursor movement, selection, editor actions and separator handling must not corrupt a partially composed mora.
+- No online service or runtime download is required. The curated table ships offline.
+
+## Unicode coverage audit
+
+At minimum inspect:
+- Hiragana: U+3040–U+309F.
+- Katakana: U+30A0–U+30FF.
+- Katakana Phonetic Extensions: U+31F0–U+31FF (include only candidates whose documented phonetic function fits the feature).
+- Kana Extended-B: U+1AFF0–U+1AFFF.
+- Kana Supplement: U+1B000–U+1B0FF.
+- Kana Extended-A: U+1B100–U+1B12F.
+- Small Kana Extension: U+1B130–U+1B16F.
+- Halfwidth Katakana U+FF65–U+FF9F only if there is a concrete compatibility/use case; it may be better treated as a rendering/input compatibility representation rather than a separate historical candidate.
+
+Unicode 18's character charts describe Kana Supplement and Kana Extended-A as containing historical/variant kana, including hentaigana. Unicode also documents archaic E and archaic YE as historical values, and the Small Kana Extension as containing attested small variants, including Old Japanese forms. Verify the final range and individual assigned characters against the current Unicode names list before including them.
+
+## Sources and research basis
+
+- Unicode 18, Chapter 18, Hiragana/Katakana and historic kana: https://unicode.org/versions/Unicode18.0.0/core-spec/chapter-18/
+- Unicode 18 Kana Supplement names list: https://unicode.org/Public/18.0.0/charts/nameslist/1b000/
+- Unicode Kana Extended-A names list: https://www.unicode.org/charts/nameslist/c_1B100.html
+- J-STAGE, 「変体仮名のこれまでとこれから 情報交換のための標準化」: https://www.jstage.jst.go.jp/article/johokanri/58/6/58_438/_html/-char/ja/
+- Agency for Cultural Affairs, history of kana orthography and phonetic use: https://www.bunka.go.jp/kokugo_nihongo/sisaku/joho/joho/kakuki/15/tosin01/02.html
+- Kotobank / 日本大百科全書, 「仮名」: https://kotobank.jp/word/仮名-45691
+- Kotobank / 世界大百科事典, 「万葉仮名」: https://kotobank.jp/word/万葉仮名-636777
+
+## Data curation method
+
+1. Build a canonical mora/value inventory.
+2. Extract Unicode kana characters and official names/annotations from the relevant blocks.
+3. Map each character to a mora only when a source supports the phonetic value.
+4. Add phonetic kanji / Man'yōgana from scholarly dictionaries, manuscript editions and documented inventories.
+5. Record alternate readings separately; never infer that a kanji is a phonetic candidate from its modern on/kun reading alone.
+6. Have a Japanese historical-linguistics reviewer check the mapping and attestations.
+7. Generate the runtime table from the reviewed source data; tests verify one-to-many mapping, exact output, Unicode integrity, and absence of semantic conversion behavior.
+
+## Explicit non-goals
+
+- No level-3 contextual or historical orthography engine.
+- No semantic kanji reading or conversion.
+- No automatic word-level interpretation.
+- No model-generated guesswork to fill missing historical values.
+- No claim that the initial curated table is exhaustive until its source coverage has been audited.

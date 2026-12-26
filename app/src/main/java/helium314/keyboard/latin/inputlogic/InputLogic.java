@@ -1733,7 +1733,7 @@ public final class InputLogic {
             suggestedWords -> {
                 SuggestedWordInfo typedWordInfo = new SuggestedWordInfo(
                     typedWordString, "", SuggestedWordInfo.MAX_SCORE, SuggestedWordInfo.KIND_TYPED,
-                    Dictionary.DICTIONARY_HARDCODED, SuggestedWordInfo.NOT_AN_INDEX, SuggestedWordInfo.NOT_A_CONFIDENCE, null
+                    Dictionary.DICTIONARY_USER_TYPED, SuggestedWordInfo.NOT_AN_INDEX, SuggestedWordInfo.NOT_A_CONFIDENCE, null
                 );
                 // Show new suggestions if we have at least one. Otherwise keep the old
                 // suggestions with the new typed word. Exception: if the length of the
@@ -1767,12 +1767,6 @@ public final class InputLogic {
     }
 
     /**
-     * Check if the cursor is touching a word. If so, restart suggestions on this word, else
-     * do nothing.
-     *
-     * @param settingsValues the current values of the settings.
-     */
-    /**
      * Adds an exact text-expansion match immediately after the typed word. The typed
      * trigger remains visible and is committed unchanged unless the user selects the
      * expansion candidate. Suppressing autocorrection for this exact trigger prevents
@@ -1794,7 +1788,7 @@ public final class InputLogic {
         }
         SuggestedWordInfo expansionInfo = new SuggestedWordInfo(
                 expansion, "", SuggestedWordInfo.MAX_SCORE, SuggestedWordInfo.KIND_HARDCODED,
-                Dictionary.DICTIONARY_USER_TYPED, SuggestedWordInfo.NOT_AN_INDEX,
+                Dictionary.DICTIONARY_HARDCODED, SuggestedWordInfo.NOT_AN_INDEX,
                 SuggestedWordInfo.NOT_A_CONFIDENCE, null);
         suggestions.add(1, expansionInfo);
         return new SuggestedWords(suggestions, words.getRawSuggestions(), words.getTypedWordInfo(),
@@ -1802,6 +1796,12 @@ public final class InputLogic {
                 words.getInputStyle(), words.getSequenceNumber());
     }
 
+    /**
+     * Check if the cursor is touching a word. If so, restart suggestions on this word, else
+     * do nothing.
+     *
+     * @param settingsValues the current values of the settings.
+     */
     public void restartSuggestionsOnWordTouchedByCursor(SettingsValues settingsValues) {
         // HACK: We may want to special-case some apps that exhibit bad behavior in case of
         // recorrection. This is a temporary, stopgap measure that will be removed later.

@@ -56,7 +56,7 @@ The full priority and coverage inventory is in `LANGUAGE_SUPPORT_MATRIX.md`. Exi
 - [x] Reuse upstream Hangul jamo composition and retain all four existing Korean layouts; regression validation remains pending.
 - [ ] Transcribe and implement the North Korean-standard two-set Korean keyboard as a separate mapping; verify the standard identifier and every key position against source documentation.
 - [ ] Compare the existing Korean Phonetic and three-set mappings against their intended conventions; retain all four.
-- [ ] Do not select South Korean Dubeolsik as the universal/default Korean layout.
+- [ ] Replace the current implicit first-subtype fallback for Korean with a first-use selector requiring explicit choice among all Korean layouts, with no preselected option; persist the choice. Do not move KPS 9256 to first position as a substitute for explicit selection.
 - [ ] Audit Korean font/glyph coverage on target Android versions and devices.
 - [ ] Evaluate dictionary requirements and licensing for each language.
 - [ ] Test with varied Android text fields and editor actions.

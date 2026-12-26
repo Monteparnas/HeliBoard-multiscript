@@ -135,3 +135,8 @@ A feature is not complete merely because it compiles. Completion requires:
 This file is the working source of truth for project intent. Preserve settled owner decisions and do not reopen them as implementation defaults. Record technical implementation choices and evidence in `DECISIONS.md`; update `ROADMAP.md` and `STATUS.md` when scope or implementation state changes. The owner priority list and source inventory are in `LANGUAGE_SUPPORT_MATRIX.md`; feature retention findings are in `FEATURE_RETENTION_AUDIT.md`. For every change to inherited upstream behavior, record upstream rationale/comments, expected gain, expected loss/risk and validation in `UPSTREAM_CHANGE_LOG.md`.
 
 Never edit `AI_USAGE.md`. If source evidence conflicts with this document, report the conflict instead of silently rewriting the requirement.
+
+
+## Korean KPS 9256 implementation update — 2026-12-26
+
+A separate North Korean `ko-KP` subtype and `korean_kps_9256` layout have been added, alongside a matching hardware key decoder. The four upstream Korean layouts remain untouched. The selector is deferred until after this mapping; it applies only on devices where Korean would otherwise be system-preselected, and must show all five choices with no default. See `LANGUAGE_SUPPORT_MATRIX.md` and `UPSTREAM_CHANGE_LOG.md`.

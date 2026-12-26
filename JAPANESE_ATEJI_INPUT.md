@@ -7,7 +7,7 @@
 
 The feature is an **Ateji input layout**. The user types/selects a mora; the layout presents the set of historically attested Japanese writing symbols used to represent that same mora. It does not perform lexical analysis, semantic interpretation, POS tagging, word segmentation, contextual kanji conversion, or language-model ranking.
 
-For this feature, the functional role of まんようがな, そうがな, ひらがな, かたかな and へんたいがな is treated as kana-like sound delivery: candidate characters are alternatives for a mora. The app does not infer meaning from the Chinese character selected as a phonetic symbol.
+For this feature, まんようがな, そうがな, ひらがな, かたかな and へんたいがな are not modeled as separate orthographic conventions. They are candidate ways to deliver the same mora inventory. The lack of a single standardized kana glyph per sound continued until the 1900 standardization; the feature exposes that multiplicity rather than inventing a historical convention. The app does not infer meaning from a Chinese character selected for its sound.
 
 This is an input mode in its own right and a proof of concept for generic candidate selection. It is not a replacement for a future modern kana-to-kanji conversion engine.
 
@@ -79,7 +79,11 @@ Unicode 18's character charts describe Kana Supplement and Kana Extended-A as co
 - Unicode 18 Kana Supplement names list: https://unicode.org/Public/18.0.0/charts/nameslist/1b000/
 - Unicode Kana Extended-A names list: https://www.unicode.org/charts/nameslist/c_1B100.html
 - J-STAGE, 「変体仮名のこれまでとこれから 情報交換のための標準化」: https://www.jstage.jst.go.jp/article/johokanri/58/6/58_438/_html/-char/ja/
-- Agency for Cultural Affairs, history of kana orthography and phonetic use: https://www.bunka.go.jp/kokugo_nihongo/sisaku/joho/joho/kakuki/15/tosin01/02.html
+- Agency for Cultural Affairs, history of kana orthography and phonetic use: https://www.bunka.go.jp/kokugo_nihongo/sisaku/joho/joho/kakuki/15/tosin01/02.html (records the earlier absence of a unified rule for selecting among homophonous phonetic characters and later standardization).
+- J-STAGE article also documents that premodern usage had no single-character selection rule and that multiple glyphs for the same phonetic value coexisted: https://www.jstage.jst.go.jp/article/johokanri/58/6/58_438/_html/-char/ja/
+- National Institute for Japanese Language and Linguistics (NINJAL), Hentaigana character-shape database: https://cid.ninjal.ac.jp/hentaiganaDB/ (groups historical forms by phonetic value, source character and Unicode; links individual glyphs to source materials).
+- NINJAL, Academic Hentaigana list: https://cid.ninjal.ac.jp/kana/list/ (phonetic value, 字母, Unicode and notes; the official list includes cross-use notes such as characters also used for another kana value).
+- CODH, Unicode Hentaigana list: https://codh.rois.ac.jp/char-shape/hentaigana/ (286 encoded variants grouped by modern hiragana and source character).
 - Kotobank / 日本大百科全書, 「仮名」: https://kotobank.jp/word/仮名-45691
 - Kotobank / 世界大百科事典, 「万葉仮名」: https://kotobank.jp/word/万葉仮名-636777
 

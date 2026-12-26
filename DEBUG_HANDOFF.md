@@ -67,3 +67,16 @@ These are owner reports, not independently reproduced. Do not assume “restart�
 5. Full collateral-regression test list, not just the predicted failure.
 6. Minimal proposed fixes separated from optional redesigns.
 7. No code changes, workflow runs, release actions, or scope changes.
+
+
+## Owner clarification — 2026-12-26 evening
+
+No confirmed app bug currently blocks backlog work. The restart is an unconfirmed, currently improbable application defect. KISS UI does not support Recent/Overview; the button usually does nothing but sometimes causes an immediate complete reboot. The wizard's make-active transition appears to cause the same symptom; enabling the keyboard itself succeeds, and regular Android channels can make the enabled keyboard active. Diagnose through uptime/boot reason and controlled activation paths; do not modify activation code without evidence.
+
+Expansion suggestion mode is now authorized and initial implementation exists. It is a feature enhancement, not a confirmed bug. Default is a high-priority selectable expansion suggestion with trigger visible; pressing separator without selecting commits the original trigger unchanged; automatic expansion remains a selectable alternate mode.
+
+Japanese work is now specified as an Ateji layout: Level-2 one-to-many mora candidate table including modern kana, Unicode historical kana and attested phonetic kanji; no semantic conversion or level-3 contextual engine. See JAPANESE_ATEJI_INPUT.md.
+
+SQLite durable imported-dictionary storage is approved; binary dictionary remains rebuildable cache. See SHARED_DICTIONARY_STORAGE.md.
+
+Korean priority: implement KPS 9256 mapping first, retain all four upstream layouts; defer first-enable selector until after the mapping. The selector only applies where Korean is otherwise preselected by system locale.

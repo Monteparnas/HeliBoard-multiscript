@@ -147,3 +147,5 @@ Prefer small, testable changes over a broad rewrite. Audit upstream behavior bef
 - [x] Retain settings-screen consent change and repeatable import control while Disabled.
 
 - [x] Restore inherited `getSpecificallySortedLocales` after CI caught its accidental removal; current source fix awaits an authorized build.
+
+- [x] Verify the existing no-backup policy excludes app database and device-protected data; new imported store explicitly uses credential-protected storage.

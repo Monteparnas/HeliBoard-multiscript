@@ -50,3 +50,17 @@ These are provenance gaps, not grounds to claim either fully human or fully AI a
 |---|---|---|
 | `data/japanese/ateji/Unicode_hentaigana-source.csv` | External CC0 source data, not AI-generated | Imported from snowdrops89/Unicode_hentaigana; raw Unicode hentaigana list. See adjacent README and NINJAL cross-verification requirements. |
 | `data/japanese/ateji/README.md` | AI-assisted documentation | Records upstream URL, CC0 provenance and source-validation caveats. |
+
+
+## AI-assisted shared dictionary implementation — 2026-12-26
+
+| File / area | Provenance classification | Scope / confidence |
+|---|---|---|
+| `app/src/main/java/helium314/keyboard/latin/dictionary/ImportedUserDictionaryStore.java` | AI-generated / AI-assisted fork code | New SQLite durable store for imported provider entries; code authored through AI assistance, owner-approved architecture. |
+| `app/src/main/java/helium314/keyboard/latin/dictionary/SharedUserDictionaryAccess.java` | AI-generated / AI-assisted fork code | New sole provider-access boundary, tri-state consent, read-only import and provider CRUD methods. |
+| `app/src/main/java/helium314/keyboard/latin/dictionary/UserBinaryDictionary.java` | Upstream inherited with AI-assisted fork modification | Loads durable local imports and gates live provider reads; inherited dictionary/cache machinery remains upstream. |
+| `app/src/main/java/helium314/keyboard/latin/dictionary/ExpandableDictionaryUtils.kt` | Upstream inherited with AI-assisted fork modification | Adds persistent per-locale cache invalidation markers; rest of upstream cache bookkeeping remains inherited. |
+| `app/src/main/java/helium314/keyboard/latin/DictionaryFacilitatorImpl.kt` | Upstream inherited with AI-assisted fork modification | Routes learned-word provider writes through consent-gated dictionary layer. |
+| `app/src/main/java/helium314/keyboard/settings/screens/PersonalDictionariesScreen.kt` | Upstream inherited with AI-assisted fork modification | Adds no-default tri-state consent UI and repeatable manual import button. |
+| `app/src/main/java/helium314/keyboard/settings/screens/PersonalDictionaryScreen.kt` | Upstream inherited with AI-assisted fork modification | Removes direct provider access from UI; delegates provider operations to dictionary layer and blocks editor when disabled. |
+| `app/src/test/java/helium314/keyboard/latin/dictionary/ImportedUserDictionaryStoreTest.kt` | AI-generated / AI-assisted fork tests | Tests SQLite persistence/upsert, locale filtering, consent gate and cache invalidation marker. Tests have not yet been executed. |

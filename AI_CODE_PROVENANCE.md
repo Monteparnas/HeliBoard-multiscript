@@ -69,3 +69,12 @@ These are provenance gaps, not grounds to claim either fully human or fully AI a
 | `app/src/main/res/values/strings.xml` | Upstream inherited with AI-assisted fork modification | Adds English resource strings for the shared-dictionary selector/import flow. |
 
 | `app/src/main/java/helium314/keyboard/settings/screens/PersonalDictionaryScreen.kt` | Upstream inherited with AI-assisted fork modification | The refactor removed direct provider access; inherited locale ordering helper was restored after CI exposed its accidental removal. |
+
+
+| File / area | Provenance classification | Scope / confidence |
+|---|---|---|
+| `app/src/main/assets/layouts/main/korean_kps_9256.json` | AI-assisted fork code/data transcription | New separate North Korean KPS 9256 software layout, based on documented key-position sources; source references in LANGUAGE_SUPPORT_MATRIX.md. |
+| `app/src/main/java/helium314/keyboard/event/HangulEventDecoder.kt` | Upstream inherited with AI-assisted fork modification | Adds matching hardware key map using compatibility jamo for existing HangulCombiner. |
+| `app/src/main/res/xml/method.xml` | Upstream inherited with AI-assisted fork modification | Adds distinct `ko-KP` subtype; existing Korean subtypes remain. |
+| `app/src/main/res/values/strings.xml` | Upstream inherited with AI-assisted fork modification | Adds KPS 9256 subtype label. |
+| `app/src/test/java/helium314/keyboard/event/Kps9256LayoutTest.kt` | AI-generated / AI-assisted fork tests | Tests keymap parity, software layout JSON and Hangul composition sample; not executed. |

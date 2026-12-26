@@ -98,6 +98,22 @@ public final class ImportedUserDictionaryStore extends SQLiteOpenHelper {
         return imported;
     }
 
+    /** Uses the exact locale predicate shared with Android provider queries. */
+    public synchronized List<Entry> getEntries(String providerSelection, String[] args) {
+        ArrayList<Entry> result = new ArrayList<>();
+        String selection = providerSelection == null ? "locale = ''"
+                : providerSelection.replace("locale is NULL", "locale = ''");
+        try (Cursor cursor = getReadableDatabase().query(TABLE,
+                new String[] { "locale", "word", "shortcut", "frequency", "imported_at" },
+                selection, args, null, null, "word COLLATE BINARY")) {
+            while (cursor.moveToNext()) {
+                result.add(new Entry(cursor.getString(0), cursor.getString(1), cursor.getString(2),
+                        cursor.getInt(3), cursor.getLong(4)));
+            }
+        }
+        return result;
+    }
+
     /** Returns entries usable for this locale; global entries are always included. */
     public synchronized List<Entry> getEntries(Locale locale, boolean includeLanguageFallback) {
         ArrayList<Entry> result = new ArrayList<>();

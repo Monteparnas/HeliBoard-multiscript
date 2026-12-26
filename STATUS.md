@@ -136,3 +136,7 @@ The test workflow requires Robolectric runtime dependencies to execute the Andro
 - [ ] Cross-check all readings, cross-uses and source-character relationships against NINJAL/CODH.
 - [ ] Add attested phonetic-kanji options from scholarly/manuscript sources; do not infer them from modern readings alone.
 - [ ] Generate the runtime mora candidate table only after source review.
+
+
+### Durable cache invalidation refinement — 2026-12-26
+The SQLite import path now persists a `.needs_update` marker for each existing locale-specific user dictionary cache. `ExpandableDictionaryUtils` skips marked caches at startup and clears each marker only after that cache is rebuilt. This prevents process death between import and rebuild from losing the cache refresh request. A Robolectric test was added; execution remains pending.

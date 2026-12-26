@@ -7,7 +7,7 @@ package helium314.keyboard.latin
 
 import android.Manifest
 import android.content.Context
-import android.provider.UserDictionary
+import helium314.keyboard.latin.dictionary.SharedUserDictionaryAccess
 import helium314.keyboard.keyboard.Keyboard
 import helium314.keyboard.keyboard.emoji.SupportedEmojis
 import helium314.keyboard.latin.DictionaryFacilitator.DictionaryInitializationListener
@@ -444,7 +444,7 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
                 // adding can throw IllegalArgumentException: Unknown URL content://user_dictionary/words
                 // https://stackoverflow.com/q/41474623 https://github.com/AnySoftKeyboard/AnySoftKeyboard/issues/490
                 // apparently some devices don't have a dictionary? or it's just sporadic hiccups?
-                runCatching { UserDictionary.Words.addWord(userDict.mContext, word, 250, null, dictionaryGroup.locale) }
+                runCatching { SharedUserDictionaryAccess.addProviderWord(userDict.mContext, word, 250, null, dictionaryGroup.locale) }
             }
         }
     }

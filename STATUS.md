@@ -144,3 +144,12 @@ The SQLite import path now persists a `.needs_update` marker for each existing l
 
 ### First-use shared dictionary selector — 2026-12-26
 The tri-state consent choice is now surfaced in the final step of `WelcomeWizard` whenever consent remains UNSET. It has no preselected option and the wizard's Finish action is withheld until the user saves an explicit Enabled or Disabled choice. The Personal Dictionaries settings screen also exposes the same choice for later changes and the repeatable import button while Disabled. The import surface has no focused text editor; its search control is hidden until explicitly opened. Build and device validation pending.
+
+
+## CI regression and correction — 2026-12-26
+
+- Push-triggered debug APK run `52019813816` and test run `52019813822` both failed during Kotlin compilation at `PersonalDictionaryScreen.kt:184`: `getSpecificallySortedLocales` was unresolved. This was introduced by the refactor removing the old provider helpers; the locale-ordering helper was inadvertently removed with them.
+- The inherited `getSpecificallySortedLocales` helper was restored in commit `316dec3b76700b55572a3964eac20abf10a93540` without restoring direct provider access.
+- The current source after that restoration and subsequent cache-gate refinements has not been built. Do not treat the correction as verified. Later push-triggered runs at commit `3bcd05899f50a9e3ae6091766a2563cb7804e073` were still running at the last inspection and target the pre-fix source.
+- This failure is a real fork-introduced compile regression; it is not a Maven Central 429. No unit tests reached execution.
+- Future source commits use `[skip ci]` to avoid accidental automatic workflow runs unless the owner explicitly authorizes CI. The workflows themselves have not been modified.

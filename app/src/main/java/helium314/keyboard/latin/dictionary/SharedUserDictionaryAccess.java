@@ -83,7 +83,7 @@ public final class SharedUserDictionaryAccess {
         if (!isUserUnlocked(context)) throw new IllegalStateException("Unlock the device before importing");
         List<ImportedUserDictionaryStore.Entry> entries = readProvider(context, null, null);
         int count = ImportedUserDictionaryStore.getInstance(context).importEntries(entries);
-        ExpandableDictionaryUtils.INSTANCE.setNeedsUpdate(UserBinaryDictionary.NAME);
+        ExpandableDictionaryUtils.INSTANCE.setNeedsUpdate(context, UserBinaryDictionary.NAME);
         return count;
     }
 

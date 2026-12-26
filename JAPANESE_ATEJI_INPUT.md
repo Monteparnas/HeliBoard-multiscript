@@ -84,6 +84,7 @@ Unicode 18's character charts describe Kana Supplement and Kana Extended-A as co
 - National Institute for Japanese Language and Linguistics (NINJAL), Hentaigana character-shape database: https://cid.ninjal.ac.jp/hentaiganaDB/ (groups historical forms by phonetic value, source character and Unicode; links individual glyphs to source materials).
 - NINJAL, Academic Hentaigana list: https://cid.ninjal.ac.jp/kana/list/ (phonetic value, 字母, Unicode and notes; the official list includes cross-use notes such as characters also used for another kana value).
 - CODH, Unicode Hentaigana list: https://codh.rois.ac.jp/char-shape/hentaigana/ (286 encoded variants grouped by modern hiragana and source character).
+- CC0 source CSV imported into `data/japanese/ateji/Unicode_hentaigana-source.csv` from https://github.com/snowdrops89/Unicode_hentaigana; provenance and cross-check rules are in `data/japanese/ateji/README.md`.
 - Kotobank / 日本大百科全書, 「仮名」: https://kotobank.jp/word/仮名-45691
 - Kotobank / 世界大百科事典, 「万葉仮名」: https://kotobank.jp/word/万葉仮名-636777
 
@@ -104,3 +105,8 @@ Unicode 18's character charts describe Kana Supplement and Kana Extended-A as co
 - No automatic word-level interpretation.
 - No model-generated guesswork to fill missing historical values.
 - No claim that the initial curated table is exhaustive until its source coverage has been audited.
+
+
+## Initial source-data milestone
+
+The raw CC0 Unicode hentaigana CSV has been added under `data/japanese/ateji/`. It contains the kana reading, 字母, Unicode code point and notes. It is a research input, not yet the runtime mapping. Cross-check against the NINJAL list before accepting ambiguous/multiple readings; the 字母 field is provenance, not automatically a verified phonetic-kanji candidate. The runtime table must include only evidence-supported mora associations and preserve all documented cross-uses.

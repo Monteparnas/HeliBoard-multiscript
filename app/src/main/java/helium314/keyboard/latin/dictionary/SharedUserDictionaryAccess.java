@@ -149,6 +149,12 @@ public final class SharedUserDictionaryAccess {
         UserDictionary.Words.addWord(context, word, frequency, shortcut, locale);
     }
 
+    public static void deleteProviderEntryById(Context context, long id) {
+        if (!isSharingEnabled(context) || !isUserUnlocked(context) || id <= 0) return;
+        context.getContentResolver().delete(UserDictionary.Words.CONTENT_URI,
+                UserDictionary.Words._ID + "=?", new String[] { Long.toString(id) });
+    }
+
     public static void deleteProviderEntry(Context context, ProviderEntry entry, Locale locale) {
         if (!isSharingEnabled(context) || !isUserUnlocked(context) || entry == null) return;
         String selection = UserDictionary.Words._ID + "=?";

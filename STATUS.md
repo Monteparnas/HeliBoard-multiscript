@@ -40,7 +40,7 @@
 
 ### Owner-confirmed requirements and current implementation status
 - **Korean:** retain all four upstream layouts. Research confirms a separate North Korean-standard two-set layout is necessary because its Hangul key positions differ from the South Korean standard. No North Korean mapping has been implemented yet; the exact standard identifier needs reconciliation against the original document before being embedded in UI/source.
-- **Shared Android User Dictionary:** first-enable selector with no default; all provider communication gated; separate repeatable, read-only import button appears only while sharing is disabled. Design is documented but not implemented.
+- **Shared Android User Dictionary:** first-enable selector with no default; all provider communication gated; separate repeatable, read-only import button appears only while sharing is disabled. Design is documented but not implemented. A source inspection found that the local binary dictionary is a rebuildable cache and `PersonalDictionaryScreen` directly reads/adds/deletes provider entries. A durable app-owned import store is therefore required; the import button must be on a separate no-input surface, and both provider paths must obey the gate.
 - **Feature retention:** no upstream features removed. Optional features remain in scope for preservation.
 - **Package visibility:** wildcard IME query and launcher query were traced to their upstream issue/call sites. Both remain unchanged pending compatibility verification.
 - **Identity and distribution:** keep app name and ID. Use GitHub Actions artifacts; GitHub Releases may follow. Google Play is excluded; F-Droid remains aspirational.

@@ -647,6 +647,7 @@ language, hence "No language". -->
     <string name="shared_user_dictionary_import">Import shared dictionary</string>
     <string name="shared_user_dictionary_imported_count">Imported %1$d entries.</string>
     <string name="shared_user_dictionary_import_failed">Import failed: %1$s</string>
+    <string name="shared_user_dictionary_disabled_editor">Shared Android User Dictionary access is disabled. Enable it in Personal Dictionaries settings to manage provider entries.</string>
     <!-- The label of the button that finishes the setup wizard. -->
     <string name="setup_finish_action">Finished</string>
     <!-- Option to show setup wizard icon. Legacy setting only displayed for Android 9 and older. -->

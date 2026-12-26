@@ -158,3 +158,7 @@ The owner clarified the device behavior as an immediate full reboot, not merely 
 
 ### F-014 — Compile regression discovered and corrected in source, not yet verified
 The refactor of `PersonalDictionaryScreen.kt` accidentally removed the inherited `getSpecificallySortedLocales` helper while replacing direct provider access. CI runs 52019813816 and 52019813822 failed at line 184 with unresolved reference. The helper was restored in commit 316dec3b76700b55572a3964eac20abf10a93540. No current build has verified the restoration; no unit tests executed. Keep this finding open until a later authorized build succeeds.
+
+
+### F-015 — KPS 9256 layout added; selector deferred
+The fork now contains `korean_kps_9256.json`, a `ko-KP` subtype, and hardware mapping in `HangulEventDecoder`. All four upstream Korean layouts remain unchanged. The mapping is cross-checked against Korean technical analysis and the independent OHI implementation; the official original standard has not yet been obtained. Automated tests were added but not executed. The conditional first-enable selector is intentionally deferred until after layout validation and applies only where Korean would otherwise be system-preselected.

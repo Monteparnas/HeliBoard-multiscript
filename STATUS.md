@@ -168,3 +168,7 @@ The tri-state consent choice is now surfaced in the final step of `WelcomeWizard
 - Added `Kps9256LayoutTest.kt`: verifies all 26 hardware letter mappings, shifted values, software layout JSON parity, and the KPS sequence `dPfkrshq` composing to `예닐곱`.
 - Tests have not been executed. The current workflow runs predate the later source fixes and this KPS addition; no new workflow was manually dispatched or rerun.
 - Selector intentionally deferred: after layout validation, add it only for devices where Korean would otherwise be system-preselected. On devices with another language already selected, enabling Korean should lead to an explicit layout choice. The inherited first-subtype fallback remains a pending issue for Korean-locale devices; do not claim Dubeolsik default handling is resolved yet.
+
+
+## Current bug assessment — 2026-12-26
+No confirmed application bug is established. The device restart is an unconfirmed and currently improbable application fault: KISS Recent/Overview can independently cause the same complete reboot; initial keyboard enabling succeeds; normal Android Settings selection of the already-enabled keyboard succeeds. Keep a diagnostic pipeline ready, but it is not a blocker for backlog work. No activation code was changed.

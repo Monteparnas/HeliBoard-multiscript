@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-26  
 **Working branch:** `workbench/multiscript-foundation`  
 **Default branch:** `main` (untouched)  
-**Latest repository commit:** `537d716b91fccb7fa2a25f0443fb26a847f0413a` (documentation-only updates)  
+**Documentation:** refreshed 2026-12-26; commits after the latest source-validation commit are documentation-only.  
 **Latest source-validation commit:** `dec0b75d24703ac4259846c238c8956fc57dec17`  
 **Project specification:** Approved working specification; scope clarified 2026-12-26.
 

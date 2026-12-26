@@ -33,14 +33,13 @@ These are owner reports, not independently reproduced. Do not assume “restart�
 
 ### Expansion
 - Trace entry creation → persistence → matching → separator handling → InputConnection commit → suggestion generation/strip display.
-- The current implementation is commit-time: InputLogic.commitTyped() invokes commitTextExpansionIfPresent(); this is not a suggestion-strip candidate provider.
-- Distinguish a code defect from an unresolved product contract. Ask whether the intended behavior is suggestion candidate, automatic expansion on separator, or both; do not silently change semantics.
+- The original automatic separator commitment works. The owner has authorized a default high-priority suggestion candidate, with automatic commitment as an alternate setting. Initial implementation is in TextExpansionStore, TextExpansionsScreen and InputLogic; review candidate ordering, manual selection, separator-without-selection and autocorrection suppression. Do not reopen the product decision.
 - Preserve exact case-sensitive complete-token matching and separator-triggered behavior.
 
 ### Japanese
 - Verify the current converter's coverage and known edge cases against Japanese romanization conventions.
 - Distinguish kana composition from kanji conversion. Do not claim a Man'yōgana prototype proves modern kana-kanji conversion.
-- Assess a historical Man'yōgana candidate mode only as a separate proposal.
+- Implement the approved Ateji layout as a Level-2 one-to-many mora candidate table; include modern kana, Unicode-encoded hentaigana/other historical kana and attested phonetic kanji. Do not implement semantic/contextual conversion or level-3 historical orthography. See JAPANESE_ATEJI_INPUT.md.
 
 ### CI
 - Unit-test workflow run #22 failed during dependency resolution with HTTP 429 for org.robolectric:nativeruntime-dist-compat:1.0.18 after Kotlin/Java compilation. No assertion failure was reported.
@@ -80,3 +79,8 @@ Japanese work is now specified as an Ateji layout: Level-2 one-to-many mora cand
 SQLite durable imported-dictionary storage is approved; binary dictionary remains rebuildable cache. See SHARED_DICTIONARY_STORAGE.md.
 
 Korean priority: implement KPS 9256 mapping first, retain all four upstream layouts; defer first-enable selector until after the mapping. The selector only applies where Korean is otherwise preselected by system locale.
+
+
+## Implementation status update — 2026-12-26
+
+Initial expansion suggestion and SQLite shared-dictionary code has been committed, but no CI build or tests have been run on these changes. Source review should verify that every provider access path goes through SharedUserDictionaryAccess. The Ateji implementation remains a source-curation and layout task. The Korean selector is deferred until after KPS 9256 mapping and only applies when the system locale would otherwise preselect Korean.

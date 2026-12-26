@@ -693,6 +693,15 @@
         android:isAsciiCapable="false"
     />
     <subtype android:icon="@drawable/ic_ime_switcher"
+        android:label="@string/subtype_generic_kps_9256"
+        android:subtypeId="0x92560001"
+        android:imeSubtypeLocale="ko_KP"
+        android:languageTag="ko-KP"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=MAIN:korean_kps_9256,CombiningRules=hangul,SupportTouchPositionCorrection,EmojiCapable"
+        android:isAsciiCapable="false"
+    />
+    <subtype android:icon="@drawable/ic_ime_switcher"
         android:label="@string/subtype_generic"
         android:subtypeId="0x2e391c04"
         android:imeSubtypeLocale="ky"

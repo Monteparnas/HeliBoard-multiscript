@@ -140,3 +140,5 @@ Prefer small, testable changes over a broad rewrite. Audit upstream behavior bef
 
 - [x] Import initial CC0 Unicode hentaigana source table for Ateji curation.
 - [ ] Cross-check raw hentaigana rows against NINJAL and build verified mora candidate data.
+
+- [x] Persist per-locale cache invalidation markers so app process death cannot discard an import-triggered rebuild request.

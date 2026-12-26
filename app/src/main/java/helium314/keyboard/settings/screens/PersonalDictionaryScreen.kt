@@ -47,7 +47,7 @@ fun PersonalDictionaryScreen(
 ) {
     val context = LocalContext.current
     if (!SharedUserDictionaryAccess.isSharingEnabled(context)) {
-        Text("Shared Android User Dictionary access is disabled. Enable it in the Personal Dictionaries settings to manage provider entries.")
+        Text(stringResource(R.string.shared_user_dictionary_disabled_editor))
         return
     }
     val words = getAll(locale, context)

@@ -159,3 +159,12 @@ The tri-state consent choice is now surfaced in the final step of `WelcomeWizard
 - AndroidManifest.xml has `android:allowBackup="false"`; both `backup_rules.xml` and `data_extraction_rules.xml` exclude database, file, shared-preference and device-protected domains. The imported SQLite database is therefore excluded from cloud backup/device transfer by the existing policy.
 - The new store explicitly uses `createCredentialProtectedStorageContext()` on Android N+ rather than inheriting the app's `defaultToDeviceProtectedStorage=true` setting. Personal imported entries are credential-encrypted and unavailable until unlock; keyboard initialization catches the locked-storage case.
 - Provider API calls found in the current refactor are centralized in `SharedUserDictionaryAccess.java`. UI and facilitator paths delegate to it; `UserBinaryDictionary` calls its gated dictionary-layer API.
+
+
+## Korean KPS 9256 source implementation — 2026-12-26
+
+- Added `app/src/main/assets/layouts/main/korean_kps_9256.json` (10/9/7 key rows), a separate `ko-KP` subtype in `method.xml`, a subtype label, and a corresponding hardware mapping in `HangulEventDecoder.kt`.
+- The mapping matches the Korean technical transcription and independent OHI map. It is encoded as compatibility jamo because the existing `HangulCombiner` uses compatibility consonants for both initial and final positions. No existing Korean layout was edited or removed.
+- Added `Kps9256LayoutTest.kt`: verifies all 26 hardware letter mappings, shifted values, software layout JSON parity, and the KPS sequence `dPfkrshq` composing to `예닐곱`.
+- Tests have not been executed. The current workflow runs predate the later source fixes and this KPS addition; no new workflow was manually dispatched or rerun.
+- Selector intentionally deferred: after layout validation, add it only for devices where Korean would otherwise be system-preselected. On devices with another language already selected, enabling Korean should lead to an explicit layout choice. The inherited first-subtype fallback remains a pending issue for Korean-locale devices; do not claim Dubeolsik default handling is resolved yet.

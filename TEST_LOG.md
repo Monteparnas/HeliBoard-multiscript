@@ -18,11 +18,11 @@
 | ID | Test | Result | Evidence / limits |
 |---|---|---|---|
 | T-001 | Install and launch debug APK | PASS (owner report) | Owner is currently typing from the installed APK. Exact install path/device build not recorded. |
-| T-002 | Enable keyboard from setup flow | FAIL (owner report) | Choosing “make this keyboard active” causes the phone to restart. Not yet classified as full reboot vs process/UI crash. |
-| T-003 | Android Recent/Overview navigation independent of keyboard setup | FAIL (owner report) | Same reported restart occurs when pressing Recent/Overview. This predates/exists independently of the setup action according to owner; cause unknown. |
+| T-002 | Enable keyboard from setup flow | INCONCLUSIVE (owner report; low-confidence anomaly) | Owner clarified that the phone instantly goes black and boots from zero, but the same rare full reboot is triggered by the unsupported Recent/Overview button in KISS Launcher. Enabling the keyboard itself works; only the transition to active through the wizard appears associated. No evidence currently establishes an app defect. Do not count as a confirmed bug. |
+| T-003 | KISS Launcher Recent/Overview unsupported control | INCONCLUSIVE (owner report; likely device/launcher interaction) | KISS UI does not support the Recent/Overview button; it usually does nothing, but occasionally triggers an immediate complete reboot. The wizard symptom is identical. Treat as a competing device-level explanation, not a confirmed application bug. |
 | T-004 | Create/configure text expansion | PASS (owner report) | Setup works. No detailed trigger/output sample recorded. |
 | T-005 | Export expansion JSON | PASS (owner report) | Export works. Import, round-trip, malformed files and duplicate semantics not yet reported. |
-| T-006 | Expansion appears as suggestion while typing | FAIL (owner report) | It does not appear among suggestions. Source inspection shows current expansion hook is commit-time, not a suggestion-strip provider. Product expectation needs owner decision. |
+| T-006 | Expansion appears as suggestion while typing | FEATURE CHANGE AUTHORIZED | Original behavior is separator-triggered commitment and works. Owner now requires a high-priority selectable suggestion by default, with a setting to switch to automatic commitment. Implementation has begun; build/device validation pending. |
 | T-007 | Japanese romaji-to-hiragana | PASS (owner report) | Basic use works. Edge cases, candidate behavior and editor compatibility remain untested. |
 | T-008 | Maven Central unit-test workflow | BLOCKED | Run #22 failed at dependency resolution with HTTP 429 for org.robolectric:nativeruntime-dist-compat:1.0.18. Kotlin/Java compilation completed; no assertion failure was reported. |
 
@@ -169,10 +169,50 @@ Switch between Japanese and English, then Greek/Cyrillic/Arabic/Hebrew and Korea
 
 **Failure points:** Maven Central 429; dependency checksum or resolution failure; Kotlin/Java compile error; Robolectric runtime failure; flaky test; test assertion failure; APK build failure; permission audit failure; missing/expired artifact; artifact built from a different commit than claimed.
 
-## Open questions / owner decisions
-1. Expansion UI: suggestion candidate, automatic separator-triggered replacement, or both?
-2. Man'yōgana: approve research/prototype as a distinct historical input mode, or defer?
-3. Durable dictionary store: approve design work after architecture review, or defer pending other priorities?
+## Owner decisions (2026-12-26)
+- Expansion: default to a high-priority selectable suggestion; offer automatic separator-triggered commitment as an explicit alternate mode.
+- Japanese Ateji: Level-2 one-to-many mora candidate table, including modern kana, Unicode-encoded historical/variant kana and attested phonetic kanji. No semantic/contextual conversion or level-3 historical orthography engine.
+- Shared dictionary persistence: implement app-owned SQLite durable storage; binary dictionary remains rebuildable cache.
+- Device restart: no confirmed bug; keep a low-priority diagnosis pipeline and proceed with backlog.
+- Korean: implement KPS 9256 mapping first; defer first-enable selector until after layout implementation. Selector only applies where Korean is the system-preselected/default locale; otherwise Korean layout selection is an explicit layout choice when enabled.
 
 ## Evidence discipline
 Record exact build/run/commit, test app and editor, input sequence, expected result, actual result, reproduction count, collateral effects, logs and confidence. Mark untested cases as pending. Never convert an owner-reported observation into an independently verified result.
+
+
+## Owner clarification — 2026-12-26 evening
+
+The owner clarified that the device symptom is an immediate full reboot: screen goes black and initialization starts from zero. KISS UI does not support the Recent/Overview control; it usually does nothing, but occasionally triggers the same complete reboot. On the keyboard setup wizard, enabling the keyboard succeeds; the subsequent make-active transition appears to trigger the same event and the active change does not complete. Regular Android channels can make the already-enabled keyboard active successfully. The reset is therefore unconfirmed as an application defect and currently considered improbable, but not discarded.
+
+### Updated test classification
+- No confirmed application bugs from the current device report.
+- T-002/T-003 remain INCONCLUSIVE anomalies, not confirmed failures.
+- Expansion commitment is confirmed working by owner; the requested suggestion mode is a new approved feature, not a bug fix.
+- Japanese romaji-to-hiragana basic operation is PASS by owner report.
+
+### New test battery — expansion suggestion mode
+- Exact trigger match shows exactly one expansion candidate immediately after the typed trigger; trigger remains visible.
+- Candidate outranks ordinary dictionary candidates but does not replace the typed-word slot or corrupt candidate order.
+- Selecting candidate replaces only the composing trigger with exact output; separator/autospace behavior remains correct.
+- Pressing separator without selecting commits the original trigger unchanged in suggestion mode, even if it is a dictionary word or ordinary autocorrection candidate.
+- Nonmatching case, substring, prefix, cursor-middle, URL/email/password and unsupported editor contexts do not show candidate.
+- Switching to automatic commitment restores separator-triggered replacement; switching back restores suggestion behavior. Preference persists across app restart and subtype/editor changes.
+- Output equal to trigger, duplicate output candidate, empty trigger store, removed/edited trigger, malformed store and slow InputConnection are safe.
+- Suggestion mode must not suppress ordinary dictionary suggestions for unrelated words or predictions; must not alter gesture, batch, recorrection, application completions, clipboard suggestions, emoji search or punctuation suggestions.
+
+### New test battery — Ateji candidate mode
+- Every mora key has modern hiragana first and modern katakana included where defined; historical candidates only where attested.
+- Unicode output round-trips exactly, including supplementary-plane characters and multi-code-point sequences.
+- No semantic lookup, lexical segmentation, POS/context conversion or model ranking occurs.
+- Candidate selection emits only selected character(s); switching candidate does not change the mora sequence.
+- Backspace deletes one mora; selection/cursor movement and editor changes preserve composing state.
+- Unsupported or uncertain historical values are not silently invented; source/provenance is traceable per candidate.
+- Test glyph rendering/font fallback across Android devices; missing glyph must not silently emit a replacement character.
+
+### New test battery — SQLite imported dictionary store
+- Tri-state consent: UNSET, ENABLED, DISABLED; no default selection and no provider access before explicit choice.
+- Disabled normal typing/cache init causes zero provider queries; manual import causes read-only provider query only from dictionary layer.
+- Import is repeatable/idempotent; transaction rollback preserves old rows; cursor closes on every exit path.
+- Imported entries survive process death, app restart, cache deletion/rebuild and upgrade; active cache refresh is verified.
+- Clearing app-owned imports never deletes provider source entries; backup/Direct Boot behavior is verified.
+- No provider communication from keyboard input/UI outside dictionary layer.

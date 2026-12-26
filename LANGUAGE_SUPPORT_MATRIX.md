@@ -49,7 +49,7 @@ HeliBoard currently exposes four Korean mappings:
 3. **Sebeolsik 390 (korean_sebeolsik_390) — 세벌식 390, three-set.** Initial consonants, vowels and final consonants are represented as distinct key groups. Its symbol arrangement is designed to retain much of the familiar QWERTY punctuation/symbol placement in Korean mode, but some final clusters require sequences rather than a single dedicated key.
 4. **Sebeolsik Final (korean_sebeolsik_final) — 세벌식 최종, three-set.** Another three-set layout. It provides all 27 final-consonant forms on the keyboard, while its number and symbol arrangement differs from 390.
 
-**No Korean layout is to be selected as the universal default.** Retain all four current mappings. A user must be able to choose among the mappings, and the North Korean standard must be available as its own separately named and selectable layout.
+**No Korean layout is to be selected as the universal default.** Retain all four current mappings. A user must be able to choose among the mappings, and the North Korean standard must be available as its own separately named and selectable layout. On first Korean enablement, if no Korean layout preference exists, require an explicit selection among all available Korean layouts; do not let resource order silently choose Dubeolsik. The current source has an implicit first-layout fallback: `method.xml` lists `korean` first and `SubtypeSettings.getDefaultEnabledSubtypes()` selects the first subtype for a system locale. This must be changed. Do not simply move KPS 9256 to the first position.
 
 ### North Korean standard: distinct two-set mapping
 
@@ -100,7 +100,7 @@ Implementation requirements:
 - Verify every unshifted/shifted jamo assignment, punctuation/symbol placement and any special input sequence.
 - Preserve QWERTY Latin positions only where the source standard confirms them.
 - Feed the correct jamo categories into the existing Hangul composition engine; test initial/medial/final behavior, compound vowels, tense consonants, final clusters and resyllabification.
-- Give the layout a distinct name identifying the North Korean standard, without implying it is the sole or default Korean layout.
+- Give the layout a distinct name identifying the North Korean standard, without implying it is the sole or default Korean layout.\n- Add an explicit first-use Korean layout selector with no preselected option; persist the user's choice and do not silently fall back to Dubeolsik.
 - Retain the four existing upstream mappings and their behavior.
 - Compare actual key positions side by side with the South Korean KS X 5002 arrangement and validate with speakers familiar with the respective standards.
 

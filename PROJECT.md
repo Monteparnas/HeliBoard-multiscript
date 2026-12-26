@@ -51,21 +51,22 @@ The feature starts with an empty store: no built-in or sample trigger/output pai
 
 **Matching rule is fixed for the current prototype:** exact match, case-sensitive, and separator-triggered. Do not introduce case folding, normalization, fuzzy matching, prefix matching, partial-token matching or implicit expansion. The trigger must match the complete token and expansion occurs only when a separator is committed. Keep this behavior unchanged unless the owner explicitly revises it.
 
-Expansion precedence remains above ordinary suggestions/autocorrection. Preserve the output exactly as stored; test punctuation, whitespace, cursor position, composing text and multi-word output without weakening the matching rule.
+Expansion presentation defaults to a high-priority selectable suggestion immediately after the typed trigger. The trigger remains visible for confirmation. Selecting the candidate substitutes the configured output; pressing a separator without selecting commits the trigger unchanged and suppresses ordinary autocorrection for that exact trigger. A setting switches to the existing automatic separator-triggered commitment mode. Preserve output exactly as stored; test punctuation, whitespace, cursor position, composing text and multi-word output without weakening the matching rule.
 
 ### 4.3 Script and input modes
 
 Treat input methods as distinct technical classes:
 - **Direct Unicode layouts:** Greek, Cyrillic and other alphabetic scripts.
 - **RTL-aware direct layouts:** Arabic and Hebrew, including cursor and bidirectional-text behavior.
-- **Transliteration/composition:** Japanese (kana/romaji composition; kanji conversion is a separate substantial feature).
+- **Transliteration/composition:** Japanese romaji-to-hiragana composition.
+- **Mora candidate input:** Japanese Ateji layout: a Level-2 one-to-many table mapping each mora to modern kana and attested historical sound-writing candidates. This is direct sound delivery, not semantic kanji conversion or a contextual historical orthography engine. See `JAPANESE_ATEJI_INPUT.md`.
 - **Syllable composition:** Korean Hangul composition, including correct handling of initial, medial and final jamo.
 - **National layout variants:** separate layouts where the key mapping or input conventions differ by national standard.
 
 For Korean:
 - Retain all four existing upstream mappings: Korean/Dubeolsik, Korean Phonetic, Sebeolsik 390 and Sebeolsik Final.
 - Add a separate North Korean-standard two-set keyboard mapping.
-- Do not designate the South Korean Dubeolsik layout as a universal or preselected default. When Korean input is first enabled and no layout choice has been saved, require an explicit selection among the available Korean layouts; do not silently choose the first resource subtype.
+- Do not designate the South Korean Dubeolsik layout as a universal or preselected default. Implement KPS 9256 first while retaining all four upstream mappings. After the mapping exists, add an explicit first-enable selector only for devices whose system locale would otherwise preselect Korean; no option may be preselected. When another language is already preselected, adding Korean is an explicit layout choice and the user chooses the desired Korean layout at that point.
 - Compare all layouts against source documentation; do not assume the existing alternatives are country-neutral or equivalent.
 - Use the existing Hangul composition engine where it correctly supports the additional mapping; validate emitted jamo categories and composition.
 
@@ -80,7 +81,7 @@ Shared User Dictionary integration is optional, but the user must explicitly cho
 - The app-owned dictionary layer is the only component that opens communication with the Android shared User Dictionary. The keyboard continues to use this dictionary layer regardless of the sharing choice; do not add a second provider path from the keyboard or UI.
 - When sharing is enabled, the dictionary layer may read the shared dictionary as part of normal dictionary operation, according to the existing architecture.
 - When sharing is disabled, close the provider communication gate. Do not reroute keyboard operations or disable the app-owned dictionary.
-- The existing binary dictionary file is a rebuildable cache, not the durable source of truth for imported entries. Persist imported entries in app-owned storage independent of that cache, and repopulate the cache from the app-owned store when it is recreated. The shared-provider gate must not be conflated with the separate upstream personalized-dictionary enable/disable preference.
+- The existing binary dictionary file is a rebuildable cache, not the durable source of truth for imported entries. Persist imported entries in an app-private SQLite database independent of that cache, and repopulate/refresh the cache from the app-owned store when it is recreated. The implementation design is in `SHARED_DICTIONARY_STORAGE.md`. The shared-provider gate must not be conflated with the separate upstream personalized-dictionary enable/disable preference.
 - Only while sharing is disabled, show a distinct **Import shared dictionary** button in a dedicated no-input screen/section. It is not a typing field or an automatic migration prompt. Do not place the import action inside a text-entry flow.
 - Pressing that button briefly opens the read gate, reads and copies shared entries into the app's own dictionary using the existing copying mechanism, then closes the gate. It must not write to or modify the shared dictionary.
 - The import button remains available whenever sharing is disabled; it is not a one-time-only control. Repeated use must be safe and must not create uncontrolled duplicates. The import action must read the provider, persist a durable app-owned copy, update/rebuild the local binary cache as needed, and then close the provider gate.

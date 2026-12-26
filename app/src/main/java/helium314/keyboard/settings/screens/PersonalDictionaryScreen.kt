@@ -45,7 +45,12 @@ fun PersonalDictionaryScreen(
     onClickBack: () -> Unit,
     locale: Locale?
 ) {
-    val words = getAll(locale, LocalContext.current)
+    val context = LocalContext.current
+    if (!SharedUserDictionaryAccess.isSharingEnabled(context)) {
+        Text("Shared Android User Dictionary access is disabled. Enable it in the Personal Dictionaries settings to manage provider entries.")
+        return
+    }
+    val words = getAll(locale, context)
     var selectedWord: Word? by remember { mutableStateOf(null) }
     SearchScreen(
         onClickBack = onClickBack,

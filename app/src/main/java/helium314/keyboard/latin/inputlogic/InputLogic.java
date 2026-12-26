@@ -1733,7 +1733,7 @@ public final class InputLogic {
             suggestedWords -> {
                 SuggestedWordInfo typedWordInfo = new SuggestedWordInfo(
                     typedWordString, "", SuggestedWordInfo.MAX_SCORE, SuggestedWordInfo.KIND_TYPED,
-                    Dictionary.DICTIONARY_USER_TYPED, SuggestedWordInfo.NOT_AN_INDEX, SuggestedWordInfo.NOT_A_CONFIDENCE, null
+                    Dictionary.DICTIONARY_HARDCODED, SuggestedWordInfo.NOT_AN_INDEX, SuggestedWordInfo.NOT_A_CONFIDENCE, null
                 );
                 // Show new suggestions if we have at least one. Otherwise keep the old
                 // suggestions with the new typed word. Exception: if the length of the
@@ -1789,7 +1789,9 @@ public final class InputLogic {
         ArrayList<SuggestedWordInfo> suggestions = new ArrayList<>(words.getSuggestedWordInfoList());
         if (suggestions.isEmpty() || suggestions.get(0).getKind() != SuggestedWordInfo.KIND_TYPED)
             return words;
-        suggestions.removeIf(info -> info.getWord().equals(expansion));
+        for (int index = suggestions.size() - 1; index >= 0; index--) {
+            if (suggestions.get(index).getWord().equals(expansion)) suggestions.remove(index);
+        }
         SuggestedWordInfo expansionInfo = new SuggestedWordInfo(
                 expansion, "", SuggestedWordInfo.MAX_SCORE, SuggestedWordInfo.KIND_HARDCODED,
                 Dictionary.DICTIONARY_USER_TYPED, SuggestedWordInfo.NOT_AN_INDEX,

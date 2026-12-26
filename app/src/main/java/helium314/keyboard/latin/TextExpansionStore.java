@@ -25,6 +25,7 @@ import java.util.List;
 public final class TextExpansionStore {
     private static final String PREFS_NAME = "multiscript_text_expansions";
     private static final String KEY_ENTRIES = "entries";
+    private static final String KEY_SUGGESTION_MODE = "suggestion_mode";
 
     private TextExpansionStore() {}
 
@@ -47,6 +48,18 @@ public final class TextExpansionStore {
             if (userManager != null && !userManager.isUserUnlocked()) return null;
         }
         return storageContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+    }
+
+    /** Suggestions are the default so a trigger is never silently replaced. */
+    public static synchronized boolean isSuggestionMode(Context context) {
+        SharedPreferences prefs = preferences(context);
+        return prefs == null || prefs.getBoolean(KEY_SUGGESTION_MODE, true);
+    }
+
+    public static synchronized void setSuggestionMode(Context context, boolean enabled) {
+        SharedPreferences prefs = preferences(context);
+        if (prefs == null) throw new IllegalStateException("Text expansions are available after the device is unlocked");
+        prefs.edit().putBoolean(KEY_SUGGESTION_MODE, enabled).apply();
     }
 
     public static synchronized List<Entry> getAll(Context context) {

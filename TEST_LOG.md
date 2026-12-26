@@ -249,3 +249,5 @@ The owner clarified that the device symptom is an immediate full reboot: screen 
 | Later push-triggered runs `52020375248` / `52020375242` | IN PROGRESS at last check | Target source commit `3bcd05899f50a9e3ae6091766a2563cb7804e073`, which predates the locale-helper restoration. They do not validate current branch head. |
 
 The missing inherited locale-ordering helper was restored in `316dec3b76700b55572a3964eac20abf10a93540`. Current source after this fix remains unverified because no rerun was authorized. This compile failure is distinct from the earlier Maven Central 429 and occurred before tests ran.
+
+- Privacy/storage audit: verify manifest remains `allowBackup=false`, backup and data-extraction rules exclude the new DB, and CE database is unavailable before unlock but readable after unlock. Ensure no Direct Boot crash and no data transfer via backup.

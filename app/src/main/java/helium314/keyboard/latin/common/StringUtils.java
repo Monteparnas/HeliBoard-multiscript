@@ -396,7 +396,7 @@ public final class StringUtils {
                     return ignoredDoubleQuoteCount % 2 == 1;
                 }
             }
-            if (Character.isWhitespace(codePoint) && Constants.CODE_DOUBLE_QUOTE == prevCodePoint) {
+            if (isWhitespace(codePoint) && Constants.CODE_DOUBLE_QUOTE == prevCodePoint) {
                 // If we see a double quote preceded by whitespace, then that
                 // was an opening quote. No need to continue seeking.
                 return ignoredDoubleQuoteCount % 2 == 0;
@@ -529,7 +529,7 @@ public final class StringUtils {
     public static int charIndexOfLastWhitespace(final CharSequence s) {
         for (int i = s.length() - 1; i >= 0; i--) {
             final char c = s.charAt(i);
-            if (Character.isWhitespace(c)) {
+            if (isWhitespace(c)) {
                 return i + 1;
             }
         }

@@ -116,3 +116,38 @@ The raw CC0 Unicode hentaigana CSV has been added under `data/japanese/ateji/`. 
 ## Owner clarification — shared mora inventory
 
 The five kana families are treated as functionally equivalent sound-delivery systems over exactly the same mora inventory. Man'yōgana, sōgana, hiragana, katakana and hentaigana do not receive separate phonological keyspaces. The feature does not preserve extra historical mora distinctions as separate selectable keys; any source-specific detail belongs in provenance notes. A candidate is simply another written representation of the same mora.
+
+
+## Owner clarification — extensible character and reading dictionary (2026-12-27)
+
+The candidate inventory must be user-extensible, not restricted to historically attested phonetic characters.
+
+### Character catalogue
+- Evaluate a bulk catalogue generated from Unicode's assigned CJK Unified Ideographs (including supplementary-plane extensions as supported by the target Unicode version).
+- The catalogue is a character inventory, not a reading dictionary: Unicode character assignment does not provide a Japanese pronunciation or guarantee glyph coverage on every Android font.
+- Keep the curated, evidence-backed default candidate set distinct from the complete character catalogue and from user-added candidates.
+- Verify whether the repository already contains a complete Unicode kanji catalogue before generating another. No complete catalogue is currently documented among the Ateji data assets.
+
+### User-added candidates
+- The user may add any valid Unicode character, including a character absent from the curated default set.
+- The user supplies the character's pronunciation/readings. Historical attestation is not required for user-created entries; provenance/source notes may be recorded but are optional.
+- Index a candidate under a mora when the supplied reading begins with that mora. This permits neologisms and newly adopted readings to become valid candidates without waiting for a curated dataset update.
+- Preserve the exact supplied reading and its source/notes; derive the mora index without discarding the full reading.
+- A user-added candidate is available to anyone using that Ateji dictionary dataset on that installation; cross-device or shared-dataset synchronization is a separate future decision.
+
+### Manual dictionary management
+- Reuse the HeliBoard manual personal-dictionary interaction: browse the list of added candidates, select an entry, then edit or delete it.
+- No automatic cleaning, pruning, deduplication or expiration process is required.
+- Keep curated defaults, imported/bulk catalogue entries and user-added readings distinguishable so users can manage their own additions without accidentally deleting built-in defaults.
+
+### Data-model implications
+Each candidate record should distinguish at least:
+- Unicode scalar / character;
+- full user- or source-supplied reading;
+- derived first-mora index (or all relevant mora-prefix indexes if the reading system supports them);
+- origin (curated, catalogue, user);
+- optional source/provenance and notes;
+- whether it is included in the default candidate set;
+- user enable/disable state.
+
+Do not treat Unicode codepoint membership as evidence of a reading. Built-in historical candidates still require evidence and provenance. User-added candidates are explicitly user assertions and must not be presented as historically attested facts.

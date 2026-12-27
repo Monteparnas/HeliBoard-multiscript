@@ -4,7 +4,7 @@
 **Working branch:** `workbench/multiscript-foundation`  
 **Default branch:** `main` (untouched)  
 **Latest implementation commit:** b7a4d2f5c0df3b306e24105b916d95ab9a419c7a; latest test addition e63edf84f015b57c045974a3bee6267f08e06d3d (later documentation-only commits may follow).  
-**Latest implementation:** U+202F split action covers ordinary, CJK, ZWNJ and Keshida spacebar variants; Japanese/East Asian Unicode spaces are recognized as word separators. Japanese symbol layers are implemented. CI validation is running as debug APK workflow #104 and test-build workflow #79.  
+**Latest implementation:** U+202F split action covers ordinary, CJK, ZWNJ and Keshida spacebar variants; Japanese/East Asian Unicode spaces are recognized as word separators. Japanese symbol layers are implemented. Debug APK workflow #104 succeeded; test-build workflow #79 remains in progress with JDK 21.  
 **Latest source-validation commit:** e63edf84f015b57c045974a3bee6267f08e06d3d (validation in progress; no result yet)  
 **Project specification:** Approved working specification; scope clarified 2026-12-26.
 
@@ -22,9 +22,9 @@
   - Artifact ID: `18003705415`; name: `HeliBoard-Multiscript-debug`
   - APK SHA-256: `7a4f2487c20354480e1cabd677e90b53df035ca51863a37b889d2c80ea4a0e8c`
   - Artifact expires: 2027-01-10 22:02 UTC.
-- Last owner-installed and device-tested APK remains run #41; no APK containing the latest source has yet been installed by the owner.
+- Latest owner-test APK: run #104, artifact ID `18004885250`, `HeliBoard_4.3-beta2-debug.apk`; SHA-256 `8d45d5ebe8e5f682c33bea28f52ec1feaf046f32d4da808345a8e4c6f708a393`. Artifact expires 2027-01-10 22:09 UTC. Last owner-installed and device-tested APK remains run #41.
 - Latest previous unit-test run #22: **failed at test task dependency resolution** with Maven Central HTTP 429 for `org.robolectric:nativeruntime-dist-compat:1.0.18`; no assertion failure was reported. Later push-triggered run `52020375242` failed during Kotlin compilation at `PersonalDictionaryScreen.kt:184` because the refactor had removed `getSpecificallySortedLocales`. The helper was restored in commit `316dec3b76`.
-- Controlled validation after the owner's explicit approval: test-build workflow #79 (`52178321381`) is running with JDK 21; debug APK workflow #104 (`52178321340`) is running with JDK 17. The test workflow uses Gradle (`testRunTestsUnitTest`), not Maven. The prior #58 run compiled but Robolectric initialization failed because it used JDK 17 with Android SDK 36; the workflow was corrected to JDK 21. Intermediate debug run #99 succeeded and passed the packaged-permission audit, but was superseded by the later all-spacebar-variant and Unicode-space refinements.
+- Controlled validation after the owner's explicit approval: debug APK workflow #104 (`52178321340`) **succeeded**, including packaged-permission audit and artifact upload. Test-build workflow #79 (`52178321381`) is still running with JDK 21. The test workflow uses Gradle (`testRunTestsUnitTest`), not Maven. The prior #58 run compiled but Robolectric initialization failed because it used JDK 17 with Android SDK 36; the workflow was corrected to JDK 21. Intermediate debug run #99 succeeded and passed the packaged-permission audit, but was superseded by the later all-spacebar-variant and Unicode-space refinements.
   - Current test run: https://github.com/Monteparnas/HeliBoard-multiscript/actions/runs/52178321381
   - Current debug APK run: https://github.com/Monteparnas/HeliBoard-multiscript/actions/runs/52178321340
 - Earlier test-source compilation issue at `InputTest.kt:101` was fixed with an explicit `checkNotNull`; the latest run passed compilation and reached the unit-test task.
@@ -63,7 +63,7 @@
 Android AOSP documentation states that `defaultToDeviceProtectedStorage` is available only to system apps, while `directBootAware` is available to ordinary apps. The manifest retains the upstream attribute, but the GitHub-distributed app is installed as a normal APK, so that system-only attribute does not switch its default storage context to DE. The ordinary application context therefore uses credential-encrypted storage for normal sideloads. `Context.createCredentialProtectedStorageContext()` is a system API, not part of the public SDK, which explains the Java compilation error; no such call is needed for a normal install. The app-owned store blocks use until the first unlock. Verify the actual context on device. See https://source.android.com/docs/security/features/encryption/file-based.
 
 ## Immediate next actions
-1. Complete workflows #104 and #79; inspect build artifact, permission audit and test reports.
+1. Complete test workflow #79 and inspect its reports; the #104 APK and permission audit are already successful.
 2. Validate the Korean five-choice selector and phonetic fallback, plus the shared-dictionary UNSET/import path, on device.
 3. Continue Ateji implementation from the open Unicode catalogue/manual-curation design.
 4. Extend Ateji from the curated historical candidate inventory to a user-extensible Unicode character/readings catalogue with manual edit/delete; no automated cleaning.

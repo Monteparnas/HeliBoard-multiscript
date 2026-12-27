@@ -339,3 +339,24 @@ The two later push-triggered workflows previously described as in progress have 
 - `dabc0c11d42055b4fa42be373c6b03fd499bc8bc`: one-time manual import is permitted while consent is UNSET or DISABLED, but never while ongoing sharing is ENABLED. This is an explicit user-initiated import only; ordinary keyboard access remains fail-closed.
 - `ec589a417b991d1fabb81eb271f3d216487dac13`: added the no-input import action to the UNSET state, with explanatory text. The selector remains unselected; the import action does not change consent state.
 - New validation on commit `ec589a417b991d1fabb81eb271f3d216487dac13`: test-build workflow #58 (`52176758328`) is QUEUED; debug APK workflow #81 (`52176758333`) is IN PROGRESS. Await both results before claiming validation.
+
+
+## Third controlled validation — 2026-12-27 (source commit ec589a417b)
+
+### Test-build workflow #58
+- Run ID: `52176758328`
+- Kotlin and Java compilation succeeded after the locale-accessor and credential-context corrections.
+- The test task ran 23 test classes; 15 failed during Robolectric setup with `UnsupportedOperationException` from `DefaultSdkProvider.java:170`. The detailed report identifies the exact cause: Android SDK 36 requires Java 21, but the workflow configured Java 17.
+- These are environment initialization failures, not 15 independent application assertion failures.
+- Diagnostic artifact ID: `18002202711`; downloaded and inspected. The XML/HTML report confirms the JDK/SDK mismatch.
+
+### CI configuration correction
+- Commit `5e91da243a8e383242a548f311da77d13bbb2107` changes only `.github/workflows/build-test-auto.yml` to use Temurin JDK 21. No application requirements or source behavior changed.
+- The workflow-file-only push did not start a new run; the next source/test push is the trigger for validation under JDK 21.
+
+## Current validation — 2026-12-27
+- Implementation commit `fbcd359640bd1c4c7eba23dbad8d3c027d56de0e` adds the universal split-spacebar U+202F action and Japanese symbol/space layers.
+- Test commit `657316f54556208f99080633d843be4e216221b4` adds Japanese symbol-layout parsing coverage.
+- Test-build workflow #74 (`52177539439`) is running with JDK 21.
+- Debug APK workflow #99 (`52177539445`) is running with JDK 17.
+- Earlier run #73 on the NNBSP source commit and debug run #98 on the symbol-layer commit were superseded by the newer commits; check their final cancellation states in the run history.

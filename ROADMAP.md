@@ -163,12 +163,12 @@ Prefer small, testable changes over a broad rewrite. Audit upstream behavior bef
 ## Phase 10 — Owner-approved 2026-12-27 additions
 
 ### Japanese/East Asian input
-- [ ] Add Japanese/East Asian punctuation and graphic-sign layers; avoid US-symbol fallback for Japanese.
-- [ ] Add appropriate Japanese spacing, including U+3000 IDEOGRAPHIC SPACE where useful.
+- [x] Add Japanese/East Asian punctuation and graphic-sign layers; avoid US-symbol fallback for Japanese (source implementation complete; CI/device validation pending).
+- [x] Add appropriate Japanese spacing, including U+3000 IDEOGRAPHIC SPACE and typographic spaces (source implementation complete; CI/device validation pending).
 - [ ] Preserve kana composition and all existing upstream layout/features.
 
 ### Universal international spacing
-- [ ] Split the space bar into independently selectable ordinary space U+0020 and NARROW NO-BREAK SPACE U+202F regions on every layout.
+- [x] Split the space bar into independently selectable ordinary space U+0020 and NARROW NO-BREAK SPACE U+202F regions on every layout (source implementation complete; CI/device validation pending).
 - [ ] Test exact codepoint output, touch boundaries, long-press/gesture interactions, editor behavior, RTL and mixed-script use.
 
 ### Extensible Ateji candidate dictionary

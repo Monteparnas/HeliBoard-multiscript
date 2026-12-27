@@ -36,7 +36,7 @@
 - [x] Preserve keyboard → app-owned dictionary communication; only the app-owned dictionary layer communicates with the Android provider.
 - [x] Add durable app-owned storage for imported shared entries; the existing binary dictionary is a rebuildable cache and can be deleted by the separate upstream personalized-dictionary preference.
 - [x] When disabled, close provider communication without rerouting ordinary keyboard operations.
-- [x] Show a distinct repeatable Import shared dictionary button only while sharing is disabled, on a dedicated no-input screen/section (not in the provider-editing screen).
+- [x] Show a distinct repeatable Import shared dictionary button while sharing is disabled or UNSET/fail-closed, on a dedicated no-input screen/section (not in the provider-editing screen).
 - [x] On button press, briefly open read access, copy entries through the existing mechanism, then close the gate; never write to the shared dictionary.
 - [x] Ensure the import action screen does not present a text field or cause the keyboard to appear.
 - [ ] Test repeated imports, duplicates, cancellation, provider failure, persistence across cache recreation and gate closure on all exit paths.

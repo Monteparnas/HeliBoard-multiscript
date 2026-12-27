@@ -349,7 +349,7 @@ public final class StringUtils {
             return true;
         }
         // If it starts with a slash, and the code point before is whitespace, it looks like an URL.
-        if (1 == slashCount && (0 == i || Character.isWhitespace(codePoint))) {
+        if (1 == slashCount && (0 == i || isWhitespace(codePoint))) {
             return true;
         }
         // If it has both a period and a slash, it looks like an URL.
@@ -392,7 +392,7 @@ public final class StringUtils {
             if (Constants.CODE_DOUBLE_QUOTE == codePoint) {
                 // If we see a double quote followed by whitespace, then that
                 // was a closing quote.
-                if (Character.isWhitespace(prevCodePoint)) {
+                if (isWhitespace(prevCodePoint)) {
                     return ignoredDoubleQuoteCount % 2 == 1;
                 }
             }
@@ -418,7 +418,7 @@ public final class StringUtils {
     public static boolean isEmptyStringOrWhiteSpaces(@NonNull final String s) {
         final int N = codePointCount(s);
         for (int i = 0; i < N; ++i) {
-            if (!Character.isWhitespace(s.codePointAt(i))) {
+            if (!isWhitespace(s.codePointAt(i))) {
                 return false;
             }
         }
@@ -512,10 +512,14 @@ public final class StringUtils {
         return true;
     }
 
+    public static boolean isWhitespace(final int codePoint) {
+        return Character.isWhitespace(codePoint) || codePoint == Constants.CODE_NARROW_NO_BREAK_SPACE;
+    }
+
     public static int charIndexOfFirstWhitespace(final CharSequence s) {
         for (int i = 0; i < s.length() - 1; i++) {
             final char c = s.charAt(i);
-            if (Character.isWhitespace(c)) {
+            if (isWhitespace(c)) {
                 return i + 1;
             }
         }

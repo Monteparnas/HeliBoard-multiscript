@@ -17,11 +17,12 @@
 - Owner-maintained `AI_USAGE.md` was not modified and must never be modified.
 
 ### Build and test status
-- Latest debug APK build run #41: **success**. The packaged-permission audit passed and the installable APK artifact was uploaded.
-  - Run: https://github.com/Monteparnas/HeliBoard-multiscript/actions/runs/51858750994
-  - Artifact ID: `17876329950`
-  - SHA-256: `c4b71682e0d2da9b4ceeed7930b207b45fe1c3e3830613341fd27d9f699fa84c`
-  - Artifact expires: 2027-01-08 22:45 UTC.
+- Latest completed debug APK build run #99: **success**. Build and packaged-permission audit passed; artifact is an intermediate build superseded by later all-spacebar-variant refinements.
+  - Run: https://github.com/Monteparnas/HeliBoard-multiscript/actions/runs/52177539445
+  - Artifact ID: `18003705415`; name: `HeliBoard-Multiscript-debug`
+  - APK SHA-256: `7a4f2487c20354480e1cabd677e90b53df035ca51863a37b889d2c80ea4a0e8c`
+  - Artifact expires: 2027-01-10 22:02 UTC.
+- Last owner-installed and device-tested APK remains run #41; no APK containing the latest source has yet been installed by the owner.
 - Latest previous unit-test run #22: **failed at test task dependency resolution** with Maven Central HTTP 429 for `org.robolectric:nativeruntime-dist-compat:1.0.18`; no assertion failure was reported. Later push-triggered run `52020375242` failed during Kotlin compilation at `PersonalDictionaryScreen.kt:184` because the refactor had removed `getSpecificallySortedLocales`. The helper was restored in commit `316dec3b76`.
 - Controlled validation after the owner's explicit approval: test-build workflow #79 (`52178321381`) is running with JDK 21; debug APK workflow #104 (`52178321340`) is running with JDK 17. The test workflow uses Gradle (`testRunTestsUnitTest`), not Maven. The prior #58 run compiled but Robolectric initialization failed because it used JDK 17 with Android SDK 36; the workflow was corrected to JDK 21. Intermediate debug run #99 succeeded and passed the packaged-permission audit, but was superseded by the later all-spacebar-variant and Unicode-space refinements.
   - Run: https://github.com/Monteparnas/HeliBoard-multiscript/actions/runs/51858750966

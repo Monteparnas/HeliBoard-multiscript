@@ -3,8 +3,8 @@
 **Last updated:** 2026-12-27  
 **Working branch:** `workbench/multiscript-foundation`  
 **Default branch:** `main` (untouched)  
-**Branch head:** current source commit a9f8b587bb422755afcc15e74042c3a5f51f682f at the start of validation (later documentation-only commits may follow).  
-**Latest implementation commit:** fbcd359640bd1c4c7eba23dbad8d3c027d56de0e (universal U+202F split spacebar and Japanese/East Asian symbol layers). Latest test addition: 657316f54556208f99080633d843be4e216221b4. CI validation is running as debug APK workflow #99 and test-build workflow #74.  
+**Latest implementation commit:** fbcd359640bd1c4c7eba23dbad8d3c027d56de0e; latest test addition 657316f54556208f99080633d843be4e216221b4 (later documentation-only commits may follow).  
+**Latest implementation:** U+202F split spacebar and Japanese/East Asian symbol layers are implemented in source. Latest test addition: Japanese symbol-layout parser coverage. CI validation is running as debug APK workflow #99 and test-build workflow #74.  
 **Latest source-validation commit:** 657316f54556208f99080633d843be4e216221b4 (validation in progress; no result yet)  
 **Project specification:** Approved working specification; scope clarified 2026-12-26.
 
@@ -23,7 +23,7 @@
   - SHA-256: `c4b71682e0d2da9b4ceeed7930b207b45fe1c3e3830613341fd27d9f699fa84c`
   - Artifact expires: 2027-01-08 22:45 UTC.
 - Latest previous unit-test run #22: **failed at test task dependency resolution** with Maven Central HTTP 429 for `org.robolectric:nativeruntime-dist-compat:1.0.18`; no assertion failure was reported. Later push-triggered run `52020375242` failed during Kotlin compilation at `PersonalDictionaryScreen.kt:184` because the refactor had removed `getSpecificallySortedLocales`. The helper was restored in commit `316dec3b76`.
-- New controlled validation on source commit `a9f8b587bb422755afcc15e74042c3a5f51f682f`: debug APK workflow #75 (`52175625949`) and test-build workflow #53 (`52175625982`) are currently **in progress**. The test workflow uses Gradle, not Maven; inspect its actual Gradle task result before claiming tests executed. Do not rerun repeatedly for a Maven Central 429; only one controlled retry is permitted after dependency availability is established.
+- Controlled validation after the owner's explicit approval: test-build workflow #74 (`52177539439`) is running with JDK 21; debug APK workflow #99 (`52177539445`) is running with JDK 17. The test workflow uses Gradle (`testRunTestsUnitTest`), not Maven. The prior #58 run compiled but Robolectric initialization failed because it used JDK 17 with Android SDK 36; the workflow was corrected to JDK 21.
   - Run: https://github.com/Monteparnas/HeliBoard-multiscript/actions/runs/51858750966
 - Earlier test-source compilation issue at `InputTest.kt:101` was fixed with an explicit `checkNotNull`; the latest run passed compilation and reached the unit-test task.
 - Owner reports installing and typing with run #41 APK; Japanese romaji-to-hiragana works, and expansion setup/export work. New source changes after run #41 have not been installed or tested on device.
@@ -42,7 +42,7 @@
 
 ### Owner-confirmed requirements and current implementation status
 - **Korean:** all four upstream layout assets remain unchanged. A separate `korean_kps_9256.json` layout, `ko-KP` subtype and matching hardware decoder are present. The Wizard now displays all five Korean layouts without a preselected option when Korean is the system language and blocks completion until a choice is saved. If the Wizard is abandoned, phonetic Hangul is the silent fallback; South Korean Dubeolsik is not selected automatically. CI validation is in progress; device validation remains pending.
-- **Shared Android User Dictionary:** tri-state no-default consent selector is in the first-use wizard and Personal Dictionaries settings. Provider access is centralized in `SharedUserDictionaryAccess`; the binary dictionary reads the provider only when explicitly enabled. If the Wizard is abandoned before consent, shared access remains off (UNSET fails closed). When disabled or still UNSET after an abandoned Wizard, a repeatable no-editor import action (requiring an explicit button press) copies provider entries into credential-encrypted app-private SQLite and persists per-locale cache invalidation markers. Backup remains disabled/excluded. Source and tests are present; validation pending.
+- **Shared Android User Dictionary:** tri-state no-default consent selector is in the first-use wizard and Personal Dictionaries settings. Provider access is centralized in `SharedUserDictionaryAccess`; the binary dictionary reads the provider only when explicitly enabled. If the Wizard is abandoned before consent, shared access remains off (UNSET fails closed). When disabled or still UNSET after an abandoned Wizard, a repeatable no-editor import action (requiring an explicit button press) copies provider entries into app-private SQLite using the ordinary application context and persists per-locale cache invalidation markers. For normal GitHub APK installs this is credential-protected storage. Backup remains disabled/excluded. Source and tests are present; validation pending.
 - **Feature retention:** no upstream features removed. Optional features remain in scope for preservation.
 - **Package visibility:** wildcard IME query and launcher query were traced to their upstream issue/call sites. Both remain unchanged pending compatibility verification.
 - **Identity and distribution:** keep app name and ID. Use GitHub Actions artifacts; GitHub Releases may follow. Google Play is excluded; F-Droid remains aspirational.
@@ -58,12 +58,12 @@
 
 ## Direct Boot storage finding
 
-HeliBoard's README explains that its Direct Boot storage choice exists so settings and layout files can be read before the device is unlocked (for example, at boot). Android's AOSP documentation says `defaultToDeviceProtectedStorage` is available only to system apps; ordinary apps normally use credential-encrypted storage by default. The effective storage domain therefore depends on install mode/platform behavior and must be verified on the intended device. The expansion store uses the app's ordinary context and blocks access until first unlock; that gate does not itself change the encryption domain. See `UPSTREAM_CHANGE_LOG.md` U-003 and `TECHNICAL_AUDIT.md`.
+Android AOSP documentation states that `defaultToDeviceProtectedStorage` is available only to system apps, while `directBootAware` is available to ordinary apps. The manifest retains the upstream attribute, but the GitHub-distributed app is installed as a normal APK, so that system-only attribute does not switch its default storage context to DE. The ordinary application context therefore uses credential-encrypted storage for normal sideloads. `Context.createCredentialProtectedStorageContext()` is a system API, not part of the public SDK, which explains the Java compilation error; no such call is needed for a normal install. The app-owned store blocks use until the first unlock. Verify the actual context on device. See https://source.android.com/docs/security/features/encryption/file-based.
 
 ## Immediate next actions
-1. Complete the in-progress controlled debug APK and test-build workflows on ec589a417b991d1fabb81eb271f3d216487dac13; diagnose compile/test/dependency results before another validation attempt.
-2. Validate the Korean five-choice selector and phonetic fallback, plus the shared-dictionary UNSET fail-closed path, on device.
-3. Complete the Japanese/East Asian punctuation and space layer and the universal U+202F split-spacebar action.
+1. Complete workflows #99 and #74; inspect build artifact, permission audit and test reports.
+2. Validate the Korean five-choice selector and phonetic fallback, plus the shared-dictionary UNSET/import path, on device.
+3. Continue Ateji implementation from the open Unicode catalogue/manual-curation design.
 4. Extend Ateji from the curated historical candidate inventory to a user-extensible Unicode character/readings catalogue with manual edit/delete; no automated cleaning.
 5. Evaluate (do not yet implement) the independent cross-language acronym dictionary.
 6. Complete the package-visibility caller/compatibility review; keep both manifest queries unchanged until a safe narrower alternative is verified.
@@ -196,12 +196,13 @@ The Wizard explains that abandoning setup before consent leaves shared Android U
 
 ### KPS 9256 source research
 The normative original KPS 9256 standard document itself was not located in publicly accessible official repositories. Evidence found:
-- Unicode Consortium's X3L2 1991 document register records a ballot on “JTC1 N1282, Korean Keyboard” (X3L2/91-69, 25 June 1991): https://www.unicode.org/L2/L1991/Register-1991.html. This confirms a 1991 proposal/ballot record, not the text of the 1993 KPS standard.
+- A Korean-language historical article identifies the standard as **KPS 9256-93**, dated **1993-04-27**, and describes it as a provisional national standard: https://pat.im/1024. This is a secondary technical-history source, not the normative standard itself.
+- Unicode Consortium's X3L2 1991 document register records a ballot on “JTC1 N1282, Korean Keyboard” (X3L2/91-69, 25 June 1991): https://www.unicode.org/L2/L1991/Register-1991.html. This is a primary registry record of the 1991 proposal/ballot, not the text of the 1993 KPS standard.
 - A 1994 contemporaneous Maeil Business Newspaper report describes the North Korean computer Hangul keyboard as newly revealed at an international academic conference: https://www.mk.co.kr/news/all/1414410.
 - A 2016 Korean journal article includes Fig. 1, “North KSP 9256 standard keyboard layout”: https://koreascience.or.kr/article/JAKO201614652757272.pdf (DOI: 10.14400/JDC.2016.14.4.79).
 - A North Korean computer textbook hosted by an external mirror documents the “국규표준” input mode and a screen keyboard diagram: https://mirror.adversec.com/dprk/dprk-34c4/DPRK-34C3-PDFs/Education/Genius/1/computer.pdf#page=85. This is an implementation/documentation artifact, not the normative standard.
 - The independent OHI-derived layout reference is https://layouts.wiki/layouts/legacy/kps-9256/ and Korean technical history is https://pat.im/1027.
-The current KPS mapping is cross-checked against the independent OHI implementation and available technical/academic evidence. Do not label any of these secondary or implementation sources as the official KPS standard.
+The 2016 academic paper labels its figure “KSP 9256,” an acronym-order inconsistency; treat it as layout corroboration, not a normative source. The current KPS mapping is cross-checked against the independent OHI implementation and available technical/academic evidence. No official normative KPS 9256-93 document has been located.
 
 ### Japanese and Ateji
 - Japanese layout must gain Japanese/East Asian punctuation, graphic signs and appropriate spacing instead of falling through to US symbol behavior. Preserve the global U+0020 space and add Japanese ideographic space U+3000 where appropriate.

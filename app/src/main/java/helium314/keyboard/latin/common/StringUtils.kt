@@ -40,7 +40,7 @@ fun nonWordCodePointAndNoSpaceBeforeCursor(text: CharSequence, spacingAndPunctua
     var space = false
     var nonWordCodePoint = false
     loopOverCodePointsBackwards(text) { cp, _ ->
-        if (!space && Character.isWhitespace(cp)) space = true
+        if (!space && StringUtils.isWhitespace(cp)) space = true
         // treat double quote like a word codepoint for this function (not great, maybe clarify name or extend list of chars?)
         if (!nonWordCodePoint && !spacingAndPunctuations.isWordCodePoint(cp) && cp != '"'.code) {
             nonWordCodePoint = true

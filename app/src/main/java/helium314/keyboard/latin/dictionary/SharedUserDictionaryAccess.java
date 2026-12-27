@@ -76,10 +76,10 @@ public final class SharedUserDictionaryAccess {
         return readProvider(context, selection, selectionArgs);
     }
 
-    /** Explicit import is the sole provider-read path allowed while sharing is disabled. */
+    /** Explicit import is the sole provider-read path allowed while sharing is disabled or UNSET. */
     public static int importProviderEntries(Context context) {
-        if (getConsentState(context) != ConsentState.DISABLED)
-            throw new IllegalStateException("Choose disabled shared-dictionary access before using manual import");
+        if (isSharingEnabled(context))
+            throw new IllegalStateException("Disable ongoing shared-dictionary access before using manual import");
         if (!isUserUnlocked(context)) throw new IllegalStateException("Unlock the device before importing");
         // Persist invalidation before touching the durable store: process death after
         // the SQLite commit must never leave an old cache marked current.

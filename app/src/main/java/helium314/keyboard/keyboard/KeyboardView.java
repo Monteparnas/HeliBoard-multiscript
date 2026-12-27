@@ -344,6 +344,19 @@ public class KeyboardView extends View {
             onDrawKeyBackground(key, canvas, background);
         }
         onDrawKeyTopVisuals(key, canvas, paint, params);
+        if (key.getCode() == Constants.CODE_SPACE) {
+            final Paint splitPaint = new Paint(paint);
+            splitPaint.setColor(key.selectHintTextColor(params));
+            splitPaint.setStrokeWidth(Math.max(1f, key.getHeight() * 0.02f));
+            splitPaint.setStyle(Paint.Style.STROKE);
+            final float splitX = key.getDrawWidth() * SpacebarUtils.NNBSP_SPLIT_RATIO;
+            canvas.drawLine(splitX, key.getHeight() * 0.2f, splitX, key.getHeight() * 0.8f, splitPaint);
+            splitPaint.setStyle(Paint.Style.FILL);
+            splitPaint.setTextAlign(Paint.Align.CENTER);
+            splitPaint.setTextSize(Math.max(6f, key.getHeight() * 0.18f));
+            final float baseline = key.getHeight() * 0.5f - (splitPaint.ascent() + splitPaint.descent()) * 0.5f;
+            canvas.drawText("NB", key.getDrawWidth() * 0.875f, baseline, splitPaint);
+        }
 
         canvas.translate(-keyDrawX, -keyDrawY);
     }

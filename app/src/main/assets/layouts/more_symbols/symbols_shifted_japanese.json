@@ -1,0 +1,18 @@
+[
+  [
+    {"label":"！"}, {"label":"？"}, {"label":"："}, {"label":"；"}, {"label":"／"},
+    {"label":"＼"}, {"label":"＠"}, {"label":"＃"}, {"label":"＆"}, {"label":"＊"}
+  ],
+  [
+    {"label":"＋"}, {"label":"－"}, {"label":"＝"}, {"label":"＜"}, {"label":"＞"},
+    {"label":"％"}, {"label":"＄"}, {"label":"￥"}, {"label":"＾"}, {"label":"＿"}
+  ],
+  [
+    {"label":"｟"}, {"label":"｠"}, {"label":"〝"}, {"label":"〞"}, {"label":"〟"},
+    {"label":"〚"}, {"label":"〛"}, {"label":"ゝ"}, {"label":"ゞ"}, {"label":"ヾ"}
+  ],
+  [
+    {"label":"♯"}, {"label":"♭"}, {"label":"♪"}, {"label":"♫"}, {"label":"♮"},
+    {"label":"°"}, {"label":"℃"}, {"label":"℉"}, {"label":"㎏"}, {"label":"㎞"}
+  ]
+]

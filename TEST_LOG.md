@@ -3,7 +3,7 @@
 **Started:** 2026-12-26  
 **Branch:** workbench/multiscript-foundation  
 **APK under owner test:** Debug APK from workflow run #41, source commit dec0b75d24703ac4259846c238c8956fc57dec17  
-**Current branch head at documentation update:** b6d3c053f60ca1ca8cfbb6c4d34db952c835e284 (documentation commits only after the tested source commit)  
+**Last previously recorded branch head:** b6d3c053f60ca1ca8cfbb6c4d34db952c835e284 (documentation-only at that point)  
 **Rule:** Every test must check the intended result AND plausible collateral failures. Record device model, Android version/build, app APK/version, exact steps, result, and whether the symptom was reproducible. Do not infer a root cause from correlation alone.
 
 ## Status vocabulary
@@ -246,9 +246,9 @@ The owner clarified that the device symptom is an immediate full reboot: screen 
 |---|---|---|
 | Debug APK `52019813816` | FAIL | Kotlin compile error: unresolved `getSpecificallySortedLocales` in `PersonalDictionaryScreen.kt:184`; no APK produced. Build reports artifact uploaded. |
 | Test build `52019813822` | FAIL | Same Kotlin compile error during `compileRunTestsKotlin`; unit tests did not execute. |
-| Later push-triggered runs `52020375248` / `52020375242` | IN PROGRESS at last check | Target source commit `3bcd05899f50a9e3ae6091766a2563cb7804e073`, which predates the locale-helper restoration. They do not validate current branch head. |
+| Later push-triggered runs `52020375248` / `52020375242` | FAIL (completed) | Both completed with Kotlin compilation failure at the missing `getSpecificallySortedLocales` helper. They target source commit `3bcd05899f50a9e3ae6091766a2563cb7804e073`, which predates the locale-helper restoration. They do not validate the corrected source. |
 
-The missing inherited locale-ordering helper was restored in `316dec3b76700b55572a3964eac20abf10a93540`. Current source after this fix remains unverified because no rerun was authorized. This compile failure is distinct from the earlier Maven Central 429 and occurred before tests ran.
+The missing inherited locale-ordering helper was restored in `316dec3b76700b55572a3964eac20abf10a93540`. Current source after this fix remains unverified. This compile failure is distinct from the earlier Maven Central 429 and occurred before tests ran.
 
 - Privacy/storage audit: verify manifest remains `allowBackup=false`, backup and data-extraction rules exclude the new DB, and CE database is unavailable before unlock but readable after unlock. Ensure no Direct Boot crash and no data transfer via backup.
 
@@ -267,3 +267,33 @@ The missing inherited locale-ordering helper was restored in `316dec3b76700b5557
 
 ## Owner clarification — restart hypothesis downgraded
 No confirmed application bug is currently established. The wizard make-active transition and KISS Recent/Overview are unconfirmed, probably device/navigation-level reboot symptoms. They remain a low-priority diagnostic hypothesis, not a release blocker. Do not modify activation code without new discriminating evidence. The owner explicitly authorizes backlog work to proceed.
+
+
+## CI and owner-specification update — 2026-12-27
+
+### Verification of previously reported workflow state
+The two later push-triggered workflows previously described as in progress have now been checked directly through their job records:
+- Debug APK run `52020375248`: completed **FAIL**. The build step failed; packaged-permission audit and installable APK upload were skipped; diagnostic reports uploaded.
+- Maven/unit-test run `52020375242`: completed **FAIL**. Gradle build step failed during Kotlin compilation; tests did not execute.
+- Both failures are on pre-fix commit `3bcd05899f50a9e3ae6091766a2563cb7804e073`. They must not be rerun as a way to validate the later fix because rerunning preserves the old commit.
+- No workflow was pending at this check. The available rerun operation can only rerun existing failed jobs; no manual workflow-dispatch operation is exposed by the connected GitHub interface. A new push to this working branch is the available route to execute the configured push workflows.
+- Last independently confirmed successful installable APK remains run #41, artifact `17876329950`, source commit `dec0b75d24703ac4259846c238c8956fc57dec17`. Later source has not yet been validated.
+
+### Owner clarifications — 2026-12-27
+- **Korean first-use:** the first Korean enablement must explicitly ask the user to choose among all five layouts, with no preselected option. If the Wizard is abandoned before a choice is saved, use phonetic Hangul as the silent operational fallback; never silently choose South Korean Dubeolsik. Explain this fallback in the Wizard. The four upstream layouts remain untouched; KPS 9256 remains separate.
+- **Shared User Dictionary:** if the Wizard is abandoned before consent, shared dictionary access remains disabled. Explain this in the Wizard. No provider access occurs without explicit opt-in; only the separate repeatable manual import action may briefly open read-only access while disabled.
+- **Dictionary maintenance:** do not build an automated cleaning process. Reuse HeliBoard's existing manual added-word list, editing and deletion controls.
+- **Ateji:** evaluate bulk import of the Unicode kanji repertoire followed by curation of the default candidate set. Users must be able to add characters freely and associate readings from any pronunciation source; the mora mapping is not restricted to a closed historically attested list. Preserve source/provenance where known and distinguish the default curated list from user-added candidates.
+- **Japanese layout:** implement Japanese/East Asian space and graphic-symbol handling rather than falling through to the US layout for non-kana keys.
+- **Universal space-bar addition:** provide U+202F NARROW NO-BREAK SPACE as an additional space-bar action on every layout, preserving the ordinary space action.
+- **Acronym dictionary:** cross-language parallel dictionary is an evaluation proposal only. Keep it separate from language dictionaries; assess all-caps recognition, suggestion/correction behavior and a user-facing block/allow mechanism before implementation.
+- **Chat title convention:** daily status chat titles begin with the local date as YYYYMMDD.
+
+### New validation batteries — pending implementation
+- Korean: first-use chooser lists all five Korean layouts with no selection; abandon/kill Wizard before choice and confirm phonetic Hangul is used without selecting Dubeolsik; re-enter Wizard and make explicit choice; verify saved choice and all upstream layouts.
+- Shared dictionary: abandon/kill Wizard before consent and verify DISABLED/UNSET fail-closed behavior; no provider calls from typing, cache initialization or ordinary settings; manual import alone performs read-only provider access and closes gate on every exit path.
+- Manual dictionary management: edit/delete selected added words using existing HeliBoard UI; confirm no automatic cleanup task/job or bulk pruning is introduced.
+- Ateji: bulk import Unicode kanji; verify user can add arbitrary valid characters and associate arbitrary user-supplied readings; distinguish curated defaults from user-added records; verify persistence, duplicate policy, Unicode scalar/surrogate handling and cache rebuild.
+- Japanese: test kana composition, Japanese punctuation, full-width/half-width symbols, Japanese/East Asian spacing and symbol layers; verify non-kana keys do not unexpectedly invoke US layout.
+- U+202F: verify ordinary space remains available and a separate space-bar action inserts exactly U+202F on every layout; test editor behavior, repeated spaces, line breaks, autocorrect, RTL/mixed scripts and clipboard round-trip.
+- Acronym proposal: prototype/test all-caps preservation and language-independent suggestion/block semantics separately from language dictionaries; do not merge into existing dictionaries without an explicit decision.

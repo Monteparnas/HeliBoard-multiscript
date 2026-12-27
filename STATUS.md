@@ -4,8 +4,8 @@
 **Working branch:** `workbench/multiscript-foundation`  
 **Default branch:** `main` (untouched)  
 **Branch head:** current source commit a9f8b587bb422755afcc15e74042c3a5f51f682f at the start of validation (later documentation-only commits may follow).  
-**Latest source commit:** a9f8b587bb422755afcc15e74042c3a5f51f682f (Korean first-use selector and unattended phonetic fallback). CI validation is running as debug APK workflow #75 and test-build workflow #53.  
-**Latest source-validation commit:** a9f8b587bb422755afcc15e74042c3a5f51f682f (validation in progress; no result yet)  
+**Latest source commit:** ec589a417b991d1fabb81eb271f3d216487dac13 (Korean selector/fallback, credential-protected SQLite context correction, and one-time import while consent is UNSET). CI validation is running as debug APK workflow #81 and test-build workflow #58.  
+**Latest source-validation commit:** ec589a417b991d1fabb81eb271f3d216487dac13 (validation in progress; no result yet)  
 **Project specification:** Approved working specification; scope clarified 2026-12-26.
 
 ## Current state
@@ -42,7 +42,7 @@
 
 ### Owner-confirmed requirements and current implementation status
 - **Korean:** all four upstream layout assets remain unchanged. A separate `korean_kps_9256.json` layout, `ko-KP` subtype and matching hardware decoder are present. The Wizard now displays all five Korean layouts without a preselected option when Korean is the system language and blocks completion until a choice is saved. If the Wizard is abandoned, phonetic Hangul is the silent fallback; South Korean Dubeolsik is not selected automatically. CI validation is in progress; device validation remains pending.
-- **Shared Android User Dictionary:** tri-state no-default consent selector is in the first-use wizard and Personal Dictionaries settings. Provider access is centralized in `SharedUserDictionaryAccess`; the binary dictionary reads the provider only when explicitly enabled. If the Wizard is abandoned before consent, shared access remains off (UNSET fails closed). When explicitly disabled, a repeatable no-editor import action copies provider entries into credential-encrypted app-private SQLite and persists per-locale cache invalidation markers. Backup remains disabled/excluded. Source and tests are present; validation pending.
+- **Shared Android User Dictionary:** tri-state no-default consent selector is in the first-use wizard and Personal Dictionaries settings. Provider access is centralized in `SharedUserDictionaryAccess`; the binary dictionary reads the provider only when explicitly enabled. If the Wizard is abandoned before consent, shared access remains off (UNSET fails closed). When disabled or still UNSET after an abandoned Wizard, a repeatable no-editor import action (requiring an explicit button press) copies provider entries into credential-encrypted app-private SQLite and persists per-locale cache invalidation markers. Backup remains disabled/excluded. Source and tests are present; validation pending.
 - **Feature retention:** no upstream features removed. Optional features remain in scope for preservation.
 - **Package visibility:** wildcard IME query and launcher query were traced to their upstream issue/call sites. Both remain unchanged pending compatibility verification.
 - **Identity and distribution:** keep app name and ID. Use GitHub Actions artifacts; GitHub Releases may follow. Google Play is excluded; F-Droid remains aspirational.
@@ -61,7 +61,7 @@
 HeliBoard's README explains that its Direct Boot storage choice exists so settings and layout files can be read before the device is unlocked (for example, at boot). Android's AOSP documentation says `defaultToDeviceProtectedStorage` is available only to system apps; ordinary apps normally use credential-encrypted storage by default. The effective storage domain therefore depends on install mode/platform behavior and must be verified on the intended device. The expansion store uses the app's ordinary context and blocks access until first unlock; that gate does not itself change the encryption domain. See `UPSTREAM_CHANGE_LOG.md` U-003 and `TECHNICAL_AUDIT.md`.
 
 ## Immediate next actions
-1. Complete the in-progress controlled debug APK and test-build workflows; diagnose compile/test/dependency results before another validation attempt.
+1. Complete the in-progress controlled debug APK and test-build workflows on ec589a417b991d1fabb81eb271f3d216487dac13; diagnose compile/test/dependency results before another validation attempt.
 2. Validate the Korean five-choice selector and phonetic fallback, plus the shared-dictionary UNSET fail-closed path, on device.
 3. Complete the Japanese/East Asian punctuation and space layer and the universal U+202F split-spacebar action.
 4. Extend Ateji from the curated historical candidate inventory to a user-extensible Unicode character/readings catalogue with manual edit/delete; no automated cleaning.

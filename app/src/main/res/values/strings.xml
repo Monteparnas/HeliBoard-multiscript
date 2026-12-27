@@ -1342,4 +1342,5 @@ New dictionary:
     <string name="korean_layout_setup_instruction">Choose one of the five Korean layouts. Nothing is selected until you make an explicit choice.</string>
     <string name="korean_layout_fallback_notice">If you leave setup before choosing, phonetic Hangul remains the fallback. South Korean Dubeolsik is never selected automatically.</string>
     <string name="korean_layout_save_choice">Save Korean layout</string>
+    <string name="shared_user_dictionary_unset_import_note">You can make a one-time local copy without enabling ongoing access to the shared dictionary.</string>
 </resources>

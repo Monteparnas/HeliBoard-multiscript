@@ -67,7 +67,7 @@ class StringUtilsTest {
         val spacing = SpacingAndPunctuations(context.resources, false, Locale.ROOT)
         assertTrue(StringUtils.isWhitespace(0x202F))
         assertTrue(spacing.isWordSeparator(0x202F))
-        assertTrue(!nonWordCodePointAndNoSpaceBeforeCursor("word\\u202F", spacing))
+        assertTrue(!nonWordCodePointAndNoSpaceBeforeCursor("word\u202F", spacing))
     }
 
     @Test fun `non-word codepoints and no space`() {

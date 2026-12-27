@@ -320,3 +320,15 @@ The two later push-triggered workflows previously described as in progress have 
 - `09be8e9418cac429b343ca113d8410ed9a117ba1`: changed the main-layout deletion fallback to use `getMatchingMainLayoutNameForLocale`, so Korean does not silently fall back to Dubeolsik when a layout is removed.
 - `d8ff7410329ed02685d70331fac87a72e8340b71`: changed the Wizard import to the actual InputMethodSubtype locale extension in `helium314.keyboard.latin.utils`.
 - These corrections require a new controlled CI validation. Do not rerun the old failed jobs unchanged; they target the prior source commit.
+
+
+## Second controlled validation — 2026-12-27 (source commit d8ff7410)
+
+### Test-build workflow #55
+- Run ID: `52176169880`
+- Command: `./gradlew testRunTestsUnitTest`
+- Kotlin compilation succeeded, including the corrected Wizard locale accessor.
+- Result: **FAIL** at `:app:compileRunTestsJavaWithJavac`.
+- Error: `ImportedUserDictionaryStore.java:48` calls nonexistent `Context.createCredentialProtectedStorageContext()`. The application context is already credential-protected by default; Android exposes a device-protected-context switch, not this inverse method. Remove the invalid call while preserving the default credential-protected storage context.
+- Unit tests did not execute. This is a Java compile failure, not a Maven Central 429 or assertion failure.
+- Debug APK workflow #77 (`52176169830`) on the same source commit was still in progress at the time of this entry; inspect its final result before updating this record.

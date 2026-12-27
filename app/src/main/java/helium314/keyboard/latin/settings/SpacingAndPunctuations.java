@@ -47,13 +47,25 @@ public final class SpacingAndPunctuations {
         // To be able to binary search the code point. See {@link #isWordConnector(int)}.
         mSortedWordConnectors = StringUtils.toSortedCodePointArray(res.getString(R.string.symbols_word_connectors));
         final int[] wordSeparators = StringUtils.toSortedCodePointArray(res.getString(R.string.symbols_word_separators));
-        if (Arrays.binarySearch(wordSeparators, Constants.CODE_NARROW_NO_BREAK_SPACE) >= 0) {
-            mSortedWordSeparators = wordSeparators;
-        } else {
-            mSortedWordSeparators = Arrays.copyOf(wordSeparators, wordSeparators.length + 1);
-            mSortedWordSeparators[wordSeparators.length] = Constants.CODE_NARROW_NO_BREAK_SPACE;
-            Arrays.sort(mSortedWordSeparators);
+        final int[] additionalUnicodeSpaces = {
+                0x2002, // EN SPACE
+                0x2003, // EM SPACE
+                0x2009, // THIN SPACE
+                Constants.CODE_NARROW_NO_BREAK_SPACE,
+                0x3000 // IDEOGRAPHIC SPACE
+        };
+        int additionalCount = 0;
+        for (final int codePoint : additionalUnicodeSpaces) {
+            if (Arrays.binarySearch(wordSeparators, codePoint) < 0)
+                additionalCount++;
         }
+        mSortedWordSeparators = Arrays.copyOf(wordSeparators, wordSeparators.length + additionalCount);
+        int nextIndex = wordSeparators.length;
+        for (final int codePoint : additionalUnicodeSpaces) {
+            if (Arrays.binarySearch(wordSeparators, codePoint) < 0)
+                mSortedWordSeparators[nextIndex++] = codePoint;
+        }
+        Arrays.sort(mSortedWordSeparators);
         mPairSymbols = StringUtilsKt.toSortedCodepointArrays(res.getString(R.string.pair_symbols));
         mSortedSentenceTerminators = StringUtils.toSortedCodePointArray(res.getString(R.string.symbols_sentence_terminators));
         mSentenceSeparator = res.getInteger(R.integer.sentence_separator);

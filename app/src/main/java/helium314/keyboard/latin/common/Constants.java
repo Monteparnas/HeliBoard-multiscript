@@ -167,6 +167,7 @@ public final class Constants {
     public static final int CODE_ENTER = '\n';
     public static final int CODE_TAB = '\t';
     public static final int CODE_SPACE = ' ';
+    public static final int CODE_NARROW_NO_BREAK_SPACE = 0x202F;
     public static final int CODE_PERIOD = '.';
     public static final int CODE_COMMA = ',';
     public static final int CODE_DASH = '-';

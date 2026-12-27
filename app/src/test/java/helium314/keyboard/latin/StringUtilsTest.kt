@@ -65,8 +65,11 @@ class StringUtilsTest {
     @Test fun narrowNoBreakSpaceIsAWordSeparator() {
         val context = ApplicationProvider.getApplicationContext<App>()
         val spacing = SpacingAndPunctuations(context.resources, false, Locale.ROOT)
-        assertTrue(StringUtils.isWhitespace(0x202F))
-        assertTrue(spacing.isWordSeparator(0x202F))
+        val spacingCodePoints = listOf(0x202F, 0x2002, 0x2003, 0x2009, 0x3000)
+        spacingCodePoints.forEach {
+            assertTrue(StringUtils.isWhitespace(it))
+            assertTrue(spacing.isWordSeparator(it))
+        }
         assertTrue(!nonWordCodePointAndNoSpaceBeforeCursor("word\u202F", spacing))
     }
 

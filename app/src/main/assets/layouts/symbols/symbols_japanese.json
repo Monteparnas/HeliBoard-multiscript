@@ -1,0 +1,19 @@
+[
+  [
+    {"label":"、"}, {"label":"。"}, {"label":"・"}, {"label":"ー"}, {"label":"〜"},
+    {"label":"…"}, {"label":"‥"}, {"label":"々"}, {"label":"〆"}, {"label":"ヶ"}
+  ],
+  [
+    {"label":"「"}, {"label":"」"}, {"label":"『"}, {"label":"』"}, {"label":"（"},
+    {"label":"）"}, {"label":"［"}, {"label":"］"}, {"label":"｛"}, {"label":"｝"}
+  ],
+  [
+    {"label":"〈"}, {"label":"〉"}, {"label":"《"}, {"label":"》"}, {"label":"【"},
+    {"label":"】"}, {"label":"〔"}, {"label":"〕"}, {"label":"〘"}, {"label":"〙"}
+  ],
+  [
+    {"label":"全","code":12288}, {"label":"EN","code":8194}, {"label":"EM","code":8195},
+    {"label":"TH","code":8201}, {"label":"〒"}, {"label":"〄"}, {"label":"〓"},
+    {"label":"※"}, {"label":"㊙"}, {"label":"㊗"}
+  ]
+]

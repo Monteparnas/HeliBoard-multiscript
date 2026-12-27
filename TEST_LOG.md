@@ -382,5 +382,16 @@ The two later push-triggered workflows previously described as in progress have 
 
 ## Final controlled validation target — 2026-12-27
 - Test-build workflow #79 (`52178321381`): running with JDK 21.
-- Debug APK workflow #104 (`52178321340`): running with JDK 17.
+- Debug APK workflow #104 (`52178321340`): **SUCCESS** with JDK 17. Build, permission audit and artifact upload all passed.
 - Source includes all recognized spacebar variants, Unicode-space separator handling, Japanese symbol layers and parser tests. Await these results before providing the next APK.
+
+
+### Final owner-test APK — run #104
+
+- Run ID: `52178321340`; source/test commit: `e63edf84f015b57c045974a3bee6267f08e06d3d`.
+- Result: **SUCCESS**. `assembleDebug`, packaged-permission audit and artifact upload passed.
+- Artifact ID: `18004885250`; name: `HeliBoard-Multiscript-debug`; expires 2027-01-10 22:09 UTC.
+- APK: `HeliBoard_4.3-beta2-debug.apk`; SHA-256: `8d45d5ebe8e5f682c33bea28f52ec1feaf046f32d4da808345a8e4c6f708a393`.
+- Artifact ZIP SHA-256: `2ada49cdf5f5452dc958899a6c587394da632cb81ed745b1569c876e19bd3424`.
+- Permission audit passed; packaged APK has no INTERNET permission.
+- Test-build workflow #79 (`52178321381`) remains in progress with JDK 21. No further source changes are planned while it runs.

@@ -39,6 +39,9 @@ object SubtypeSettings {
         resourceSubtypesByLocale.values.flatten() + additionalSubtypes
 
     fun getMatchingMainLayoutNameForLocale(locale: Locale): String {
+        // Until the user explicitly chooses among the Korean layouts, use the phonetic layout.
+        // This keeps an interrupted first-use wizard from silently selecting South Korean Dubeolsik.
+        if (locale.language == "ko") return "korean_phonetic"
         val subtypes = resourceSubtypesByLocale.values.flatten()
         val name = LocaleUtils.getBestMatch(locale, subtypes) { it.locale() }?.mainLayoutName()
         if (name != null) return name
@@ -222,7 +225,11 @@ object SubtypeSettings {
             val subtypesOfLocale = resourceSubtypesByLocale[locale]
             // get best match
                 ?: LocaleUtils.getBestMatch(locale, resourceSubtypesByLocale.keys) {it}?.let { resourceSubtypesByLocale[it] }
-            subtypesOfLocale?.firstOrNull()
+            if (locale.language == "ko") {
+                resourceSubtypesByLocale.values.flatten().firstOrNull {
+                    it.extraValue.contains("KeyboardLayoutSet=MAIN:korean_phonetic")
+                } ?: subtypesOfLocale?.firstOrNull()
+            } else subtypesOfLocale?.firstOrNull()
         }
         if (subtypes.isEmpty()) {
             // hardcoded fallback to en-US for weird cases

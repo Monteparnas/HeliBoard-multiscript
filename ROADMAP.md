@@ -178,7 +178,14 @@ Prefer small, testable changes over a broad rewrite. Audit upstream behavior bef
 - [ ] Reuse HeliBoard's manual list/edit/delete interaction for candidate management; no automated cleaning or pruning process.
 - [ ] Test Unicode scalar validity, supplementary-plane characters, reading/mora indexing, persistence and cache rebuild.
 
-### Cross-language acronym dictionary — evaluation only
-- [ ] Evaluate a separate global acronym dictionary, independent of language dictionaries.
-- [ ] Test all-caps preservation/correction, language-independent suggestion access and a global block/allow mechanism.
-- [ ] Do not implement or merge acronym entries into language dictionaries until the design review is complete and owner approves.
+### Cross-language Acronym/Names/Brands dictionary — approved design, implementation pending
+- [x] Owner approved a separate global lexicon queried regardless of active language; keep it independent of language dictionaries.
+- [x] Owner approved a global blocklist/control for acronym/name/brand candidates; blocking must not suppress ordinary-language homographs.
+- [x] Owner approved case-aware correction that preserves all-uppercase input.
+- [x] Recognize probable acronym/name/brand input and route additions to the global dictionary rather than the active language dictionary.
+- [ ] Implementation and tests remain pending; this documentation update does not start implementation.
+
+### Future idea — multilingual dictionary management during code-switching (not backlog)
+- Consider detecting words from other enabled languages during mixed-language input and offering suggestions from the matching language without requiring a layout switch.
+- Automatic transliteration into a distinct enabled script may be considered as part of that future design.
+- Explicitly outside the current backlog; do not schedule or implement without a later owner request.

@@ -1221,7 +1221,7 @@
         android:imeSubtypeLocale="ja_JP"
         android:languageTag="ja-JP"
         android:imeSubtypeMode="keyboard"
-        android:imeSubtypeExtraValue="KeyboardLayoutSet=MAIN:qwerty,CombiningRules=japanese,AsciiCapable,EmojiCapable"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=MAIN:qwerty,SYMBOLS:symbols_japanese,MORE_SYMBOLS:symbols_shifted_japanese,CombiningRules=japanese,AsciiCapable,EmojiCapable"
         android:isAsciiCapable="true"
     />
 </input-method>

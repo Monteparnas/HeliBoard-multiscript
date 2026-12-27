@@ -367,3 +367,20 @@ The two later push-triggered workflows previously described as in progress have 
 - The normal application context is therefore credential-protected for the intended sideloaded installation. The removed `createCredentialProtectedStorageContext()` call was a system-only API unavailable in the public SDK; it is unnecessary for the ordinary install path.
 - Do not remove the upstream manifest attributes. The app-owned SQLite store continues to use the ordinary application context and remains gated until first unlock. Device validation should confirm `isDeviceProtectedStorage() == false` on the target install.
 - AOSP reference: https://source.android.com/docs/security/features/encryption/file-based
+
+
+## Interim debug artifact — run #99
+
+- Run: `52177539445`; source/test commit: `657316f54556208f99080633d843be4e216221b4`.
+- Result: **SUCCESS**. Build and packaged-permission audit passed; APK upload succeeded.
+- Artifact ID: `18003705415`; name: `HeliBoard-Multiscript-debug`; expires 2027-01-10 22:02 UTC.
+- APK: `HeliBoard_4.3-beta2-debug.apk`; SHA-256: `7a4f2487c20354480e1cabd677e90b53df035ca51863a37b889d2c80ea4a0e8c`.
+- Artifact ZIP SHA-256: `0373d90031ad692c5fdc74226cb913962fa18ea5504462f839e1fc870742c0b1`.
+- Permission audit contains no INTERNET permission and passed.
+- This artifact is **intermediate, not the final owner-test APK**: it predates the refinement that applies the split to CJK_SPACE/ZWNJ/KESHIDA spacebars and recognizes U+2002/U+2003/U+2009/U+3000 as word separators. Do not treat it as final.
+- Test run #74 and debug runs #100–#103 were superseded/cancelled by later source commits.
+
+## Final controlled validation target — 2026-12-27
+- Test-build workflow #79 (`52178321381`): running with JDK 21.
+- Debug APK workflow #104 (`52178321340`): running with JDK 17.
+- Source includes all recognized spacebar variants, Unicode-space separator handling, Japanese symbol layers and parser tests. Await these results before providing the next APK.

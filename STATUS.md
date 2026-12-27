@@ -4,8 +4,8 @@
 **Working branch:** `workbench/multiscript-foundation`  
 **Default branch:** `main` (untouched)  
 **Branch head:** current source commit a9f8b587bb422755afcc15e74042c3a5f51f682f at the start of validation (later documentation-only commits may follow).  
-**Latest source commit:** ec589a417b991d1fabb81eb271f3d216487dac13 (Korean selector/fallback, credential-protected SQLite context correction, and one-time import while consent is UNSET). CI validation is running as debug APK workflow #81 and test-build workflow #58.  
-**Latest source-validation commit:** ec589a417b991d1fabb81eb271f3d216487dac13 (validation in progress; no result yet)  
+**Latest implementation commit:** fbcd359640bd1c4c7eba23dbad8d3c027d56de0e (universal U+202F split spacebar and Japanese/East Asian symbol layers). Latest test addition: 657316f54556208f99080633d843be4e216221b4. CI validation is running as debug APK workflow #99 and test-build workflow #74.  
+**Latest source-validation commit:** 657316f54556208f99080633d843be4e216221b4 (validation in progress; no result yet)  
 **Project specification:** Approved working specification; scope clarified 2026-12-26.
 
 ## Current state
@@ -209,3 +209,9 @@ The current KPS mapping is cross-checked against the independent OHI implementat
 - A full Unicode kanji inventory is not currently documented as an existing app asset. Treat the Unicode repertoire as a possible bulk character catalogue, not as a pre-existing reading dictionary. Built-in historical candidates still require provenance; user-added readings do not require historical attestation.
 - U+202F NARROW NO-BREAK SPACE is a global spacebar addition on every layout, as a separate split-spacebar action; preserve ordinary U+0020.
 - The cross-language acronym dictionary remains a proposal for evaluation only, not an implementation authorization.
+
+
+### Universal spacing and Japanese symbols — implementation status
+- U+202F NARROW NO-BREAK SPACE is now a right-hand split-spacebar action on ordinary spacebars, with U+0020 retained on the left. Input logic and word-separator handling recognize U+202F as whitespace while the Unicode character retains its no-line-break behavior. Automated tests are authored; CI validation pending.
+- Japanese subtype now selects dedicated primary and shifted symbol layers. They include Japanese punctuation/brackets, East Asian graphic signs, U+3000 IDEOGRAPHIC SPACE and additional typographic spaces. Kana/romaji composition remains unchanged. Layout parsing tests are authored; CI validation pending.
+- Current CI test workflow uses JDK 21 because the prior JDK 17 configuration could not initialize Robolectric against Android SDK 36.

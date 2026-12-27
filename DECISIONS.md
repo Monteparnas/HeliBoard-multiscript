@@ -179,11 +179,11 @@ The fork now contains `korean_kps_9256.json`, a `ko-KP` subtype, and hardware ma
 
 ### D-022 — Universal Narrow No-Break Space
 **Decision:** Split the space bar on every layout to provide a separate tap target for U+202F NARROW NO-BREAK SPACE, while retaining ordinary U+0020 SPACE. This is a global keyboard standard, not a language-specific setting.
-**Status:** Confirmed by owner on 2026-12-27. Implementation and regression tests pending.
+**Status:** Confirmed by owner on 2026-12-27. Source implementation and regression tests committed; CI/device validation pending.
 
 ### D-023 — Japanese/East Asian punctuation and spacing
 **Decision:** Japanese layout must provide Japanese/East Asian spaces and graphic signs, rather than defaulting to US symbol behavior outside kana. Preserve existing kana composition. Include U+3000 IDEOGRAPHIC SPACE and appropriate Japanese punctuation/symbols in the Japanese input layers.
-**Status:** Confirmed by owner on 2026-12-27. Implementation pending.
+**Status:** Confirmed by owner on 2026-12-27. Japanese symbol/space layers implemented in source; CI/device validation pending.
 
 ### D-024 — Cross-language acronym dictionary proposal
 **Decision:** Evaluate a parallel acronym dictionary shared across languages, separate from language dictionaries. Evaluate all-caps-aware correction, language-independent suggestion access and a global block/allow control. This remains a proposal; implementation is not yet authorized.

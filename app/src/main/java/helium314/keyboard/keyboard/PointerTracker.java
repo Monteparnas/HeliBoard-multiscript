@@ -1318,7 +1318,8 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         }
 
         final int code = key.getCode();
-        callListenerOnCodeInput(key, code, x, y, eventTime, false);
+        final int outputCode = SpacebarUtils.outputCode(code, key.getX(), key.getWidth(), x);
+        callListenerOnCodeInput(key, outputCode, x, y, eventTime, false);
         callListenerOnRelease(key, code, false);
     }
 
@@ -1347,7 +1348,8 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         final int nextRepeatCount = repeatCount + 1;
         startKeyRepeatTimer(nextRepeatCount);
         callListenerOnPressAndCheckKeyboardLayoutChange(key, repeatCount);
-        callListenerOnCodeInput(key, code, mKeyX, mKeyY, SystemClock.uptimeMillis(), true);
+        final int outputCode = SpacebarUtils.outputCode(code, key.getX(), key.getWidth(), mKeyX);
+        callListenerOnCodeInput(key, outputCode, mKeyX, mKeyY, SystemClock.uptimeMillis(), true);
     }
 
     private void startKeyRepeatTimer(final int repeatCount) {

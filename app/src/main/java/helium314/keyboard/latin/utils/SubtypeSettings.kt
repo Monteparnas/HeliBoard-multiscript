@@ -171,7 +171,7 @@ object SubtypeSettings {
                         val defaultLayout = if (type !== LayoutType.MAIN) null
                             // if we just delete a main layout, we may end up with something like Hindi (QWERTY)
                             // so better replace it with a default layout for that locale
-                            else resourceSubtypesByLocale[subtype.locale]?.first()?.mainLayoutName()
+                            else getMatchingMainLayoutNameForLocale(subtype.locale)
                         val newSubtype = if (defaultLayout == null) subtype.withoutLayout(type)
                             else subtype.withLayout(type, defaultLayout)
                         if (newSubtype.isSameAsDefault() && key == Settings.PREF_ADDITIONAL_SUBTYPES) null

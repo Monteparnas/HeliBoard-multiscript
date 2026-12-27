@@ -332,3 +332,10 @@ The two later push-triggered workflows previously described as in progress have 
 - Error: `ImportedUserDictionaryStore.java:48` calls nonexistent `Context.createCredentialProtectedStorageContext()`. The application context is already credential-protected by default; Android exposes a device-protected-context switch, not this inverse method. Remove the invalid call while preserving the default credential-protected storage context.
 - Unit tests did not execute. This is a Java compile failure, not a Maven Central 429 or assertion failure.
 - Debug APK workflow #77 (`52176169830`) on the same source commit was still in progress at the time of this entry; inspect its final result before updating this record.
+
+
+### Corrective storage and consent commits — 2026-12-27
+- `0a737fad7bdf854bd55135fa73dd0c39e1b6068d`: removed the nonexistent credential-context API call; the default application context remains credential-protected.
+- `dabc0c11d42055b4fa42be373c6b03fd499bc8bc`: one-time manual import is permitted while consent is UNSET or DISABLED, but never while ongoing sharing is ENABLED. This is an explicit user-initiated import only; ordinary keyboard access remains fail-closed.
+- `ec589a417b991d1fabb81eb271f3d216487dac13`: added the no-input import action to the UNSET state, with explanatory text. The selector remains unselected; the import action does not change consent state.
+- New validation on commit `ec589a417b991d1fabb81eb271f3d216487dac13`: test-build workflow #58 (`52176758328`) is QUEUED; debug APK workflow #81 (`52176758333`) is IN PROGRESS. Await both results before claiming validation.

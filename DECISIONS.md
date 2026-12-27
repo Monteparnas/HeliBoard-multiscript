@@ -167,3 +167,24 @@ The fork now contains `korean_kps_9256.json`, a `ko-KP` subtype, and hardware ma
 ### D-016 — Restart symptom is unconfirmed; backlog may proceed
 **Decision:** The setup wizard's make-active action causes an immediate complete reboot according to owner report, but the same symptom can occur independently from KISS Recent/Overview. Initial enabling and regular Settings selection work. There is no confirmed app bug; app causality is improbable but not discarded. Design a low-risk diagnosis pipeline; do not modify activation code absent evidence. Continue authorized backlog work without waiting for this hypothesis.
 **Status:** Confirmed by owner on 2026-12-26.
+
+
+### D-020 — Safe interrupted-Wizard defaults
+**Decision:** If first-use setup is abandoned before a Korean layout is selected, phonetic Hangul is the silent operational fallback. South Korean Dubeolsik is never silently selected. The Korean selector presents all five layouts with no preselection when Korean is the system language. If shared-dictionary consent is not explicitly selected, shared provider access remains off (UNSET/fail-closed).
+**Status:** Confirmed by owner on 2026-12-27. Initial Wizard and subtype fallback implementation committed; CI/device validation pending.
+
+### D-021 — Extensible Ateji candidate inventory and manual maintenance
+**Decision:** Ateji may use a bulk Unicode CJK ideograph catalogue as a character inventory, with a curated default candidate set. Users may add arbitrary Unicode characters and assign user-supplied readings from any pronunciation source; a character becomes a candidate for a mora when its reading begins with that mora. Historical built-in candidates retain source provenance; user additions do not require historical attestation. Manual list navigation, edit and delete are sufficient. No automated cleaning/pruning subsystem.
+**Status:** Confirmed by owner on 2026-12-27. Specification update and implementation pending.
+
+### D-022 — Universal Narrow No-Break Space
+**Decision:** Split the space bar on every layout to provide a separate tap target for U+202F NARROW NO-BREAK SPACE, while retaining ordinary U+0020 SPACE. This is a global keyboard standard, not a language-specific setting.
+**Status:** Confirmed by owner on 2026-12-27. Implementation and regression tests pending.
+
+### D-023 — Japanese/East Asian punctuation and spacing
+**Decision:** Japanese layout must provide Japanese/East Asian spaces and graphic signs, rather than defaulting to US symbol behavior outside kana. Preserve existing kana composition. Include U+3000 IDEOGRAPHIC SPACE and appropriate Japanese punctuation/symbols in the Japanese input layers.
+**Status:** Confirmed by owner on 2026-12-27. Implementation pending.
+
+### D-024 — Cross-language acronym dictionary proposal
+**Decision:** Evaluate a parallel acronym dictionary shared across languages, separate from language dictionaries. Evaluate all-caps-aware correction, language-independent suggestion access and a global block/allow control. This remains a proposal; implementation is not yet authorized.
+**Status:** Evaluation only, 2026-12-27.

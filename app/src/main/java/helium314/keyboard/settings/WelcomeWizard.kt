@@ -53,7 +53,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.dictionary.SharedUserDictionaryAccess
-import helium314.keyboard.compat.locale
+import helium314.keyboard.latin.utils.locale
 import helium314.keyboard.latin.utils.JniUtils
 import helium314.keyboard.latin.utils.SubtypeSettings
 import helium314.keyboard.latin.utils.prefs

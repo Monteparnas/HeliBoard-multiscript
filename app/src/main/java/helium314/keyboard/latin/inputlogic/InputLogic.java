@@ -970,7 +970,7 @@ public final class InputLogic {
         if (Character.getType(codePoint) == Character.OTHER_SYMBOL
                 || (Character.getType(codePoint) == Character.UNASSIGNED && StringUtils.mightBeEmoji(codePoint)) // outdated java doesn't detect some emojis
                 || (sv.isWordSeparator(codePoint)
-                    && (Character.isWhitespace(codePoint) // whitespace is always a separator
+                    && (StringUtils.isWhitespace(codePoint) // whitespace is always a separator
                         || !textBeforeCursorMayBeUrlOrSimilar(sv, false) // if text before is not URL or similar, it's a separator
                         || (codePoint == '/' && mWordComposer.lastChar() == '/') // break composing at 2 consecutive slashes
                     )

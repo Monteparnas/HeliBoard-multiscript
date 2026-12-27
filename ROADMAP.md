@@ -1,6 +1,6 @@
 # Roadmap
 
-> Working sequence; priorities follow `PROJECT.md` and `LANGUAGE_SUPPORT_MATRIX.md` (updated 2026-12-26).
+> Working sequence; priorities follow `PROJECT.md` and `LANGUAGE_SUPPORT_MATRIX.md` (updated 2026-12-27).
 
 ## Phase 0 — Fork foundation
 - [x] Confirm repository fork and upstream baseline.
@@ -10,7 +10,7 @@
 - [x] Establish a GitHub Actions debug APK build.
 - [x] Confirm packaged APK has no INTERNET permission (latest build run #41 audit passed).
 - [x] Build current source APK successfully; artifact uploaded, manual device installation still pending.
-- [ ] Verify latest unit tests; current run failed because Maven Central returned HTTP 429 for a Robolectric runtime dependency, not because compilation or test assertions failed.
+- [ ] Complete current controlled test-build workflow #53; previous unit-test run failed on Maven Central HTTP 429. The current workflow uses Gradle; confirm the exact task before describing it as Maven or claiming test execution.
 - [ ] Validate the APK on a real Android device.
 
 ## Phase 1 — Deterministic dictionary and prediction
@@ -31,14 +31,14 @@
 - [x] Add JSON import/export through Android document picker.
 
 ## Phase 3 — Android shared User Dictionary consent and import
-- [ ] Show a first-enable selector requiring an explicit choice; neither sharing state is preselected.
-- [ ] Gate every Android shared User Dictionary read/write path behind that choice, including `UserBinaryDictionary` and `PersonalDictionaryScreen`.
-- [ ] Preserve keyboard → app-owned dictionary communication; only the app-owned dictionary layer communicates with the Android provider.
-- [ ] Add durable app-owned storage for imported shared entries; the existing binary dictionary is a rebuildable cache and can be deleted by the separate upstream personalized-dictionary preference.
-- [ ] When disabled, close provider communication without rerouting ordinary keyboard operations.
-- [ ] Show a distinct repeatable Import shared dictionary button only while sharing is disabled, on a dedicated no-input screen/section (not in the provider-editing screen).
-- [ ] On button press, briefly open read access, copy entries through the existing mechanism, then close the gate; never write to the shared dictionary.
-- [ ] Ensure the import action screen does not present a text field or cause the keyboard to appear.
+- [x] Show a first-enable selector requiring an explicit choice; neither sharing state is preselected. Wizard abandonment leaves sharing UNSET/fail-closed.
+- [x] Gate every Android shared User Dictionary read/write path behind that choice, including `UserBinaryDictionary` and `PersonalDictionaryScreen`.
+- [x] Preserve keyboard → app-owned dictionary communication; only the app-owned dictionary layer communicates with the Android provider.
+- [x] Add durable app-owned storage for imported shared entries; the existing binary dictionary is a rebuildable cache and can be deleted by the separate upstream personalized-dictionary preference.
+- [x] When disabled, close provider communication without rerouting ordinary keyboard operations.
+- [x] Show a distinct repeatable Import shared dictionary button only while sharing is disabled, on a dedicated no-input screen/section (not in the provider-editing screen).
+- [x] On button press, briefly open read access, copy entries through the existing mechanism, then close the gate; never write to the shared dictionary.
+- [x] Ensure the import action screen does not present a text field or cause the keyboard to appear.
 - [ ] Test repeated imports, duplicates, cancellation, provider failure, persistence across cache recreation and gate closure on all exit paths.
 
 ## Phase 4 — Direct Unicode scripts
@@ -54,9 +54,9 @@ The full priority and coverage inventory is in `LANGUAGE_SUPPORT_MATRIX.md`. Exi
 - [ ] Implement Japanese kana flick/12-key.
 - [ ] Design offline Japanese kanji conversion and candidate selection.
 - [x] Reuse upstream Hangul jamo composition and retain all four existing Korean layouts; regression validation remains pending.
-- [ ] Transcribe and implement the North Korean-standard two-set Korean keyboard as a separate mapping; verify the standard identifier and every key position against source documentation.
+- [x] Add the North Korean KPS 9256 two-set Korean keyboard as a separate mapping; retain the four upstream layouts. Source cross-check is documented; the normative original standard itself has not been located.
 - [ ] Compare the existing Korean Phonetic and three-set mappings against their intended conventions; retain all four.
-- [ ] Replace the current implicit first-subtype fallback for Korean with a first-use selector requiring explicit choice among all Korean layouts, with no preselected option; persist the choice. Do not move KPS 9256 to first position as a substitute for explicit selection.
+- [x] Replace the implicit Korean Dubeolsik fallback with a first-use selector requiring explicit choice among all five Korean layouts, with no preselected option; persist the choice. If Wizard is abandoned, use phonetic Hangul as the silent fallback. Do not move KPS 9256 to first position.
 - [ ] Audit Korean font/glyph coverage on target Android versions and devices.
 - [ ] Evaluate dictionary requirements and licensing for each language.
 - [ ] Test with varied Android text fields and editor actions.
@@ -158,3 +158,27 @@ Prefer small, testable changes over a broad rewrite. Audit upstream behavior bef
 - [x] Add automated tests for all 26 letter keys, shifted states, software JSON consistency and a Hangul composition sample.
 - [ ] Run tests and validate on device; no current workflow validates these changes.
 - [ ] Add the conditional first-enable selector after mapping validation; it is only required where Korean would otherwise be preselected by system locale, and must have no preselected option.
+
+
+## Phase 10 — Owner-approved 2026-12-27 additions
+
+### Japanese/East Asian input
+- [ ] Add Japanese/East Asian punctuation and graphic-sign layers; avoid US-symbol fallback for Japanese.
+- [ ] Add appropriate Japanese spacing, including U+3000 IDEOGRAPHIC SPACE where useful.
+- [ ] Preserve kana composition and all existing upstream layout/features.
+
+### Universal international spacing
+- [ ] Split the space bar into independently selectable ordinary space U+0020 and NARROW NO-BREAK SPACE U+202F regions on every layout.
+- [ ] Test exact codepoint output, touch boundaries, long-press/gesture interactions, editor behavior, RTL and mixed-script use.
+
+### Extensible Ateji candidate dictionary
+- [ ] Treat Unicode CJK ideographs as a possible bulk character catalogue; verify whether a full catalogue already exists before adding a duplicate.
+- [ ] Support user-added Unicode characters with arbitrary user-supplied pronunciation readings; index candidates under any mora that begins the reading.
+- [ ] Keep the curated default candidate set separate from user additions and preserve provenance for historical built-ins.
+- [ ] Reuse HeliBoard's manual list/edit/delete interaction for candidate management; no automated cleaning or pruning process.
+- [ ] Test Unicode scalar validity, supplementary-plane characters, reading/mora indexing, persistence and cache rebuild.
+
+### Cross-language acronym dictionary — evaluation only
+- [ ] Evaluate a separate global acronym dictionary, independent of language dictionaries.
+- [ ] Test all-caps preservation/correction, language-independent suggestion access and a global block/allow mechanism.
+- [ ] Do not implement or merge acronym entries into language dictionaries until the design review is complete and owner approves.

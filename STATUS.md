@@ -63,7 +63,7 @@
 Android AOSP documentation states that `defaultToDeviceProtectedStorage` is available only to system apps, while `directBootAware` is available to ordinary apps. The manifest retains the upstream attribute, but the GitHub-distributed app is installed as a normal APK, so that system-only attribute does not switch its default storage context to DE. The ordinary application context therefore uses credential-encrypted storage for normal sideloads. `Context.createCredentialProtectedStorageContext()` is a system API, not part of the public SDK, which explains the Java compilation error; no such call is needed for a normal install. The app-owned store blocks use until the first unlock. Verify the actual context on device. See https://source.android.com/docs/security/features/encryption/file-based.
 
 ## Immediate next actions
-1. Complete workflows #99 and #74; inspect build artifact, permission audit and test reports.
+1. Complete workflows #104 and #79; inspect build artifact, permission audit and test reports.
 2. Validate the Korean five-choice selector and phonetic fallback, plus the shared-dictionary UNSET/import path, on device.
 3. Continue Ateji implementation from the open Unicode catalogue/manual-curation design.
 4. Extend Ateji from the curated historical candidate inventory to a user-extensible Unicode character/readings catalogue with manual edit/delete; no automated cleaning.

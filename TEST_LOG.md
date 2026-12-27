@@ -360,3 +360,10 @@ The two later push-triggered workflows previously described as in progress have 
 - Test-build workflow #74 (`52177539439`) is running with JDK 21.
 - Debug APK workflow #99 (`52177539445`) is running with JDK 17.
 - Earlier run #73 on the NNBSP source commit and debug run #98 on the symbol-layer commit were superseded by the newer commits; check their final cancellation states in the run history.
+
+
+### Storage context clarification — 2026-12-27
+- AOSP File-Based Encryption documentation states that `android:defaultToDeviceProtectedStorage` is available only to system apps; `android:directBootAware` is available to ordinary apps. The app is distributed as a normal GitHub APK, not a system app.
+- The normal application context is therefore credential-protected for the intended sideloaded installation. The removed `createCredentialProtectedStorageContext()` call was a system-only API unavailable in the public SDK; it is unnecessary for the ordinary install path.
+- Do not remove the upstream manifest attributes. The app-owned SQLite store continues to use the ordinary application context and remains gated until first unlock. Device validation should confirm `isDeviceProtectedStorage() == false` on the target install.
+- AOSP reference: https://source.android.com/docs/security/features/encryption/file-based

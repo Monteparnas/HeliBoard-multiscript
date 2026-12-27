@@ -185,6 +185,10 @@ The fork now contains `korean_kps_9256.json`, a `ko-KP` subtype, and hardware ma
 **Decision:** Japanese layout must provide Japanese/East Asian spaces and graphic signs, rather than defaulting to US symbol behavior outside kana. Preserve existing kana composition. Include U+3000 IDEOGRAPHIC SPACE and appropriate Japanese punctuation/symbols in the Japanese input layers.
 **Status:** Confirmed by owner on 2026-12-27. Japanese symbol/space layers implemented in source; CI/device validation pending.
 
-### D-024 — Cross-language acronym dictionary proposal
-**Decision:** Evaluate a parallel acronym dictionary shared across languages, separate from language dictionaries. Evaluate all-caps-aware correction, language-independent suggestion access and a global block/allow control. This remains a proposal; implementation is not yet authorized.
-**Status:** Evaluation only, 2026-12-27.
+### D-024 — Cross-language Acronym/Names/Brands dictionary
+**Decision:** Provide a separate global Acronym/Names/Brands dictionary, independent of every language dictionary and available regardless of the active language. The approved mechanism stack is:
+- Maintain a global lexicon for acronyms, proper names and brands; query it cross-language rather than merging its entries into the active language dictionary.
+- Maintain a global blocklist/control so users can suppress unwanted acronym/name/brand candidates across languages. Blocking an entry in this layer must not suppress an ordinary-language homograph in a language dictionary.
+- Use case-aware autocorrection that recognizes all-uppercase input and preserves it rather than fighting the user's capitalization.
+- Recognize when input is probably an acronym, name or brand and route its addition to this separate dictionary, not to the active language's personal/language dictionary.
+**Status:** Mechanism approved by owner on 2026-12-27. Record as an approved design, not implemented; no implementation work is authorized by this update alone.

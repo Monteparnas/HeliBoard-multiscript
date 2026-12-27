@@ -25,7 +25,8 @@
 - Last owner-installed and device-tested APK remains run #41; no APK containing the latest source has yet been installed by the owner.
 - Latest previous unit-test run #22: **failed at test task dependency resolution** with Maven Central HTTP 429 for `org.robolectric:nativeruntime-dist-compat:1.0.18`; no assertion failure was reported. Later push-triggered run `52020375242` failed during Kotlin compilation at `PersonalDictionaryScreen.kt:184` because the refactor had removed `getSpecificallySortedLocales`. The helper was restored in commit `316dec3b76`.
 - Controlled validation after the owner's explicit approval: test-build workflow #79 (`52178321381`) is running with JDK 21; debug APK workflow #104 (`52178321340`) is running with JDK 17. The test workflow uses Gradle (`testRunTestsUnitTest`), not Maven. The prior #58 run compiled but Robolectric initialization failed because it used JDK 17 with Android SDK 36; the workflow was corrected to JDK 21. Intermediate debug run #99 succeeded and passed the packaged-permission audit, but was superseded by the later all-spacebar-variant and Unicode-space refinements.
-  - Run: https://github.com/Monteparnas/HeliBoard-multiscript/actions/runs/51858750966
+  - Current test run: https://github.com/Monteparnas/HeliBoard-multiscript/actions/runs/52178321381
+  - Current debug APK run: https://github.com/Monteparnas/HeliBoard-multiscript/actions/runs/52178321340
 - Earlier test-source compilation issue at `InputTest.kt:101` was fixed with an explicit `checkNotNull`; the latest run passed compilation and reached the unit-test task.
 - Owner reports installing and typing with run #41 APK; Japanese romaji-to-hiragana works, and expansion setup/export work. New source changes after run #41 have not been installed or tested on device.
 

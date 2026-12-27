@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.provider.Settings
 import android.view.inputmethod.InputMethodManager
+import android.view.inputmethod.InputMethodSubtype
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -35,6 +36,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -51,7 +53,10 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.dictionary.SharedUserDictionaryAccess
+import helium314.keyboard.compat.locale
 import helium314.keyboard.latin.utils.JniUtils
+import helium314.keyboard.latin.utils.SubtypeSettings
+import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.utils.Theme
 import helium314.keyboard.latin.utils.UncachedInputMethodManagerUtils
 import helium314.keyboard.latin.utils.previewDark
@@ -74,6 +79,17 @@ fun WelcomeWizard(
     var step by rememberSaveable { mutableIntStateOf(determineStep()) }
     var sharedDictionaryConsent by rememberSaveable { mutableStateOf(SharedUserDictionaryAccess.getConsentState(ctx)) }
     var pendingSharedDictionaryChoice by rememberSaveable { mutableStateOf<SharedUserDictionaryAccess.ConsentState?>(null) }
+    val koreanLayoutPreferences = ctx.getSharedPreferences("multiscript_korean_layout", Context.MODE_PRIVATE)
+    var koreanChoiceSaved by rememberSaveable { mutableStateOf(koreanLayoutPreferences.contains("selected_layout")) }
+    var pendingKoreanLayout by rememberSaveable { mutableStateOf<String?>(null) }
+    val koreanLayoutOrder = listOf("korean", "korean_phonetic", "korean_sebeolsik_390", "korean_sebeolsik_final", "korean_kps_9256")
+    val koreanSubtypes = remember {
+        SubtypeSettings.getAllAvailableSubtypes()
+            .filter { it.locale().language == "ko" }
+            .distinctBy { koreanLayoutName(it) }
+            .sortedBy { koreanLayoutOrder.indexOf(koreanLayoutName(it)).let { index -> if (index < 0) Int.MAX_VALUE else index } }
+    }
+    val koreanChoiceRequired = SubtypeSettings.getSystemLocales().any { it.language == "ko" } && !koreanChoiceSaved
     val scope = rememberCoroutineScope { Dispatchers.IO }
     LaunchedEffect(step) {
         if (step == 2)
@@ -188,11 +204,40 @@ fun WelcomeWizard(
                         painterResource(R.drawable.sym_keyboard_language_switch),
                         close
                     )
+                    if (koreanChoiceRequired) {
+                        Spacer(Modifier.height(8.dp))
+                        Column(Modifier.background(color = stepBackgroundColor).padding(16.dp)) {
+                            Text(stringResource(R.string.korean_layout_setup_title))
+                            Text(stringResource(R.string.korean_layout_setup_instruction), style = MaterialTheme.typography.bodyMedium)
+                            Text(stringResource(R.string.korean_layout_fallback_notice), style = MaterialTheme.typography.bodySmall)
+                            koreanSubtypes.forEach { subtype ->
+                                val layoutName = koreanLayoutName(subtype)
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    RadioButton(
+                                        selected = pendingKoreanLayout == layoutName,
+                                        onClick = { pendingKoreanLayout = layoutName }
+                                    )
+                                    Text(subtype.getDisplayName(ctx, ctx.packageName, ctx.applicationInfo).toString())
+                                }
+                            }
+                            Button(enabled = pendingKoreanLayout != null, onClick = {
+                                val chosen = koreanSubtypes.firstOrNull { koreanLayoutName(it) == pendingKoreanLayout }
+                                if (chosen != null) {
+                                    SubtypeSettings.addEnabledSubtype(ctx.prefs(), chosen)
+                                    SubtypeSettings.setSelectedSubtype(ctx.prefs(), chosen)
+                                    koreanLayoutPreferences.edit().putString("selected_layout", koreanLayoutName(chosen)).apply()
+                                    koreanChoiceSaved = true
+                                    pendingKoreanLayout = null
+                                }
+                            }) { Text(stringResource(R.string.korean_layout_save_choice)) }
+                        }
+                    }
                     if (sharedDictionaryConsent == SharedUserDictionaryAccess.ConsentState.UNSET) {
                         Spacer(Modifier.height(8.dp))
                         Column(Modifier.background(color = stepBackgroundColor).padding(16.dp)) {
                             Text(stringResource(R.string.shared_user_dictionary_setup_title))
                             Text(stringResource(R.string.shared_user_dictionary_setup_instruction), style = MaterialTheme.typography.bodyMedium)
+                            Text(stringResource(R.string.shared_user_dictionary_fallback_notice), style = MaterialTheme.typography.bodySmall)
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 RadioButton(
                                     selected = pendingSharedDictionaryChoice == SharedUserDictionaryAccess.ConsentState.ENABLED,
@@ -217,7 +262,7 @@ fun WelcomeWizard(
                         }
                     }
                     Spacer(Modifier.height(4.dp))
-                    if (sharedDictionaryConsent != SharedUserDictionaryAccess.ConsentState.UNSET) {
+                    if (sharedDictionaryConsent != SharedUserDictionaryAccess.ConsentState.UNSET && !koreanChoiceRequired) {
                         Row(
                             Modifier.clickable { finish() }
                                 .background(color = stepBackgroundColor)
@@ -265,6 +310,9 @@ fun WelcomeWizard(
         }
     }
 }
+
+private fun koreanLayoutName(subtype: InputMethodSubtype): String =
+    Regex("""KeyboardLayoutSet=MAIN:([^,]+)""").find(subtype.extraValue)?.groupValues?.get(1).orEmpty()
 
 @Composable
 fun Step0(onClick: () -> Unit) {

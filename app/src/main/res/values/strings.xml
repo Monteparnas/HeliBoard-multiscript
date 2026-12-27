@@ -1336,4 +1336,10 @@ New dictionary:
     <string name="gesture_data_swipe_o_scope">Tool for visualizing gesture data: &lt;a href=%s&gt;Swipe-O-Scope&lt;/a&gt;</string>
 
     <!-- new strings should go above the section for gesture data gathering -->
+
+    <string name="shared_user_dictionary_fallback_notice">If you leave setup before choosing, shared dictionary access stays off. The keyboard will not read or write shared entries; you can import them manually later.</string>
+    <string name="korean_layout_setup_title">Choose your Korean keyboard layout</string>
+    <string name="korean_layout_setup_instruction">Choose one of the five Korean layouts. Nothing is selected until you make an explicit choice.</string>
+    <string name="korean_layout_fallback_notice">If you leave setup before choosing, phonetic Hangul remains the fallback. South Korean Dubeolsik is never selected automatically.</string>
+    <string name="korean_layout_save_choice">Save Korean layout</string>
 </resources>

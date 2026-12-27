@@ -170,7 +170,7 @@ The fork now contains `korean_kps_9256.json`, a `ko-KP` subtype, and hardware ma
 
 
 ### D-020 — Safe interrupted-Wizard defaults
-**Decision:** If first-use setup is abandoned before a Korean layout is selected, phonetic Hangul is the silent operational fallback. South Korean Dubeolsik is never silently selected. The Korean selector presents all five layouts with no preselection when Korean is the system language. If shared-dictionary consent is not explicitly selected, shared provider access remains off (UNSET/fail-closed).
+**Decision:** If first-use setup is abandoned before a Korean layout is selected, phonetic Hangul is the silent operational fallback. South Korean Dubeolsik is never silently selected. The Korean selector presents all five layouts with no preselection when Korean is the system language. If shared-dictionary consent is not explicitly selected, shared provider access remains off (UNSET/fail-closed); a separate, explicit one-time import action remains available without changing consent or enabling ongoing access.
 **Status:** Confirmed by owner on 2026-12-27. Initial Wizard and subtype fallback implementation committed; CI/device validation pending.
 
 ### D-021 — Extensible Ateji candidate inventory and manual maintenance

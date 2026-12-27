@@ -62,6 +62,14 @@ class StringUtilsTest {
         assertTrue(StringUtils.isInsideDoubleQuoteOrAfterDigit("hello \"yes\", \"h"))
     }
 
+    @Test fun narrowNoBreakSpaceIsAWordSeparator() {
+        val context = ApplicationProvider.getApplicationContext<App>()
+        val spacing = SpacingAndPunctuations(context.resources, false, Locale.ROOT)
+        assertTrue(StringUtils.isWhitespace(0x202F))
+        assertTrue(spacing.isWordSeparator(0x202F))
+        assertTrue(!nonWordCodePointAndNoSpaceBeforeCursor("word\\u202F", spacing))
+    }
+
     @Test fun `non-word codepoints and no space`() {
         val sp = SpacingAndPunctuations(ApplicationProvider.getApplicationContext<App>().resources, false, Locale.ROOT)
         assertTrue(!nonWordCodePointAndNoSpaceBeforeCursor("this is", sp))

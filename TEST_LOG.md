@@ -276,7 +276,7 @@ The two later push-triggered workflows previously described as in progress have 
 - Debug APK run `52020375248`: completed **FAIL**. The build step failed; packaged-permission audit and installable APK upload were skipped; diagnostic reports uploaded.
 - Maven/unit-test run `52020375242`: completed **FAIL**. Gradle build step failed during Kotlin compilation; tests did not execute.
 - Both failures are on pre-fix commit `3bcd05899f50a9e3ae6091766a2563cb7804e073`. They must not be rerun as a way to validate the later fix because rerunning preserves the old commit.
-- No workflow was pending at this check. The available rerun operation can only rerun existing failed jobs; no manual workflow-dispatch operation is exposed by the connected GitHub interface. A new push to this working branch is the available route to execute the configured push workflows.
+- No workflow was pending at the time of that earlier check. A new source push was subsequently used to execute the configured push workflows; no manual rerun of the old pre-fix runs was performed.
 - Last independently confirmed successful installable APK remains run #41, artifact `17876329950`, source commit `dec0b75d24703ac4259846c238c8956fc57dec17`. Later source has not yet been validated.
 
 ### Owner clarifications — 2026-12-27
@@ -297,3 +297,26 @@ The two later push-triggered workflows previously described as in progress have 
 - Japanese: test kana composition, Japanese punctuation, full-width/half-width symbols, Japanese/East Asian spacing and symbol layers; verify non-kana keys do not unexpectedly invoke US layout.
 - U+202F: verify ordinary space remains available and a separate space-bar action inserts exactly U+202F on every layout; test editor behavior, repeated spaces, line breaks, autocorrect, RTL/mixed scripts and clipboard round-trip.
 - Acronym proposal: prototype/test all-caps preservation and language-independent suggestion/block semantics separately from language dictionaries; do not merge into existing dictionaries without an explicit decision.
+
+
+## Controlled validation — 2026-12-27 (source commit a9f8b587)
+
+### Debug APK workflow #75
+- Run ID: `52175625949`
+- Command: `./gradlew --no-daemon assembleDebug`
+- Result: **FAIL** at `:app:compileDebugKotlin`.
+- Error: `WelcomeWizard.kt:88:26` — unresolved `locale()` receiver; the imported extension resolved to `Configuration.locale()`, not the InputMethodSubtype extension.
+- Permission audit and installable APK upload were skipped. No debug APK was produced.
+- Diagnostic artifact: `multiscript-build-reports`, artifact ID `18002107152`.
+
+### Test-build workflow #53
+- Run ID: `52175625982`
+- Command: `./gradlew testRunTestsUnitTest`
+- Result: **FAIL** at `:app:compileRunTestsKotlin` with the same `WelcomeWizard.kt:88:26` locale-accessor error.
+- The test task did not execute. This was a Kotlin compilation failure, not a Maven Central 429 and not an assertion failure.
+- The reports-upload step found no reports to upload.
+
+### Corrective commits after the failed validation
+- `09be8e9418cac429b343ca113d8410ed9a117ba1`: changed the main-layout deletion fallback to use `getMatchingMainLayoutNameForLocale`, so Korean does not silently fall back to Dubeolsik when a layout is removed.
+- `d8ff7410329ed02685d70331fac87a72e8340b71`: changed the Wizard import to the actual InputMethodSubtype locale extension in `helium314.keyboard.latin.utils`.
+- These corrections require a new controlled CI validation. Do not rerun the old failed jobs unchanged; they target the prior source commit.

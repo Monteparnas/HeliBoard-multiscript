@@ -211,7 +211,9 @@ The 2016 academic paper labels its figure “KSP 9256,” an acronym-order incon
 - Ateji candidates are no longer restricted to historically attested characters. Support arbitrary user-added Unicode characters with user-supplied readings; any candidate whose reading begins with a given mora can be offered for that mora. Keep the curated default candidate set separate from user additions. Manual list-based edit/delete is sufficient; do not build automatic cleaning.
 - A full Unicode kanji inventory is not currently documented as an existing app asset. Treat the Unicode repertoire as a possible bulk character catalogue, not as a pre-existing reading dictionary. Built-in historical candidates still require provenance; user-added readings do not require historical attestation.
 - U+202F NARROW NO-BREAK SPACE is a global spacebar addition on every layout, as a separate split-spacebar action; preserve ordinary U+0020.
-- The cross-language acronym dictionary remains a proposal for evaluation only, not an implementation authorization.
+- The separate cross-language Acronym/Names/Brands dictionary mechanism is now approved: global lexicon queried independently of active language; global blocklist that does not suppress language-dictionary homographs; all-uppercase-aware correction; probable acronym/name/brand recognition routes additions to the global dictionary. Design recorded in D-024; implementation has not started.
+- Multilingual dictionary management for code-switching, potentially including automatic transliteration suggestions in another enabled script without switching layouts, is a future idea explicitly outside the current backlog.
+- Owner has the latest debug APK (workflow #104) and will install it, run device tests and report results in the next contact. No new implementation was started in this update.
 
 
 ### Universal spacing and Japanese symbols — implementation status

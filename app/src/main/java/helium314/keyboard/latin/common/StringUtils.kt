@@ -52,7 +52,7 @@ fun nonWordCodePointAndNoSpaceBeforeCursor(text: CharSequence, spacingAndPunctua
 
 fun hasLetterBeforeLastSpaceBeforeCursor(text: CharSequence): Boolean {
     loopOverCodePointsBackwards(text) { cp, _ ->
-        if (Character.isWhitespace(cp)) return false
+        if (StringUtils.isWhitespace(cp)) return false
         else if (Character.isLetter(cp)) return true
         false // continue
     }

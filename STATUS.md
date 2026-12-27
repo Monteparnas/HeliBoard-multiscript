@@ -3,9 +3,9 @@
 **Last updated:** 2026-12-27  
 **Working branch:** `workbench/multiscript-foundation`  
 **Default branch:** `main` (untouched)  
-**Latest implementation commit:** fbcd359640bd1c4c7eba23dbad8d3c027d56de0e; latest test addition 657316f54556208f99080633d843be4e216221b4 (later documentation-only commits may follow).  
-**Latest implementation:** U+202F split spacebar and Japanese/East Asian symbol layers are implemented in source. Latest test addition: Japanese symbol-layout parser coverage. CI validation is running as debug APK workflow #99 and test-build workflow #74.  
-**Latest source-validation commit:** 657316f54556208f99080633d843be4e216221b4 (validation in progress; no result yet)  
+**Latest implementation commit:** b7a4d2f5c0df3b306e24105b916d95ab9a419c7a; latest test addition e63edf84f015b57c045974a3bee6267f08e06d3d (later documentation-only commits may follow).  
+**Latest implementation:** U+202F split action covers ordinary, CJK, ZWNJ and Keshida spacebar variants; Japanese/East Asian Unicode spaces are recognized as word separators. Japanese symbol layers are implemented. CI validation is running as debug APK workflow #104 and test-build workflow #79.  
+**Latest source-validation commit:** e63edf84f015b57c045974a3bee6267f08e06d3d (validation in progress; no result yet)  
 **Project specification:** Approved working specification; scope clarified 2026-12-26.
 
 ## Current state
@@ -23,7 +23,7 @@
   - SHA-256: `c4b71682e0d2da9b4ceeed7930b207b45fe1c3e3830613341fd27d9f699fa84c`
   - Artifact expires: 2027-01-08 22:45 UTC.
 - Latest previous unit-test run #22: **failed at test task dependency resolution** with Maven Central HTTP 429 for `org.robolectric:nativeruntime-dist-compat:1.0.18`; no assertion failure was reported. Later push-triggered run `52020375242` failed during Kotlin compilation at `PersonalDictionaryScreen.kt:184` because the refactor had removed `getSpecificallySortedLocales`. The helper was restored in commit `316dec3b76`.
-- Controlled validation after the owner's explicit approval: test-build workflow #74 (`52177539439`) is running with JDK 21; debug APK workflow #99 (`52177539445`) is running with JDK 17. The test workflow uses Gradle (`testRunTestsUnitTest`), not Maven. The prior #58 run compiled but Robolectric initialization failed because it used JDK 17 with Android SDK 36; the workflow was corrected to JDK 21.
+- Controlled validation after the owner's explicit approval: test-build workflow #79 (`52178321381`) is running with JDK 21; debug APK workflow #104 (`52178321340`) is running with JDK 17. The test workflow uses Gradle (`testRunTestsUnitTest`), not Maven. The prior #58 run compiled but Robolectric initialization failed because it used JDK 17 with Android SDK 36; the workflow was corrected to JDK 21. Intermediate debug run #99 succeeded and passed the packaged-permission audit, but was superseded by the later all-spacebar-variant and Unicode-space refinements.
   - Run: https://github.com/Monteparnas/HeliBoard-multiscript/actions/runs/51858750966
 - Earlier test-source compilation issue at `InputTest.kt:101` was fixed with an explicit `checkNotNull`; the latest run passed compilation and reached the unit-test task.
 - Owner reports installing and typing with run #41 APK; Japanese romaji-to-hiragana works, and expansion setup/export work. New source changes after run #41 have not been installed or tested on device.
@@ -213,6 +213,6 @@ The 2016 academic paper labels its figure “KSP 9256,” an acronym-order incon
 
 
 ### Universal spacing and Japanese symbols — implementation status
-- U+202F NARROW NO-BREAK SPACE is now a right-hand split-spacebar action on ordinary spacebars, with U+0020 retained on the left. Input logic and word-separator handling recognize U+202F as whitespace while the Unicode character retains its no-line-break behavior. Automated tests are authored; CI validation pending.
+- U+202F NARROW NO-BREAK SPACE is now a right-hand split-spacebar action on all recognized spacebar variants (ordinary space, CJK space, ZWNJ and Keshida), preserving each variant on the left. Input logic recognizes U+202F plus Japanese EN/EM/THIN/IDEOGRAPHIC spaces as word separators while retaining Unicode no-line-break behavior for NNBSP. Automated tests are authored; CI validation pending.
 - Japanese subtype now selects dedicated primary and shifted symbol layers. They include Japanese punctuation/brackets, East Asian graphic signs, U+3000 IDEOGRAPHIC SPACE and additional typographic spaces. Kana/romaji composition remains unchanged. Layout parsing tests are authored; CI validation pending.
 - Current CI test workflow uses JDK 21 because the prior JDK 17 configuration could not initialize Robolectric against Android SDK 36.

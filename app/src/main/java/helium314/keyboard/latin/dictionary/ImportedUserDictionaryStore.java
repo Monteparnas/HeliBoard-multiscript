@@ -6,7 +6,6 @@ import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
-import android.os.Build;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -42,10 +41,10 @@ public final class ImportedUserDictionaryStore extends SQLiteOpenHelper {
         if (instance == null) {
             synchronized (ImportedUserDictionaryStore.class) {
                 if (instance == null) {
+                    // The normal application context is credential-encrypted by default.
+                    // Android exposes a device-protected context switch, but no inverse
+                    // createCredentialProtectedStorageContext() API.
                     Context app = context.getApplicationContext();
-                    // Personal dictionary data belongs in credential-encrypted storage.
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N)
-                        app = app.createCredentialProtectedStorageContext();
                     instance = new ImportedUserDictionaryStore(app);
                 }
             }

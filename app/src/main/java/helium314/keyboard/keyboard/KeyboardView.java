@@ -344,7 +344,7 @@ public class KeyboardView extends View {
             onDrawKeyBackground(key, canvas, background);
         }
         onDrawKeyTopVisuals(key, canvas, paint, params);
-        if (key.getCode() == Constants.CODE_SPACE) {
+        if (SpacebarUtils.isSpacebarCode(key.getCode())) {
             final Paint splitPaint = new Paint(paint);
             splitPaint.setColor(key.selectHintTextColor(params));
             splitPaint.setStrokeWidth(Math.max(1f, key.getHeight() * 0.02f));
